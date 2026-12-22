@@ -42,7 +42,7 @@ public final class SpiderClient implements ClientModInitializer {
 
         Vec3 movement = player.getDeltaMovement();
         double horizontal = Math.abs(player.xxa) + Math.abs(player.zza);
-        if (horizontal < 0.01 && !player.input.keyPresses.forward()) return;
+        if (horizontal < 0.01) return;
 
         double nextY = Math.max(movement.y, climbSpeed);
         player.setDeltaMovement(movement.x, nextY, movement.z);
