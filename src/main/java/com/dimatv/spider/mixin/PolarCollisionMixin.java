@@ -1,0 +1,46 @@
+package com.dimatv.spider.mixin;
+
+import com.dimatv.spider.SpiderClient;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Ports LiquidBounce Polar's BlockShapeEvent shrink(x=0.0001,z=0.0001). */
+@Mixin(BlockBehaviour.class)
+public abstract class PolarCollisionMixin {
+    @Inject(method = "getCollisionShape", at = @At("RETURN"), cancellable = true)
+    private void spider$shrinkPolarShape(BlockState state, BlockGetter world, BlockPos pos,
+                                         CollisionContext context,
+                                         CallbackInfoReturnable<VoxelShape> cir) {
+        Minecraft client = Minecraft.getInstance();
+        LocalPlayer player = client.player;
+        if (!SpiderClient.isEnabled() || SpiderClient.getMode() != SpiderClient.Mode.POLAR || player == null) {
+            return;
+        }
+        if (pos.getY() < player.position().y && !(player.isShiftKeyDown() && player.onGround())) {
+            return;
+        }
+
+        VoxelShape original = cir.getReturnValue();
+        if (original.isEmpty()) return;
+
+        VoxelShape shrunkShape = Shapes.empty();
+        for (AABB box : original.toAabbs()) {
+            if (box.getXsize() <= 0.0002 || box.getZsize() <= 0.0002) continue;
+            AABB shrunk = box.deflate(0.0001, 0.0, 0.0001);
+            shrunkShape = Shapes.or(shrunkShape, Shapes.create(shrunk));
+        }
+        cir.setReturnValue(shrunkShape.optimize());
+    }
+}
