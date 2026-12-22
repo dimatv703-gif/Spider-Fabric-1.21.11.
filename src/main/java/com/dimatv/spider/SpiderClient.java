@@ -8,6 +8,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
 /**
@@ -42,11 +43,11 @@ public final class SpiderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.spider.menu", GLFW.GLFW_KEY_B, "category.spider"));
+                "key.spider.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "category.spider"));
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.spider.toggle", GLFW.GLFW_KEY_G, "category.spider"));
+                "key.spider.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.spider"));
         cycleModeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.spider.cycle_mode", GLFW.GLFW_KEY_UNKNOWN, "category.spider"));
+                "key.spider.cycle_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "category.spider"));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
