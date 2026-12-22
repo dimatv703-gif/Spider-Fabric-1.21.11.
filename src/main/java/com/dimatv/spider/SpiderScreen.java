@@ -38,10 +38,11 @@ public final class SpiderScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("JumpHeight −"),b->SpiderClient.changeJumpHeight(-.02f)).bounds(sx,top+68,sw/2-3,buttonH).build());
             addRenderableWidget(Button.builder(Component.literal("JumpHeight +"),b->SpiderClient.changeJumpHeight(.02f)).bounds(sx+sw/2+3,top+68,sw/2-3,buttonH).build());
         } else if(selected.equals("Fly")) {
-            addRenderableWidget(Button.builder(Component.literal("Скорость −"),b->{SpiderClient.changeFlySpeed(-.05);init();}).bounds(sx,top,sw/2-3,buttonH).build());
-            addRenderableWidget(Button.builder(Component.literal("Скорость +"),b->{SpiderClient.changeFlySpeed(.05);init();}).bounds(sx+sw/2+3,top,sw/2-3,buttonH).build());
-            addRenderableWidget(Button.builder(Component.literal("Вертикаль −"),b->{SpiderClient.changeVerticalSpeed(-.05);init();}).bounds(sx,top+34,sw/2-3,buttonH).build());
-            addRenderableWidget(Button.builder(Component.literal("Вертикаль +"),b->{SpiderClient.changeVerticalSpeed(.05);init();}).bounds(sx+sw/2+3,top+34,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Mode: "+SpiderClient.getFlyMode().label()),b->{SpiderClient.cycleFlyMode();init();}).bounds(sx,top,sw,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Скорость −"),b->{SpiderClient.changeFlySpeed(-.05);init();}).bounds(sx,top+34,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Скорость +"),b->{SpiderClient.changeFlySpeed(.05);init();}).bounds(sx+sw/2+3,top+34,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Вертикаль −"),b->{SpiderClient.changeVerticalSpeed(-.05);init();}).bounds(sx,top+68,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Вертикаль +"),b->{SpiderClient.changeVerticalSpeed(.05);init();}).bounds(sx+sw/2+3,top+68,sw/2-3,buttonH).build());
         } else if(selected.equals("ClickTP")) {
 
         }
@@ -58,8 +59,10 @@ public final class SpiderScreen extends Screen {
             g.drawString(font,String.format(java.util.Locale.ROOT,"Motion %.2f | Jump %.2f",SpiderClient.getMotion(),SpiderClient.getJumpHeight()),sx,top+108,0xBBBBFF);
             g.drawString(font,"Режимы: Vanilla / Polar / Vulcan",sx,top+126,0xBBBBFF);
         } else if(selected.equals("Fly")) {
-            g.drawString(font,String.format(java.util.Locale.ROOT,"H %.2f | V %.2f",SpiderClient.getFlySpeed(),SpiderClient.getVerticalSpeed()),sx,top+72,0xBBBBFF);
-            g.drawString(font,"Generic input flight (не bypass)",sx,top+90,0xFFCC88);
+            g.drawString(font,String.format(java.util.Locale.ROOT,"H %.2f | V %.2f",SpiderClient.getFlySpeed(),SpiderClient.getVerticalSpeed()),sx,top+108,0xBBBBFF);
+            g.drawString(font,"F — включить/выключить Fly",sx,top+126,0xBBBBFF);
+            g.drawString(font,"Vulcan 2.7.7 — контроль падения",sx,top+144,0xFFCC88);
+            g.drawString(font,"Creative требует прав сервера",sx,top+162,0xFFCC88);
         } else if(selected.equals("ClickTP")) {
             g.drawString(font,"Средняя кнопка мыши — выбрать блок",sx,top+8,0xBBBBFF);
             g.drawString(font,"Дальность: 60 блоков",sx,top+26,0xBBBBFF);
