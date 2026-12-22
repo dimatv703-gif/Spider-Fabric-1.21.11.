@@ -6,6 +6,10 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -27,6 +31,9 @@ public final class SpiderClient implements ClientModInitializer {
     private static boolean spiderEnabled;
     private static boolean flyEnabled;
     private static boolean airWalkEnabled;
+    private static boolean clickTpEnabled;
+    private static int clickTpStage, clickTpTicks;
+    private static KeyMapping clickTpKey;
     private static Mode mode = Mode.VANILLA;
     private static float motion = 0.3f;
     private static float jumpHeight = 0.55f;
@@ -43,6 +50,7 @@ public final class SpiderClient implements ClientModInitializer {
         spiderKey = register("key.spider.toggle", GLFW.GLFW_KEY_G);
         flyKey = register("key.spider.fly", GLFW.GLFW_KEY_UNKNOWN);
         airWalkKey = register("key.spider.airwalk", GLFW.GLFW_KEY_UNKNOWN);
+        clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.spider.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
             ClientCommandManager.literal("spider").executes(context -> {
@@ -57,6 +65,7 @@ public final class SpiderClient implements ClientModInitializer {
             while (spiderKey.consumeClick()) spiderEnabled = !spiderEnabled;
             while (flyKey.consumeClick()) flyEnabled = !flyEnabled;
             while (airWalkKey.consumeClick()) airWalkEnabled = !airWalkEnabled;
+            while (clickTpKey.consumeClick()) { if (clickTpEnabled && client.player != null && clickTpStage == 0) startClickTp(client.player); }
 
             LocalPlayer player = client.player;
             if (player == null || client.level == null || client.screen != null) return;
@@ -70,6 +79,7 @@ public final class SpiderClient implements ClientModInitializer {
                 vulcanStage = 0; vulcanTicks = 0; requiresStop = false;
             }
             if (flyEnabled) fly(player);
+            tickClickTp(player);
             if (airWalkEnabled && !player.isFallFlying() && !player.getAbilities().flying) {
                 Vec3 v = player.getDeltaMovement();
                 if (player.input.keyPresses.jump()) player.setDeltaMovement(v.x, Math.max(0, v.y), v.z);
@@ -103,6 +113,40 @@ public final class SpiderClient implements ClientModInitializer {
         }
     }
 
+
+    /** Experimental Vulcan 2.8.6 ClickTP port. Middle mouse targets a solid block. */
+    private static void startClickTp(LocalPlayer p) {
+        HitResult hit = p.pick(60.0, 1.0f, false);
+        if (!(hit instanceof BlockHitResult blockHit)) return;
+        BlockPos bp = blockHit.getBlockPos();
+        if (p.level().getBlockState(bp).getCollisionShape(p.level(), bp).isEmpty()) return;
+        BlockPos feet = bp.above();
+        BlockPos head = feet.above();
+        if (!p.level().getBlockState(feet).getCollisionShape(p.level(), feet).isEmpty()
+            || !p.level().getBlockState(head).getCollisionShape(p.level(), head).isEmpty()) return;
+        double x = bp.getX() + 0.5, y = bp.getY() + 1.0, z = bp.getZ() + 0.5;
+        p.setPos(x, y, z);
+        p.connection.send(new ServerboundMovePlayerPacket.Pos(x, y, z, true));
+        clickTpStage = 1;
+        clickTpTicks = 0;
+    }
+
+    private static void tickClickTp(LocalPlayer p) {
+        if (clickTpStage == 0) return;
+        clickTpTicks++;
+        if (clickTpStage == 1 && clickTpTicks >= 2) {
+            p.jump();
+            p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true));
+            clickTpStage = 2; clickTpTicks = 0;
+        } else if (clickTpStage == 2 && (p.getDeltaMovement().y < -0.2 || clickTpTicks >= 20)) {
+            p.jump();
+            p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true));
+            clickTpStage = 3; clickTpTicks = 0;
+        } else if (clickTpStage == 3 && (p.onGround() || clickTpTicks >= 40)) {
+            clickTpStage = 0;
+        }
+    }
+
     /** Generic input-driven flight; not an anti-cheat bypass. */
     private static void fly(LocalPlayer p) {
         var keys=p.input.keyPresses;
@@ -118,6 +162,8 @@ public final class SpiderClient implements ClientModInitializer {
         p.fallDistance=0;
     }
 
+    public static boolean isClickTpEnabled(){return clickTpEnabled;}
+    public static void setClickTpEnabled(boolean v){clickTpEnabled=v; if(!v) clickTpStage=0;}
     public static boolean isEnabled(){return spiderEnabled;}
     public static void setEnabled(boolean v){spiderEnabled=v;}
     public static Mode getMode(){return mode;}
