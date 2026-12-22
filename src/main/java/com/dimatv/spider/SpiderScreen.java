@@ -5,70 +5,60 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
+/** Touch-friendly module menu. Left-side module buttons toggle; settings are shown on the right. */
 public final class SpiderScreen extends Screen {
-    public SpiderScreen() {
-        super(Component.literal("Spider"));
+    private String selected = "Spider";
+    public SpiderScreen(){ super(Component.literal("Spider Client")); }
+
+    @Override protected void init() {
+        clearWidgets();
+        int panelW=Math.min(430,width-20);
+        int left=(width-panelW)/2;
+        int top=Math.max(12,(height-250)/2);
+        int listW=Math.min(145,panelW/3);
+        int buttonH=28, gap=6;
+        addRenderableWidget(Button.builder(Component.literal("Spider  "+(SpiderClient.isEnabled()?"§aON":"§cOFF")),b->{
+            SpiderClient.setEnabled(!SpiderClient.isEnabled()); selected="Spider"; init();
+        }).bounds(left,top,listW,buttonH).build());
+        addRenderableWidget(Button.builder(Component.literal("Fly  "+(SpiderClient.isFlyEnabled()?"§aON":"§cOFF")),b->{
+            SpiderClient.setFlyEnabled(!SpiderClient.isFlyEnabled()); selected="Fly"; init();
+        }).bounds(left,top+(buttonH+gap),listW,buttonH).build());
+        addRenderableWidget(Button.builder(Component.literal("AirWalk  "+(SpiderClient.isAirWalkEnabled()?"§aON":"§cOFF")),b->{
+            SpiderClient.setAirWalkEnabled(!SpiderClient.isAirWalkEnabled()); selected="AirWalk"; init();
+        }).bounds(left,top+2*(buttonH+gap),listW,buttonH).build());
+
+        int sx=left+listW+10, sw=panelW-listW-10;
+        if(selected.equals("Spider")) {
+            addRenderableWidget(Button.builder(SpiderClient.modeText(),b->{SpiderClient.cycleMode();init();}).bounds(sx,top,sw,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Motion −"),b->SpiderClient.changeMotion(-.05f)).bounds(sx,top+34,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Motion +"),b->SpiderClient.changeMotion(.05f)).bounds(sx+sw/2+3,top+34,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("JumpHeight −"),b->SpiderClient.changeJumpHeight(-.02f)).bounds(sx,top+68,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("JumpHeight +"),b->SpiderClient.changeJumpHeight(.02f)).bounds(sx+sw/2+3,top+68,sw/2-3,buttonH).build());
+        } else if(selected.equals("Fly")) {
+            addRenderableWidget(Button.builder(Component.literal("Скорость −"),b->{SpiderClient.changeFlySpeed(-.05);init();}).bounds(sx,top,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Скорость +"),b->{SpiderClient.changeFlySpeed(.05);init();}).bounds(sx+sw/2+3,top,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Вертикаль −"),b->{SpiderClient.changeVerticalSpeed(-.05);init();}).bounds(sx,top+34,sw/2-3,buttonH).build());
+            addRenderableWidget(Button.builder(Component.literal("Вертикаль +"),b->{SpiderClient.changeVerticalSpeed(.05);init();}).bounds(sx+sw/2+3,top+34,sw/2-3,buttonH).build());
+        }
+        addRenderableWidget(Button.builder(Component.literal("Закрыть"),b->onClose()).bounds(left,top+210,panelW,buttonH).build());
     }
 
-    @Override
-    protected void init() {
-        int buttonWidth = Math.min(240, this.width - 24);
-        int left = (this.width - buttonWidth) / 2;
-        int top = Math.max(12, this.height / 2 - 88);
-        int gap = 25;
-
-        addRenderableWidget(Button.builder(statusText(), button -> {
-            SpiderClient.setEnabled(!SpiderClient.isEnabled());
-            button.setMessage(statusText());
-        }).bounds(left, top, buttonWidth, 22).build());
-
-        addRenderableWidget(Button.builder(SpiderClient.modeText(), button -> {
-            SpiderClient.cycleMode();
-            button.setMessage(SpiderClient.modeText());
-        }).bounds(left, top + gap, buttonWidth, 22).build());
-
-        int half = (buttonWidth - 8) / 2;
-        addRenderableWidget(Button.builder(Component.literal("Motion −"), button ->
-                SpiderClient.changeMotion(-0.05f))
-                .bounds(left, top + gap * 2, half, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("Motion +"), button ->
-                SpiderClient.changeMotion(0.05f))
-                .bounds(left + half + 8, top + gap * 2, half, 22).build());
-
-        addRenderableWidget(Button.builder(Component.literal("JumpHeight −"), button ->
-                SpiderClient.changeJumpHeight(-0.02f))
-                .bounds(left, top + gap * 3, half, 22).build());
-        addRenderableWidget(Button.builder(Component.literal("JumpHeight +"), button ->
-                SpiderClient.changeJumpHeight(0.02f))
-                .bounds(left + half + 8, top + gap * 3, half, 22).build());
-
-        addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose())
-                .bounds(left, top + gap * 4 + 5, buttonWidth, 22).build());
+    @Override public void render(GuiGraphics g,int mx,int my,float delta) {
+        renderTransparentBackground(g);
+        super.render(g,mx,my,delta);
+        int panelW=Math.min(430,width-20),left=(width-panelW)/2,top=Math.max(12,(height-250)/2);
+        g.drawCenteredString(font,"SPIDER CLIENT",width/2,top-18,0xFFFFFF);
+        int sx=left+Math.min(145,panelW/3)+10;
+        if(selected.equals("Spider")) {
+            g.drawString(font,String.format(java.util.Locale.ROOT,"Motion %.2f | Jump %.2f",SpiderClient.getMotion(),SpiderClient.getJumpHeight()),sx,top+108,0xBBBBFF);
+            g.drawString(font,"Режимы: Vanilla / Polar / Vulcan",sx,top+126,0xBBBBFF);
+        } else if(selected.equals("Fly")) {
+            g.drawString(font,String.format(java.util.Locale.ROOT,"H %.2f | V %.2f",SpiderClient.getFlySpeed(),SpiderClient.getVerticalSpeed()),sx,top+72,0xBBBBFF);
+            g.drawString(font,"Generic input flight (не bypass)",sx,top+90,0xFFCC88);
+        } else {
+            g.drawString(font,"Удерживайте прыжок / присед",sx,top+8,0xBBBBFF);
+        }
+        g.drawCenteredString(font,"B — меню | G — Spider | Fly/AirWalk: назначьте в Controls",width/2,Math.min(height-12,top+248),0xAAAAAA);
     }
-
-    private static Component statusText() {
-        return Component.literal("Spider: " + (SpiderClient.isEnabled() ? "ВКЛ" : "ВЫКЛ"));
-    }
-
-    @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderTransparentBackground(graphics);
-        super.render(graphics, mouseX, mouseY, delta);
-        int center = this.width / 2;
-        int top = Math.max(12, this.height / 2 - 112);
-        graphics.drawCenteredString(this.font, "SPIDER", center, top, 0xFFFFFF);
-        graphics.drawCenteredString(this.font,
-                String.format(java.util.Locale.ROOT, "Motion: %.2f   JumpHeight: %.2f",
-                        SpiderClient.getMotion(), SpiderClient.getJumpHeight()),
-                center, top + 12, 0xBDBDFF);
-        graphics.drawCenteredString(this.font, "B — меню | G — включить/выключить",
-                center, Math.min(this.height - 14, top + 155), 0xAAAAAA);
-        graphics.drawCenteredString(this.font, "Управление также доступно касанием",
-                center, Math.min(this.height - 26, top + 143), 0xAAAAAA);
-    }
-
-    @Override
-    public boolean isPauseScreen() {
-        return false;
-    }
+    @Override public boolean isPauseScreen(){return false;}
 }
