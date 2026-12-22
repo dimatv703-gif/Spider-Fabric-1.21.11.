@@ -126,7 +126,7 @@ public final class SpiderClient implements ClientModInitializer {
             || !p.level().getBlockState(head).getCollisionShape(p.level(), head).isEmpty()) return;
         double x = bp.getX() + 0.5, y = bp.getY() + 1.0, z = bp.getZ() + 0.5;
         p.setPos(x, y, z);
-        p.connection.send(new ServerboundMovePlayerPacket.Pos(x, y, z, true));
+        p.connection.send(new ServerboundMovePlayerPacket.Pos(x, y, z, true, false));
         clickTpStage = 1;
         clickTpTicks = 0;
     }
@@ -135,8 +135,8 @@ public final class SpiderClient implements ClientModInitializer {
         if (clickTpStage == 0) return;
         clickTpTicks++;
         if (clickTpStage == 1 && clickTpTicks >= 2) {
-            p.jump();
-            p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true));
+            p.setDeltaMovement(p.getDeltaMovement().x, 0.42, p.getDeltaMovement().z);
+            p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true, false));
             clickTpStage = 2; clickTpTicks = 0;
         } else if (clickTpStage == 2 && (p.getDeltaMovement().y < -0.2 || clickTpTicks >= 20)) {
             p.jump();
