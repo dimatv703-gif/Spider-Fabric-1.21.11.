@@ -33,6 +33,17 @@ public final class SpiderClient implements ClientModInitializer {
     private static boolean airWalkEnabled;
     private static boolean clickTpEnabled;
     private static int clickTpStage, clickTpTicks;
+    public enum FlyMode {
+        VANILLA("Vanilla"), CREATIVE("Creative"), JETPACK("Jetpack"),
+        VULCAN_277("Vulcan-2.7.7"), SPARTAN_524("Spartan-524");
+        private final String label;
+        FlyMode(String label) { this.label = label; }
+        public String label() { return label; }
+        public FlyMode next() { return values()[(ordinal() + 1) % values().length]; }
+    }
+    private static FlyMode flyMode = FlyMode.VANILLA;
+    private static int flyTicks;
+    private static boolean savedMayfly, savedFlying, abilitySnapshot;
     private static KeyMapping clickTpKey;
     private static Mode mode = Mode.VANILLA;
     private static float motion = 0.3f;
@@ -48,8 +59,8 @@ public final class SpiderClient implements ClientModInitializer {
     public void onInitializeClient() {
         menuKey = register("key.spider.menu", GLFW.GLFW_KEY_B);
         spiderKey = register("key.spider.toggle", GLFW.GLFW_KEY_G);
-        flyKey = register("key.spider.fly", GLFW.GLFW_KEY_UNKNOWN);
-        airWalkKey = register("key.spider.airwalk", GLFW.GLFW_KEY_UNKNOWN);
+        flyKey = register("key.spider.fly", GLFW.GLFW_KEY_F);
+        airWalkKey = register("key.spider.airwalk", GLFW.GLFW_KEY_H);
         clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.spider.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
@@ -78,7 +89,19 @@ public final class SpiderClient implements ClientModInitializer {
             } else {
                 vulcanStage = 0; vulcanTicks = 0; requiresStop = false;
             }
-            if (flyEnabled) fly(player);
+            if (flyEnabled) {
+                if (!abilitySnapshot) {
+                    savedMayfly = player.getAbilities().mayfly;
+                    savedFlying = player.getAbilities().flying;
+                    abilitySnapshot = true;
+                }
+                fly(player);
+            } else if (abilitySnapshot) {
+                player.getAbilities().mayfly = savedMayfly;
+                player.getAbilities().flying = savedFlying;
+                abilitySnapshot = false;
+                flyTicks = 0;
+            }
             tickClickTp(player);
             if (airWalkEnabled && !player.isFallFlying() && !player.getAbilities().flying) {
                 Vec3 v = player.getDeltaMovement();
@@ -147,19 +170,54 @@ public final class SpiderClient implements ClientModInitializer {
         }
     }
 
-    /** Generic input-driven flight; not an anti-cheat bypass. */
+    /**
+     * Fly mode ports/adaptations based on LiquidBounce v0.36.0 (MC 1.21.11).
+     * Anti-cheat-specific modes are version/server dependent; no universal bypass exists.
+     */
     private static void fly(LocalPlayer p) {
-        var keys=p.input.keyPresses;
-        double forward=(keys.forward()?1:0)-(keys.backward()?1:0);
-        double strafe=(keys.left()?1:0)-(keys.right()?1:0);
-        double length=Math.sqrt(forward*forward+strafe*strafe);
-        if (length>1) { forward/=length; strafe/=length; }
-        double yaw=Math.toRadians(p.getYRot());
-        double x=(strafe*Math.cos(yaw)-forward*Math.sin(yaw))*flySpeed;
-        double z=(forward*Math.cos(yaw)+strafe*Math.sin(yaw))*flySpeed;
-        double y=keys.jump()?verticalSpeed:keys.shift()?-verticalSpeed:0;
-        p.setDeltaMovement(x,y,z);
-        p.fallDistance=0;
+        var keys = p.input.keyPresses;
+        double forward = (keys.forward() ? 1 : 0) - (keys.backward() ? 1 : 0);
+        double strafe = (keys.left() ? 1 : 0) - (keys.right() ? 1 : 0);
+        double length = Math.sqrt(forward * forward + strafe * strafe);
+        if (length > 1) { forward /= length; strafe /= length; }
+        double yaw = Math.toRadians(p.getYRot());
+        double x = (strafe * Math.cos(yaw) - forward * Math.sin(yaw)) * flySpeed;
+        double z = (forward * Math.cos(yaw) + strafe * Math.sin(yaw)) * flySpeed;
+
+        switch (flyMode) {
+            case VANILLA -> {
+                p.setDeltaMovement(x, keys.jump() ? verticalSpeed : keys.shift() ? -verticalSpeed : 0.0, z);
+                // LiquidBounce Vanilla's simple vanilla-fly-check mitigation: brief downward pulse.
+                if (++flyTicks % 40 == 0 && !p.onGround()) p.setDeltaMovement(x, -0.04, z);
+            }
+            case CREATIVE -> {
+                // Client-side creative flight; servers normally require permission for this.
+                p.getAbilities().mayfly = true;
+                p.getAbilities().flying = true;
+                p.getAbilities().flyingSpeed = (float) Math.min(0.5, flySpeed * 0.1);
+                p.setDeltaMovement(x, 0.0, z);
+            }
+            case JETPACK -> {
+                double y = p.getDeltaMovement().y;
+                if (keys.jump()) y = Math.min(verticalSpeed, y + 0.12);
+                else if (keys.shift()) y = -verticalSpeed;
+                p.setDeltaMovement(x, y, z);
+            }
+            case VULCAN_277 -> {
+                // LiquidBounce FlyVulcan277: controlled descent, not unrestricted flight.
+                if (p.fallDistance > 0.1f) {
+                    double y = (p.tickCount % 2 == 0) ? -0.155 : -0.1;
+                    p.setDeltaMovement(x, y, z);
+                } else {
+                    p.setDeltaMovement(x, p.getDeltaMovement().y, z);
+                }
+            }
+            case SPARTAN_524 -> {
+                // LiquidBounce FlySpartan524 uses a stable yaw-aligned 0.28 movement vector.
+                p.setDeltaMovement(-Math.sin(yaw) * 0.28, 0.0, Math.cos(yaw) * 0.28);
+            }
+        }
+        p.fallDistance = 0;
     }
 
     public static boolean isClickTpEnabled(){return clickTpEnabled;}
@@ -174,7 +232,9 @@ public final class SpiderClient implements ClientModInitializer {
     public static void changeJumpHeight(float a){jumpHeight=Math.max(.42f,Math.min(.6f,jumpHeight+a));}
     public static Component modeText(){return Component.literal("Режим: "+mode.displayName());}
     public static boolean isFlyEnabled(){return flyEnabled;}
-    public static void setFlyEnabled(boolean v){flyEnabled=v;}
+    public static void setFlyEnabled(boolean v){flyEnabled=v; if(!v) flyTicks=0;}
+    public static FlyMode getFlyMode(){return flyMode;}
+    public static void cycleFlyMode(){flyMode=flyMode.next();}
     public static boolean isAirWalkEnabled(){return airWalkEnabled;}
     public static void setAirWalkEnabled(boolean v){airWalkEnabled=v;}
     public static double getFlySpeed(){return flySpeed;}
