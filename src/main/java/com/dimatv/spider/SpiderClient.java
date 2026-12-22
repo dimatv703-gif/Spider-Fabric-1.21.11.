@@ -95,7 +95,7 @@ public final class SpiderClient implements ClientModInitializer {
     // Collision-box shrinking from LiquidBounce's BlockShapeEvent is handled separately
     // because Fabric does not expose an equivalent event; see README for this limitation.
     private static void polar(LocalPlayer player) {
-        if (player.horizontalCollision && player.input.jumping) {
+        if (player.horizontalCollision && player.input.keyPresses.jump()) {
             Vec3 v = player.getDeltaMovement();
             player.setDeltaMovement(v.x, jumpHeight, v.z);
         }
