@@ -5,6 +5,7 @@
   "name": "Spider",
   "description": "Standalone Spider movement module with a compact settings screen.",
   "environment": "client",
+  "mixins": [ "spider.mixins.json" ],
   "entrypoints": {
     "client": ["com.dimatv.spider.SpiderClient"]
   },
