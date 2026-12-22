@@ -2,67 +2,135 @@ package com.dimatv.spider;
 
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
+/**
+ * Standalone Java port of the LiquidBounce Spider mode logic.
+ * The original project is GPL-3.0; this project is distributed under GPL-3.0 too.
+ */
 public final class SpiderClient implements ClientModInitializer {
-    private static boolean enabled = false;
-    private static boolean menuWasDown = false;
-    private static boolean toggleWasDown = false;
-    private static float climbSpeed = 0.26f;
+    public enum Mode {
+        VANILLA("Vanilla"),
+        POLAR("Polar-29.03.2025"),
+        VULCAN("Vulcan-2.8.8");
+
+        private final String displayName;
+        Mode(String displayName) { this.displayName = displayName; }
+        public String displayName() { return displayName; }
+        public Mode next() { return values()[(ordinal() + 1) % values().length]; }
+    }
+
+    private static boolean enabled;
+    private static Mode mode = Mode.VANILLA;
+    private static float motion = 0.3f;
+    private static float jumpHeight = 0.55f;
+    private static KeyMapping menuKey;
+    private static KeyMapping toggleKey;
+    private static KeyMapping cycleModeKey;
+
+    // Vulcan-2.8.8's two waitTicks(2) phases, ported as a client-tick state machine.
+    private static int vulcanTicks;
+    private static int vulcanStage;
+    private static boolean requiresStop;
 
     @Override
     public void onInitializeClient() {
+        menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.spider.menu", GLFW.GLFW_KEY_B, "category.spider"));
+        toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.spider.toggle", GLFW.GLFW_KEY_G, "category.spider"));
+        cycleModeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
+                "key.spider.cycle_mode", GLFW.GLFW_KEY_UNKNOWN, "category.spider"));
+
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.getWindow() == null) return;
-
-            long window = GLFW.glfwGetCurrentContext();
-            if (window == 0L) return;
-            boolean menuDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_B) == GLFW.GLFW_PRESS;
-            boolean toggleDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_G) == GLFW.GLFW_PRESS;
-
-            if (menuDown && !menuWasDown && client.screen == null) {
-                client.setScreen(new SpiderScreen());
+            while (menuKey.consumeClick()) {
+                if (client.screen == null) client.setScreen(new SpiderScreen());
             }
-            if (toggleDown && !toggleWasDown && client.screen == null) {
-                enabled = !enabled;
+            while (toggleKey.consumeClick()) enabled = !enabled;
+            while (cycleModeKey.consumeClick()) mode = mode.next();
+
+            if (!enabled || client.player == null || client.level == null || client.screen != null) {
+                return;
             }
 
-            menuWasDown = menuDown;
-            toggleWasDown = toggleDown;
-
-            if (!enabled || client.player == null || client.level == null || client.screen != null) return;
-            climb(client.player);
+            LocalPlayer player = client.player;
+            switch (mode) {
+                case VANILLA -> vanilla(player);
+                case POLAR -> polar(player);
+                case VULCAN -> vulcan(player);
+            }
         });
     }
 
-    private static void climb(LocalPlayer player) {
-        if (!player.horizontalCollision || player.isFallFlying() || player.isPassenger()) return;
-
-        Vec3 movement = player.getDeltaMovement();
-        double horizontal = Math.abs(player.xxa) + Math.abs(player.zza);
-        if (horizontal < 0.01) return;
-
-        double nextY = Math.max(movement.y, climbSpeed);
-        player.setDeltaMovement(movement.x, nextY, movement.z);
-        player.fallDistance = 0;
+    // LiquidBounce SpiderVanilla: if (horizontalCollision) deltaMovement.y = motion.
+    private static void vanilla(LocalPlayer player) {
+        if (player.horizontalCollision) {
+            Vec3 v = player.getDeltaMovement();
+            player.setDeltaMovement(v.x, motion, v.z);
+        }
     }
 
-    public static boolean isEnabled() {
-        return enabled;
+    // Polar mode: preserve the source JumpHeight setting and collision-triggered jump.
+    // Collision-box shrinking from LiquidBounce's BlockShapeEvent is handled separately
+    // because Fabric does not expose an equivalent event; see README for this limitation.
+    private static void polar(LocalPlayer player) {
+        if (player.horizontalCollision && player.input.jumping) {
+            Vec3 v = player.getDeltaMovement();
+            player.setDeltaMovement(v.x, jumpHeight, v.z);
+        }
     }
 
-    public static void setEnabled(boolean value) {
-        enabled = value;
+    // LiquidBounce SpiderVulcan288: wait 2 ticks, apply boost, wait 2 ticks, stop.
+    private static void vulcan(LocalPlayer player) {
+        if (player.horizontalCollision) {
+            if (!player.onClimbable()) {
+                if (vulcanStage == 0) {
+                    requiresStop = true;
+                    vulcanStage = 1;
+                    vulcanTicks = 2;
+                }
+            }
+        } else if (requiresStop && vulcanStage == 0) {
+            Vec3 v = player.getDeltaMovement();
+            player.setDeltaMovement(v.x, 0.0, v.z);
+            requiresStop = false;
+        }
+
+        if (vulcanStage == 0) return;
+        if (--vulcanTicks > 0) return;
+
+        if (vulcanStage == 1) {
+            player.setDeltaMovement(0.0, 9.6599696, 0.0);
+            vulcanStage = 2;
+            vulcanTicks = 2;
+        } else {
+            player.setDeltaMovement(0.0, 0.0001, 0.0);
+            vulcanStage = 0;
+        }
     }
 
-    public static float getClimbSpeed() {
-        return climbSpeed;
+    public static boolean isEnabled() { return enabled; }
+    public static void setEnabled(boolean value) { enabled = value; }
+    public static Mode getMode() { return mode; }
+    public static void cycleMode() { mode = mode.next(); }
+
+    public static float getMotion() { return motion; }
+    public static void changeMotion(float amount) {
+        motion = Math.max(0.05f, Math.min(0.8f, motion + amount));
     }
 
-    public static void changeSpeed(float amount) {
-        climbSpeed = Math.max(0.10f, Math.min(0.42f, climbSpeed + amount));
+    public static float getJumpHeight() { return jumpHeight; }
+    public static void changeJumpHeight(float amount) {
+        jumpHeight = Math.max(0.42f, Math.min(0.6f, jumpHeight + amount));
+    }
+
+    public static Component modeText() {
+        return Component.literal("Режим: " + mode.displayName());
     }
 }
