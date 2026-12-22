@@ -29,14 +29,19 @@ public abstract class PolarCollisionMixin {
         Minecraft client = Minecraft.getInstance();
         if (client == null) return;
         LocalPlayer player = client.player;
-        if (!SpiderClient.isEnabled() || SpiderClient.getMode() != SpiderClient.Mode.POLAR || player == null) {
-            return;
-        }
-        if (pos.getY() < player.position().y && !(player.isShiftKeyDown() && player.onGround())) {
+        if (player == null) return;
+
+        VoxelShape original = cir.getReturnValue();
+        // AirWalk: provide a local collision surface directly beneath the player.
+        // This is a client-side collision aid; it does not spoof server onGround packets.
+        if (SpiderClient.isAirWalkEnabled() && original.isEmpty()
+            && pos.equals(player.blockPosition().below())) {
+            cir.setReturnValue(Shapes.block());
             return;
         }
 
-        VoxelShape original = cir.getReturnValue();
+        if (!SpiderClient.isEnabled() || SpiderClient.getMode() != SpiderClient.Mode.POLAR) return;
+        if (pos.getY() < player.position().y && !(player.isShiftKeyDown() && player.onGround())) return;
         if (original.isEmpty()) return;
 
         VoxelShape shrunkShape = Shapes.empty();
