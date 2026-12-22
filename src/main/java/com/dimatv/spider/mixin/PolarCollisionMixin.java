@@ -23,7 +23,11 @@ public abstract class PolarCollisionMixin {
     private void spider$shrinkPolarShape(BlockState state, BlockGetter world, BlockPos pos,
                                          CollisionContext context,
                                          CallbackInfoReturnable<VoxelShape> cir) {
+        // Block collision shapes are queried during static block bootstrap, before
+        // Minecraft has constructed its client singleton. Do not touch client.player
+        // until the singleton exists.
         Minecraft client = Minecraft.getInstance();
+        if (client == null) return;
         LocalPlayer player = client.player;
         if (!SpiderClient.isEnabled() || SpiderClient.getMode() != SpiderClient.Mode.POLAR || player == null) {
             return;
