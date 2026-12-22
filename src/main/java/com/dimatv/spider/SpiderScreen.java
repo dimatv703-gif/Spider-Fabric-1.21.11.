@@ -12,24 +12,38 @@ public final class SpiderScreen extends Screen {
 
     @Override
     protected void init() {
-        int center = this.width / 2;
-        int top = this.height / 2 - 54;
+        int buttonWidth = Math.min(240, this.width - 24);
+        int left = (this.width - buttonWidth) / 2;
+        int top = Math.max(12, this.height / 2 - 88);
+        int gap = 25;
 
         addRenderableWidget(Button.builder(statusText(), button -> {
             SpiderClient.setEnabled(!SpiderClient.isEnabled());
             button.setMessage(statusText());
-        }).bounds(center - 90, top, 180, 20).build());
+        }).bounds(left, top, buttonWidth, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Скорость −"), button -> {
-            SpiderClient.changeSpeed(-0.02f);
-        }).bounds(center - 90, top + 27, 85, 20).build());
+        addRenderableWidget(Button.builder(SpiderClient.modeText(), button -> {
+            SpiderClient.cycleMode();
+            button.setMessage(SpiderClient.modeText());
+        }).bounds(left, top + gap, buttonWidth, 22).build());
 
-        addRenderableWidget(Button.builder(Component.literal("Скорость +"), button -> {
-            SpiderClient.changeSpeed(0.02f);
-        }).bounds(center + 5, top + 27, 85, 20).build());
+        int half = (buttonWidth - 8) / 2;
+        addRenderableWidget(Button.builder(Component.literal("Motion −"), button ->
+                SpiderClient.changeMotion(-0.05f))
+                .bounds(left, top + gap * 2, half, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("Motion +"), button ->
+                SpiderClient.changeMotion(0.05f))
+                .bounds(left + half + 8, top + gap * 2, half, 22).build());
+
+        addRenderableWidget(Button.builder(Component.literal("JumpHeight −"), button ->
+                SpiderClient.changeJumpHeight(-0.02f))
+                .bounds(left, top + gap * 3, half, 22).build());
+        addRenderableWidget(Button.builder(Component.literal("JumpHeight +"), button ->
+                SpiderClient.changeJumpHeight(0.02f))
+                .bounds(left + half + 8, top + gap * 3, half, 22).build());
 
         addRenderableWidget(Button.builder(Component.literal("Закрыть"), button -> onClose())
-                .bounds(center - 90, top + 62, 180, 20).build());
+                .bounds(left, top + gap * 4 + 5, buttonWidth, 22).build());
     }
 
     private static Component statusText() {
@@ -40,12 +54,17 @@ public final class SpiderScreen extends Screen {
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
         renderTransparentBackground(graphics);
         super.render(graphics, mouseX, mouseY, delta);
-        graphics.drawCenteredString(this.font, "SPIDER", this.width / 2, this.height / 2 - 78, 0xFFFFFF);
+        int center = this.width / 2;
+        int top = Math.max(12, this.height / 2 - 112);
+        graphics.drawCenteredString(this.font, "SPIDER", center, top, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
-                String.format(java.util.Locale.ROOT, "Скорость подъёма: %.2f", SpiderClient.getClimbSpeed()),
-                this.width / 2, this.height / 2 + 1, 0xBDBDFF);
-        graphics.drawCenteredString(this.font, "B — меню    G — включить/выключить", this.width / 2,
-                this.height / 2 + 92, 0xAAAAAA);
+                String.format(java.util.Locale.ROOT, "Motion: %.2f   JumpHeight: %.2f",
+                        SpiderClient.getMotion(), SpiderClient.getJumpHeight()),
+                center, top + 12, 0xBDBDFF);
+        graphics.drawCenteredString(this.font, "B — меню | G — включить/выключить",
+                center, Math.min(this.height - 14, top + 155), 0xAAAAAA);
+        graphics.drawCenteredString(this.font, "Управление также доступно касанием",
+                center, Math.min(this.height - 26, top + 143), 0xAAAAAA);
     }
 
     @Override
