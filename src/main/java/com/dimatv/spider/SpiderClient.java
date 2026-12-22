@@ -18,7 +18,8 @@ public final class SpiderClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             if (client.getWindow() == null) return;
 
-            long window = client.getWindow().getWindow();
+            long window = GLFW.glfwGetCurrentContext();
+            if (window == 0L) return;
             boolean menuDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_B) == GLFW.GLFW_PRESS;
             boolean toggleDown = GLFW.glfwGetKey(window, GLFW.GLFW_KEY_G) == GLFW.GLFW_PRESS;
 
