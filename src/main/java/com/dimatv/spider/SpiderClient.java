@@ -139,8 +139,8 @@ public final class SpiderClient implements ClientModInitializer {
             p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true, false));
             clickTpStage = 2; clickTpTicks = 0;
         } else if (clickTpStage == 2 && (p.getDeltaMovement().y < -0.2 || clickTpTicks >= 20)) {
-            p.jump();
-            p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true));
+            p.setDeltaMovement(p.getDeltaMovement().x, 0.42, p.getDeltaMovement().z);
+            p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true, false));
             clickTpStage = 3; clickTpTicks = 0;
         } else if (clickTpStage == 3 && (p.onGround() || clickTpTicks >= 40)) {
             clickTpStage = 0;
