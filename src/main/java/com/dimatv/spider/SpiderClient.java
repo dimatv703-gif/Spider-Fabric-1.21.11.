@@ -8,6 +8,9 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
+import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 
@@ -31,6 +34,7 @@ public final class SpiderClient implements ClientModInitializer {
     private static Mode mode = Mode.VANILLA;
     private static float motion = 0.3f;
     private static float jumpHeight = 0.55f;
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("spider", "general"));
     private static KeyMapping menuKey;
     private static KeyMapping toggleKey;
     private static KeyMapping cycleModeKey;
@@ -43,11 +47,21 @@ public final class SpiderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         menuKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.spider.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, "category.spider"));
+                "key.spider.menu", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.spider.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "category.spider"));
+                "key.spider.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY));
         cycleModeKey = KeyBindingHelper.registerKeyBinding(new KeyMapping(
-                "key.spider.cycle_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, "category.spider"));
+                "key.spider.cycle_mode", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UNKNOWN, CATEGORY));
+
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
+                ClientCommandManager.literal("spider").executes(context -> {
+                    Minecraft.getInstance().setScreen(new SpiderScreen());
+                    return 1;
+                }).then(ClientCommandManager.literal("toggle").executes(context -> {
+                    enabled = !enabled;
+                    return 1;
+                }))
+        ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) {
