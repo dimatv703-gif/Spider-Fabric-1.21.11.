@@ -26,6 +26,9 @@ public final class SpiderScreen extends Screen {
         addRenderableWidget(Button.builder(Component.literal("AirWalk  "+(SpiderClient.isAirWalkEnabled()?"§aON":"§cOFF")),b->{
             SpiderClient.setAirWalkEnabled(!SpiderClient.isAirWalkEnabled()); selected="AirWalk"; init();
         }).bounds(left,top+2*(buttonH+gap),listW,buttonH).build());
+        addRenderableWidget(Button.builder(Component.literal("ClickTP  "+(SpiderClient.isClickTpEnabled()?"§aON":"§cOFF")),b->{
+            SpiderClient.setClickTpEnabled(!SpiderClient.isClickTpEnabled()); selected="ClickTP"; init();
+        }).bounds(left,top+3*(buttonH+gap),listW,buttonH).build());
 
         int sx=left+listW+10, sw=panelW-listW-10;
         if(selected.equals("Spider")) {
@@ -39,6 +42,8 @@ public final class SpiderScreen extends Screen {
             addRenderableWidget(Button.builder(Component.literal("Скорость +"),b->{SpiderClient.changeFlySpeed(.05);init();}).bounds(sx+sw/2+3,top,sw/2-3,buttonH).build());
             addRenderableWidget(Button.builder(Component.literal("Вертикаль −"),b->{SpiderClient.changeVerticalSpeed(-.05);init();}).bounds(sx,top+34,sw/2-3,buttonH).build());
             addRenderableWidget(Button.builder(Component.literal("Вертикаль +"),b->{SpiderClient.changeVerticalSpeed(.05);init();}).bounds(sx+sw/2+3,top+34,sw/2-3,buttonH).build());
+        } else if(selected.equals("ClickTP")) {
+
         }
         addRenderableWidget(Button.builder(Component.literal("Закрыть"),b->onClose()).bounds(left,top+210,panelW,buttonH).build());
     }
@@ -55,10 +60,15 @@ public final class SpiderScreen extends Screen {
         } else if(selected.equals("Fly")) {
             g.drawString(font,String.format(java.util.Locale.ROOT,"H %.2f | V %.2f",SpiderClient.getFlySpeed(),SpiderClient.getVerticalSpeed()),sx,top+72,0xBBBBFF);
             g.drawString(font,"Generic input flight (не bypass)",sx,top+90,0xFFCC88);
+        } else if(selected.equals("ClickTP")) {
+            g.drawString(font,"Средняя кнопка мыши — выбрать блок",sx,top+8,0xBBBBFF);
+            g.drawString(font,"Дальность: 60 блоков",sx,top+26,0xBBBBFF);
+            g.drawString(font,"Экспериментальный Vulcan 2.8.6",sx,top+44,0xFFCC88);
+            g.drawString(font,"Не гарантирует обход на сервере.",sx,top+62,0xFFCC88);
         } else {
             g.drawString(font,"Удерживайте прыжок / присед",sx,top+8,0xBBBBFF);
         }
-        g.drawCenteredString(font,"B — меню | G — Spider | Fly/AirWalk: назначьте в Controls",width/2,Math.min(height-12,top+248),0xAAAAAA);
+        g.drawCenteredString(font,"B — меню | G — Spider | ClickTP — средняя кнопка мыши",width/2,Math.min(height-12,top+248),0xAAAAAA);
     }
     @Override public boolean isPauseScreen(){return false;}
 }
