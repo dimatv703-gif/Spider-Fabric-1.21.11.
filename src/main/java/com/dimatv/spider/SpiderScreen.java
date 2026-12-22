@@ -38,7 +38,7 @@ public final class SpiderScreen extends Screen {
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float delta) {
-        renderBackground(graphics, mouseX, mouseY, delta);
+        renderTransparentBackground(graphics);
         super.render(graphics, mouseX, mouseY, delta);
         graphics.drawCenteredString(this.font, "SPIDER", this.width / 2, this.height / 2 - 78, 0xFFFFFF);
         graphics.drawCenteredString(this.font,
