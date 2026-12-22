@@ -17,5 +17,7 @@ Standalone client-side Spider module, porting the movement logic from LiquidBoun
 
 Requires Minecraft 1.21.11, Fabric Loader, Fabric API and Java 21.
 
+The Polar collision hook safely skips the early block-bootstrap phase before the client instance exists.
+
 ## Attribution and license
 The mode logic is adapted from [LiquidBounce](https://github.com/CCBlueX/LiquidBounce), Copyright (c) 2015–2026 CCBlueX, licensed under GNU GPL v3 or later. This project is also distributed under GPL-3.0-or-later. See LICENSE.
