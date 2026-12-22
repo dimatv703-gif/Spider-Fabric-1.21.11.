@@ -194,7 +194,7 @@ public final class SpiderClient implements ClientModInitializer {
                 // Client-side creative flight; servers normally require permission for this.
                 p.getAbilities().mayfly = true;
                 p.getAbilities().flying = true;
-                p.getAbilities().flyingSpeed = (float) Math.min(0.5, flySpeed * 0.1);
+                p.getAbilities().setFlyingSpeed((float) Math.min(0.5, flySpeed * 0.1));
                 p.setDeltaMovement(x, 0.0, z);
             }
             case JETPACK -> {
