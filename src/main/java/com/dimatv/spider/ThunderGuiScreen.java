@@ -199,8 +199,11 @@ public final class ThunderGuiScreen extends Screen {
         return top + rows * 29 + (colorPicker == 0 ? 5 : 29);
     }
 
-    private int settingsRows() {
-        return switch (selectedModule) {
+    private int settingsRows() { return settingsRows(selectedModule); }
+
+    private int settingsRows(Module module) {
+        if (module == null) return 1;
+        return switch (module) {
             case SPIDER, FLY -> 3;
             case ANIMATIONS -> 2;
             case CLICKTP -> 5;
@@ -373,21 +376,6 @@ public final class ThunderGuiScreen extends Screen {
                 return true;
             }
         }
-        if (settingsOpen && selectedModule != null) {
-            int w=Math.min(350,width-24), h=Math.min(settingsHeight(),height-48);
-            int x=width-w-12, y=Math.max(34,height-h-28);
-            if(mx>=x && mx<=x+w && my>=y && my<=y+h) {
-                if(my<y+29 && mx>x+w-30){settingsOpen=false;colorPicker=0;return true;}
-                if(button==0){
-                    if(colorPicker!=0 && my>=y+h-35 && my<=y+h-12) {
-                        int index=(mx-(x+10))/34;
-                        if(index>=0 && index<PALETTE.length) applyPickerColor(PALETTE[index]);
-                        return true;
-                    }
-                    handleSettingClick(mx,my,x,y,w);return true;
-                }
-            }
-        }
         for(int i=0;i<4;i++) {
             int x=winX[i], y=winY[i], bottom=collapsed[i] ? y+27 : Math.min(height-30,y+winH);
             if(mx>=x && mx<=x+winW && my>=y && my<=bottom) {
@@ -398,23 +386,28 @@ public final class ThunderGuiScreen extends Screen {
                 }
                 if(my<y+27 && button==0) { dragging=i; dragOffsetX=mx-x; dragOffsetY=my-y; return true; }
                 Module[] list=filteredModules(i);
-                int rowH=25, idx=scroll[i]+(my-(y+33))/rowH;
-                int rowY=y+33+(idx-scroll[i])*rowH;
-                if(my>=y+33 && idx>=scroll[i] && idx<list.length && my<rowY+22) {
-                    selectedModule=list[idx]; selectedCategory=i;
-                    if (button == 1) {
-                        if (settingsOpen && selectedModule == list[idx] && selectedCategory == i) {
-                            settingsOpen = false;
-                        } else {
-                            settingsOpen = true;
+                int cursorY = y + 33;
+                for (int n = scroll[i]; n < list.length; n++) {
+                    Module candidate = list[n];
+                    if (cursorY + 22 > bottom - 3) break;
+                    if (mx >= x + 5 && mx <= x + winW - 5 && my >= cursorY && my < cursorY + 22) {
+                        boolean wasOpen = settingsOpen && selectedModule == candidate && selectedCategory == i;
+                        selectedModule = candidate;
+                        selectedCategory = i;
+                        if (button == 1) {
+                            settingsOpen = !wasOpen;
                             colorPicker = 0;
+                        } else if (button == 0) {
+                            settingsOpen = false;
+                            colorPicker = 0;
+                            toggle(candidate);
                         }
-                    } else if (button == 0) {
-                        settingsOpen = false;
-                        colorPicker = 0;
-                        toggle(selectedModule);
+                        return true;
                     }
-                    return true;
+                    cursorY += 25;
+                    if (settingsOpen && selectedCategory == i && selectedModule == candidate) {
+                        cursorY += settingsRows(candidate) * 29 + (colorPicker == 0 ? 5 : 29);
+                    }
                 }
                 return true;
             }
