@@ -152,7 +152,8 @@ public final class ThunderGuiScreen extends Screen {
         } else if (selectedModule == Module.JUMP_CIRCLE) {
             setting(g,x,sy,w,"Particle",particleName(VisualModules.jumpParticle())); sy+=29;
             setting(g,x,sy,w,"Ring particles",String.valueOf(VisualModules.jumpCount())); sy+=29;
-            setting(g,x,sy,w,"Ring radius",fmt(VisualModules.jumpRadius())); sy+=29;\n            setting(g,x,sy,w,"Ring color",colorName(VisualModules.jumpColor()));
+            setting(g,x,sy,w,"Ring radius",fmt(VisualModules.jumpRadius())); sy+=29;
+            setting(g,x,sy,w,"Ring color",colorName(VisualModules.jumpColor()));
         } else if (selectedModule == Module.PARTICLES) {
             setting(g,x,sy,w,"Particle type",particleName(VisualModules.particleType())); sy+=29;
             setting(g,x,sy,w,"Density",String.valueOf(VisualModules.particleDensity())); sy+=29;
@@ -164,7 +165,10 @@ public final class ThunderGuiScreen extends Screen {
             setting(g,x,sy,w,"Time",String.format(java.util.Locale.ROOT,"%02d:00",VisualModules.worldTime())); sy+=29;
             setting(g,x,sy,w,"Weather",weatherName(VisualModules.worldWeather())); sy+=29;
             setting(g,x,sy,w,"Gamma override",VisualModules.gammaOverride()?"ON":"OFF"); sy+=29;
-            setting(g,x,sy,w,"Gamma",fmt(VisualModules.worldGamma())); sy+=29;\n            setting(g,x,sy,w,"Fog tint",VisualModules.worldTintEnabled()?"ON":"OFF"); sy+=29;\n            setting(g,x,sy,w,"Tint color",colorName(VisualModules.worldTint())); sy+=29;\n            setting(g,x,sy,w,"Tint strength",fmt(VisualModules.worldTintStrength()));
+            setting(g,x,sy,w,"Gamma",fmt(VisualModules.worldGamma())); sy+=29;
+            setting(g,x,sy,w,"Fog tint",VisualModules.worldTintEnabled()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Tint color",colorName(VisualModules.worldTint())); sy+=29;
+            setting(g,x,sy,w,"Tint strength",fmt(VisualModules.worldTintStrength()));
         } else if (selectedModule == Module.ASPECT_RATIO) {
             setting(g,x,sy,w,"Ratio",fmt(VisualModules.ratio()));
         } else {
@@ -255,7 +259,8 @@ public final class ThunderGuiScreen extends Screen {
         } else if(selectedModule==Module.JUMP_CIRCLE) {
             if(row(mx,my,x,sy,w)){VisualModules.cycleJumpParticle();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeJumpCount(d==0?4:d*4);return;} sy+=29;
-            if(row(mx,my,x,sy,w)){VisualModules.changeJumpRadius(d==0?.1f:d*.1f);return;} sy+=29;\n            if(row(mx,my,x,sy,w)) VisualModules.cycleJumpColor();
+            if(row(mx,my,x,sy,w)){VisualModules.changeJumpRadius(d==0?.1f:d*.1f);return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.cycleJumpColor();
         } else if(selectedModule==Module.PARTICLES) {
             if(row(mx,my,x,sy,w)){VisualModules.cycleParticleType();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeParticleDensity(d==0?1:d);return;} sy+=29;
@@ -267,7 +272,10 @@ public final class ThunderGuiScreen extends Screen {
             if(row(mx,my,x,sy,w)){VisualModules.changeWorldTime(d==0?1:d);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.cycleWorldWeather();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.toggleGammaOverride();return;} sy+=29;
-            if(row(mx,my,x,sy,w)){VisualModules.changeWorldGamma(d==0?.1:d*.1);return;} sy+=29;\n            if(row(mx,my,x,sy,w)){VisualModules.toggleWorldTint();return;} sy+=29;\n            if(row(mx,my,x,sy,w)){VisualModules.cycleWorldTint();return;} sy+=29;\n            if(row(mx,my,x,sy,w)) VisualModules.changeWorldTintStrength(d==0?.05f:d*.05f);
+            if(row(mx,my,x,sy,w)){VisualModules.changeWorldGamma(d==0?.1:d*.1);return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.toggleWorldTint();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.cycleWorldTint();return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.changeWorldTintStrength(d==0?.05f:d*.05f);
         } else if(selectedModule==Module.ASPECT_RATIO && row(mx,my,x,sy,w)) {
             VisualModules.changeRatio(d==0?.05f:d*.05f);
         }
