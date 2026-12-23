@@ -277,7 +277,7 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     private boolean handleVisualSettingClick(int mx, int my, int x, int top, int w, boolean draggingSlider) {
-        java.util.List<GuiSetting> defs = visualSettings(selectedModule);
+        java.util.List<GuiSetting> defs = moduleSettings(selectedModule);
         int index = (my - (top + 3)) / 29;
         if (index < 0 || index >= defs.size()) return false;
         GuiSetting setting = defs.get(index);
@@ -298,7 +298,7 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     private void updateVisualSlider(int mx, int index, int x, int w) {
-        java.util.List<GuiSetting> defs = visualSettings(selectedModule);
+        java.util.List<GuiSetting> defs = moduleSettings(selectedModule);
         if (index < 0 || index >= defs.size()) return;
         GuiSetting setting = defs.get(index);
         if (setting.kind() != SettingKind.SLIDER || setting.update() == null) return;
@@ -328,7 +328,7 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     private int renderInlineSettings(GuiGraphics g, int mx, int my, int x, int top, int w, int clipBottom, Module module) {
-        java.util.List<GuiSetting> visual = visualSettings(module);
+        java.util.List<GuiSetting> visual = moduleSettings(module);
         if (!visual.isEmpty()) {
             int rows = visual.size();
             int panelBottom = Math.min(clipBottom - 3, top + rows * 29 + (colorPicker == 0 ? 5 : 29));
@@ -593,7 +593,7 @@ public final class ThunderGuiScreen extends Screen {
                     if (index >= 0 && index < PALETTE.length) applyPickerColor(PALETTE[index]);
                     return true;
                 }
-                if (!visualSettings(selectedModule).isEmpty()) {
+                if (!moduleSettings(selectedModule).isEmpty()) {
                     handleVisualSettingClick(mx,my,bounds[0],bounds[1],bounds[2],false);
                 } else {
                     handleSettingClick(mx, my, bounds[0], bounds[1] - 36, bounds[2]);
