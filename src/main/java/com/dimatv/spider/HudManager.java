@@ -195,12 +195,13 @@ final class HudManager {
             String serverName = mc.getCurrentServer() == null ? "SinglePlayer" : mc.getCurrentServer().ip;
             drawRound(g, x + 2, y + 2, 70, 14, 3, chip);
             drawRound(g, x + 75, y + 2, 86, 14, 3, chip);
-            drawRound(g, x + 166, y + 2, 116, 14, 3, chip);
+            drawRound(g, x + 166, y + 2, 82, 14, 3, chip);
+            drawRound(g, x + 252, y + 2, 32, 14, 3, chip);
             g.drawString(font, "Banclient", x + 7, y + 5, 0xFF42DCEB, false);
             g.drawString(font, "beta", x + 48, y + 5, 0xFFF4F2FA, false);
             g.drawString(font, trim(playerName, 13), x + 81, y + 5, 0xFFF4F2FA, false);
-            g.drawString(font, trim(serverName, 18), x + 172, y + 5, 0xFFF4F2FA, false);
-            g.drawString(font, "FPS:" + mc.getFps(), x + w - 39, y + 5, 0xFFB9C4D8, false);
+            g.drawString(font, trim(serverName, 12), x + 172, y + 5, 0xFFF4F2FA, false);
+            g.drawString(font, "F:" + mc.getFps(), x + 256, y + 5, 0xFFB9C4D8, false);
             return;
         }
 
