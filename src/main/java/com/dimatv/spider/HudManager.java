@@ -145,11 +145,12 @@ final class HudManager {
     static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
-        for (int i = 0; i < IDS.length; i++) if (ENABLED[i]) drawWidget(g, i, X[i], Y[i], false);
+        for (int i = 0; i < IDS.length; i++) if (i != 1 && ENABLED[i]) drawWidget(g, i, X[i], Y[i], false);
     }
 
     static void renderEditor(GuiGraphics g, int mouseX, int mouseY) {
         for (int i = 0; i < IDS.length; i++) {
+            if (i == 1) continue;
             drawWidget(g, i, X[i], Y[i], true);
             int w = widgetWidth(i), h = widgetHeight(i);
             boolean hover = mouseX >= X[i] && mouseX <= X[i] + w && mouseY >= Y[i] && mouseY <= Y[i] + h;
@@ -197,8 +198,11 @@ final class HudManager {
 
     private static int baseWidgetWidth(int id) {
         Minecraft mc = Minecraft.getInstance();
-        if (id == 0) return 166;
-        if (id == 1) return Math.max(156, Math.min(220, BanGuiRender.vanillaWidth(mc.font, value(id)) + 62));
+        if (id == 0) {
+            String player = value(1);
+            return Math.max(238, Math.min(340, BanGuiRender.vanillaWidth(mc.font, player) + 228));
+        }
+        if (id == 1) return 0; // Nickname is intentionally integrated into the watermark.
         if (id == 2) return Math.max(180, Math.min(270, BanGuiRender.vanillaWidth(mc.font, value(id)) + 62));
         if (id == 3) return 132;
         if (id == 5) { int width = 142; for (String n : lines(id)) width = Math.max(width, Math.min(220, BanGuiRender.vanillaWidth(mc.font, n) + 54)); return width; }
@@ -209,7 +213,8 @@ final class HudManager {
 
     private static int baseWidgetHeight(int id) {
         if (id == 0) return 46;
-        if (id == 1 || id == 2) return 42;
+        if (id == 1) return 0;
+        if (id == 2) return 42;
         if (id == 3) return 70;
         if (id == 4) return 34 + Math.max(1, Math.min(6, lines(id).size())) * 16;
         if (id == 5) return 47 + Math.max(1, Math.min(4, lines(id).size())) * 23;
@@ -232,31 +237,27 @@ final class HudManager {
 
         // Each component has its own composition and visual hierarchy.
         switch (id) {
-            case 0 -> { // Watermark — compact brand signature.
-                BanGuiRender.roundedRect(g, 0, 3, w, h, 8, 0x50000000);
-                BanGuiRender.roundedRect(g, 0, 0, w, h, 8, panel);
-                BanGuiRender.roundedRect(g, 9, 8, 30, 30, 7, 0xFF8A65E8);
-                BanGuiRender.roundedRect(g, 12, 11, 24, 24, 5, 0xFF171B2A);
+            case 0 -> { // One unified signature: brand, version and player identity.
+                BanGuiRender.roundedRect(g, 0, 3, w, h, 11, 0x50000000);
+                BanGuiRender.roundedRect(g, 0, 0, w, h, 11, panel);
+                BanGuiRender.roundedRect(g, 9, 8, 30, 30, 9, 0xFF8A6AE8);
+                BanGuiRender.roundedRect(g, 12, 11, 24, 24, 7, 0xFF171B2A);
                 BanGuiRender.drawCenteredString(g, mc.font, "B", 24, 16, 0xFFFFFFFF);
-                BanGuiRender.drawString(g, mc.font, "BanClient", 48, 9, text, false);
-                BanGuiRender.drawString(g, mc.font, "FABRIC  •  1.21.11", 48, 25, muted, false);
-                BanGuiRender.roundedRect(g, w - 39, 10, 30, 16, 5, 0x332DCAFF);
-                BanGuiRender.drawCenteredString(g, mc.font, "BETA", w - 24, 14, 0xFF78DDF4);
-            }
-            case 1 -> { // Nickname — clean identity chip, no frame border.
-                BanGuiRender.roundedRect(g, 0, 3, w, h, 8, 0x50000000);
-                BanGuiRender.roundedRect(g, 0, 0, w, h, 8, panel);
-                BanGuiRender.roundedRect(g, 8, 7, 28, 28, 14, 0xFF33284E);
-                String playerName = value(id);
+                BanGuiRender.drawString(g, mc.font, "BanClient", 48, 8, text, false);
+                BanGuiRender.drawString(g, mc.font, "FABRIC 1.21.11", 48, 24, muted, false);
+                g.fill(154, 9, 155, 37, 0x334A5265);
+                String playerName = value(1);
                 String initial = playerName.isEmpty() ? "?" : playerName.substring(0, 1).toUpperCase(Locale.ROOT);
-                BanGuiRender.drawVanillaCenteredString(g, mc.font, initial, 22, 16, 0xFFD8C5FF);
-                BanGuiRender.drawString(g, mc.font, "PLAYER", 44, 7, muted, false);
+                BanGuiRender.roundedRect(g, 166, 8, 30, 30, 15, 0xFF302744);
+                BanGuiRender.drawVanillaCenteredString(g, mc.font, initial, 181, 17, 0xFFDCCBFF);
                 String shown = playerName;
-                while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 54 && shown.length() > 4)
+                while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 246 && shown.length() > 4)
                     shown = shown.substring(0, shown.length() - 2) + "…";
-                BanGuiRender.drawVanillaString(g, mc.font, shown, 44, 22, text, false);
-                BanGuiRender.roundedRect(g, w - 8, 16, 3, 10, 1, 0xFF9B7BFF);
+                BanGuiRender.drawVanillaString(g, mc.font, shown, 205, 17, text, false);
+                BanGuiRender.roundedRect(g, w - 43, 14, 34, 17, 6, 0x253BC9A0);
+                BanGuiRender.drawCenteredString(g, mc.font, "LIVE", w - 26, 19, 0xFF69D8AA);
             }
+            case 1 -> { /* Legacy nickname slot: identity is now part of the watermark. */ }
             case 2 -> { // Server — network status pill.
                 BanGuiRender.roundedRect(g, 0, 3, w, h, 8, 0x50000000);
                 BanGuiRender.roundedRect(g, 0, 0, w, h, 8, panel);
@@ -377,6 +378,7 @@ final class HudManager {
 
     static boolean toggleAt(double mx, double my) {
         for (int i = IDS.length - 1; i >= 0; i--) {
+            if (i == 1) continue;
             int w = widgetWidth(i), h = widgetHeight(i);
             if (mx >= X[i] && mx <= X[i] + w && my >= Y[i] && my <= Y[i] + h) {
                 toggle(i);
@@ -388,6 +390,7 @@ final class HudManager {
 
     static boolean beginDrag(double mx, double my) {
         for (int i = IDS.length - 1; i >= 0; i--) {
+            if (i == 1) continue;
             int w = widgetWidth(i), h = widgetHeight(i);
             if (mx >= X[i] && mx <= X[i] + w && my >= Y[i] && my <= Y[i] + h) {
                 dragging = i;
@@ -406,7 +409,7 @@ final class HudManager {
         int ny = Math.round(((int)my - dragOffsetY) / 4f) * 4;
         // Sticky alignment, like ThunderHack's HUD editor: align edges and baselines.
         for (int i = 0; i < IDS.length; i++) {
-            if (i == dragging) continue;
+            if (i == dragging || i == 1) continue;
             int ow = widgetWidth(i), oh = widgetHeight(i);
             if (Math.abs(nx - X[i]) < 7) nx = X[i];
             if (Math.abs(nx + w - X[i] - ow) < 7) nx = X[i] + ow - w;
@@ -427,6 +430,7 @@ final class HudManager {
 
     static boolean resizeAt(double mx, double my, double amount) {
         for (int i = IDS.length - 1; i >= 0; i--) {
+            if (i == 1) continue;
             int w = widgetWidth(i), h = widgetHeight(i);
             if (mx >= X[i] && mx <= X[i] + w && my >= Y[i] && my <= Y[i] + h) {
                 SCALE[i] = Math.max(.65f, Math.min(1.8f, SCALE[i] + (amount > 0 ? .1f : -.1f)));
