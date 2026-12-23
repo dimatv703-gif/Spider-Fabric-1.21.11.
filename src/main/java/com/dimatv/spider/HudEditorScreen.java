@@ -20,7 +20,7 @@ public final class HudEditorScreen extends Screen {
         BanGuiRender.roundedRect(g, 22, 10, 34, 2, 1, 0xFF9B7BFF);
         BanGuiRender.roundedRect(g, 22, 18, 7, 18, 3, 0xFF00C8FF);
         g.drawString(font, "BanClient  /  HUD EDITOR", 38, 22, 0xFFFFFFFF, false);
-        g.drawString(font, "ЛКМ — двигать   •   ПКМ — вкл/выкл   •   Колесо — размер   •   ESC — выход",
+        g.drawString(font, "ЛКМ - двигать   /   ПКМ - вкл/выкл   /   Колесо - размер   /   ESC - выход",
                 Math.max(220, width - 350), 22, 0xFF9090A8, false);
         HudManager.renderEditor(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, delta);
