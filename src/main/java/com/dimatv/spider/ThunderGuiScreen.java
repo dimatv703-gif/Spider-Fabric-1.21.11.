@@ -276,7 +276,7 @@ public final class ThunderGuiScreen extends Screen {
         };
     }
 
-    private boolean handleVisualSettingClick(int mx, int my, int x, int top, int w, boolean draggingSlider) {
+    private boolean handleModuleSettingClick(int mx, int my, int x, int top, int w, boolean draggingSlider) {
         java.util.List<GuiSetting> defs = moduleSettings(selectedModule);
         int index = (my - (top + 3)) / 29;
         if (index < 0 || index >= defs.size()) return false;
@@ -291,24 +291,24 @@ public final class ThunderGuiScreen extends Screen {
         }
         if (setting.kind() == SettingKind.SLIDER && setting.update() != null) {
             if (!draggingSlider) settingDragIndex = index;
-            updateVisualSlider(mx,index,x,w);
+            updateModuleSlider(mx,index,x,w);
             return true;
         }
         return false;
     }
 
-    private void updateVisualSlider(int mx, int index, int x, int w) {
+    private void updateModuleSlider(int mx, int index, int x, int w) {
         java.util.List<GuiSetting> defs = moduleSettings(selectedModule);
         if (index < 0 || index >= defs.size()) return;
         GuiSetting setting = defs.get(index);
         if (setting.kind() != SettingKind.SLIDER || setting.update() == null) return;
         int left=x+w-82, right=x+w-12;
         double progress=Math.max(0,Math.min(1,(double)(mx-left)/(right-left)));
-        double[] minMax=visualSliderRange(selectedModule,index);
+        double[] minMax=moduleSliderRange(selectedModule,index);
         setting.update().accept(minMax[0]+progress*(minMax[1]-minMax[0]));
     }
 
-    private double[] visualSliderRange(Module module, int index) {
+    private double[] moduleSliderRange(Module module, int index) {
         if (module == Module.SPIDER) return index==1?new double[]{.05,.8}:new double[]{.42,.6};
         if (module == Module.FLY) return new double[]{.1,2};
         if (module == Module.CLICKTP) return switch(index) {
@@ -594,7 +594,7 @@ public final class ThunderGuiScreen extends Screen {
                     return true;
                 }
                 if (!moduleSettings(selectedModule).isEmpty()) {
-                    handleVisualSettingClick(mx,my,bounds[0],bounds[1],bounds[2],false);
+                    handleModuleSettingClick(mx,my,bounds[0],bounds[1],bounds[2],false);
                 } else {
                     handleSettingClick(mx, my, bounds[0], bounds[1] - 36, bounds[2]);
                 }
@@ -729,7 +729,7 @@ public final class ThunderGuiScreen extends Screen {
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
         if (settingDragIndex >= 0 && settingsOpen && selectedCategory >= 0) {
             int[] bounds=inlineSettingsBounds(selectedCategory);
-            if (bounds!=null) updateVisualSlider((int)event.x(),settingDragIndex,bounds[0],bounds[2]);
+            if (bounds!=null) updateModuleSlider((int)event.x(),settingDragIndex,bounds[0],bounds[2]);
             return true;
         }
         if (dragging >= 0) {
