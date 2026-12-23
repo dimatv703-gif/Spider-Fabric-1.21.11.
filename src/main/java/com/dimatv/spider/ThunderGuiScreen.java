@@ -41,6 +41,7 @@ public final class ThunderGuiScreen extends Screen {
     private int dragging = -1;
     private int dragOffsetX, dragOffsetY;
     private int settingDragIndex = -1;
+    private float settingsProgress;
 
     public ThunderGuiScreen() {
         super(Component.literal("BanClient ThunderGUI"));
@@ -70,6 +71,8 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override public void render(GuiGraphics g, int mx, int my, float delta) {
+        settingsProgress = settingsOpen ? Math.min(1.0f, settingsProgress + 0.16f)
+                : Math.max(0.0f, settingsProgress - 0.16f);
         renderTransparentBackground(g);
         g.fill(0, 0, width, height, 0x66060910);
         g.fill(10, 8, width - 10, 29, 0xE61A1525);
@@ -111,7 +114,7 @@ public final class ThunderGuiScreen extends Screen {
             Module m = modules[n];
             if (cursorY + 22 > bottom - 3) break;
             boolean active = enabled(m);
-            boolean selected = m == selectedModule && settingsOpen && selectedCategory == index;
+            boolean selected = m == selectedModule && selectedCategory == index && settingsProgress > 0.0f;
             boolean hover = mx >= x + 5 && mx <= x + winW - 5 && my >= cursorY && my < cursorY + 22;
             g.fill(x + 5, cursorY, x + winW - 5, cursorY + 22,
                     selected ? 0xFF3A304D : hover ? 0xFF302B3D : 0xFF211F2C);
@@ -123,7 +126,12 @@ public final class ThunderGuiScreen extends Screen {
             g.drawCenteredString(font, selected ? "▾" : "⚙", x + winW - 16, cursorY + 7, selected ? 0xFFEAD9FF : 0xFFAAA1B7);
             cursorY += 25;
             if (selected) {
-                cursorY = renderInlineSettings(g, mx, my, x, cursorY, winW, bottom, m);
+                int fullHeight = settingsRows(m) * 29 + (colorPicker == 0 ? 5 : 29);
+                int animatedHeight = Math.max(1, Math.round(fullHeight * settingsProgress));
+                g.enableScissor(x + 6, cursorY, x + winW - 6, Math.min(bottom - 3, cursorY + animatedHeight));
+                renderInlineSettings(g, mx, my, x, cursorY, winW, bottom, m);
+                g.disableScissor();
+                cursorY += animatedHeight;
             }
         }
         g.disableScissor();
@@ -648,12 +656,14 @@ public final class ThunderGuiScreen extends Screen {
             Module m = list[n];
             if (m == selectedModule && category == selectedCategory) {
                 int top = cursor + 25;
-                int h = settingsRows(m) * 29 + (colorPicker == 0 ? 5 : 29);
+                int fullHeight = settingsRows(m) * 29 + (colorPicker == 0 ? 5 : 29);
+                int h = Math.max(1, Math.round(fullHeight * settingsProgress));
                 return new int[]{winX[category], top, winW, h};
             }
             cursor += 25;
             if (settingsOpen && selectedCategory == category && m == selectedModule) {
-                cursor += settingsRows(m) * 29 + (colorPicker == 0 ? 5 : 29);
+                int fullHeight = settingsRows(m) * 29 + (colorPicker == 0 ? 5 : 29);
+                cursor += Math.max(1, Math.round(fullHeight * settingsProgress));
             }
         }
         return null;
