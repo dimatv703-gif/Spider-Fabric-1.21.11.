@@ -40,6 +40,8 @@ public final class VisualModules {
     private static int worldTint = 0xFFB68CFF;
     private static float worldTintStrength = 0.35f;
     private static boolean worldTintEnabled;
+    private static boolean fogEnabled;
+    private static float fogDensity = 0.35f;
     private static boolean gammaOverride;
     private static double oldGamma = -1;
     private static long oldDayTime = Long.MIN_VALUE;
@@ -82,6 +84,8 @@ public final class VisualModules {
         worldTint=(int)number(j,"worldTint",0xFFB68CFF);
         worldTintStrength=(float)clamp(number(j,"worldTintStrength",0.35),0,1);
         worldTintEnabled=bool(j,"worldTintEnabled",false);
+        fogEnabled=bool(j,"fogEnabled",false);
+        fogDensity=(float)clamp(number(j,"fogDensity",0.35),0.05,0.9);
     }
 
     public static void save(JsonObject j) {
@@ -105,6 +109,8 @@ public final class VisualModules {
         j.addProperty("worldTint",worldTint);
         j.addProperty("worldTintStrength",worldTintStrength);
         j.addProperty("worldTintEnabled",worldTintEnabled);
+        j.addProperty("fogEnabled",fogEnabled);
+        j.addProperty("fogDensity",fogDensity);
     }
 
     private static boolean bool(JsonObject j,String k,boolean d){return j.has(k)?j.get(k).getAsBoolean():d;}
@@ -136,6 +142,8 @@ public final class VisualModules {
     public static int worldTint(){return worldTint;}
     public static float worldTintStrength(){return worldTintStrength;}
     public static boolean worldTintEnabled(){return worldTintEnabled;}
+    public static boolean fogEnabled(){return fogEnabled;}
+    public static float fogDensity(){return fogDensity;}
 
     public static void toggle(String id){switch(id){
         case "animations"->animations=!animations; case "aspect"->aspectRatio=!aspectRatio;
@@ -167,6 +175,8 @@ public final class VisualModules {
     public static void changeWorldGamma(double d){worldGamma=clamp(worldGamma+d,.5,1.0);changed();}
     public static void toggleGammaOverride(){gammaOverride=!gammaOverride;changed();}
     public static void toggleWorldTint(){worldTintEnabled=!worldTintEnabled;changed();}
+    public static void toggleFog(){fogEnabled=!fogEnabled;changed();}
+    public static void changeFogDensity(float d){fogDensity=(float)clamp(fogDensity+d,.05,.9);changed();}
     public static void cycleWorldTint(){worldTint=nextColor(worldTint);changed();} public static void setWorldTint(int c){worldTint=c;changed();}
     public static void changeWorldTintStrength(float d){worldTintStrength=(float)clamp(worldTintStrength+d,0,1);changed();}
     private static int nextColor(int c){int[] colors={0xFFFF5B6E,0xFFFFB347,0xFFFFFF66,0xFF62E6A7,0xFF61C7FF,0xFFB68CFF,0xFFFFFFFF};for(int i=0;i<colors.length;i++)if(colors[i]==c)return colors[(i+1)%colors.length];return colors[0];}
