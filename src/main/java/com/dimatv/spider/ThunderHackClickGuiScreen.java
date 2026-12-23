@@ -278,8 +278,8 @@ public final class ThunderHackClickGuiScreen extends Screen {
             int sx = menuX, sy = menuY;
             int navTop = sy + 82;
             if (mx >= sx + 10 && mx <= sx + sidebarWidth - 10
-                    && my >= navTop && my < navTop + CATEGORY_NAMES.length * 34) {
-                selectedCategory = Math.max(0, Math.min(categories.size() - 1, (int)((my - navTop) / 34)));
+                    && my >= navTop && my < navTop + CATEGORY_NAMES.length * 35) {
+                selectedCategory = Math.max(0, Math.min(categories.size() - 1, (int)((my - navTop) / 35)));
                 searchBox.setValue("");
                 searchBox.setFocused(false);
                 return true;
