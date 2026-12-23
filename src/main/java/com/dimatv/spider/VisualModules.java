@@ -156,14 +156,16 @@ public final class VisualModules {
         if(worldTweaks){
             level.setTimeFromServer(level.getGameTime(),worldTime*1000L,false);
             if(worldWeather!=0){
+                if(oldRain<0){oldRain=level.getRainLevel(1.0f);oldThunder=level.getThunderLevel(1.0f);}
                 boolean rain=worldWeather>=2, thunder=worldWeather==3;
-                level.setWeatherParameters(0,rain?Integer.MAX_VALUE:0,rain,thunder);
-            }
+                level.setRainLevel(rain?1.0f:0.0f);
+                level.setThunderLevel(thunder?1.0f:0.0f);
+            } else restoreWeather(level);
             if(gammaOverride){
                 if(oldGamma<0)oldGamma=mc.options.gamma().get();
                 mc.options.gamma().set(worldGamma);
-            } else { restoreGamma(mc); restoreWeather(level); }
-        } else restoreGamma(mc);
+            } else restoreGamma(mc);
+        } else { restoreGamma(mc); restoreWeather(level); }
 
         boolean grounded=player.onGround();
         if(jumpCircle&&wasGrounded&&!grounded&&player.getDeltaMovement().y>0.0){
