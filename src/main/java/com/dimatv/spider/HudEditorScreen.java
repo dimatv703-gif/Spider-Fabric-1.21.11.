@@ -31,7 +31,12 @@ public final class HudEditorScreen extends Screen {
         return true;
     }
 
-    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {\n        if (HudManager.resizeAt(mouseX, mouseY, verticalAmount)) return true;\n        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);\n    }\n\n    @Override public boolean mouseReleased(MouseButtonEvent event) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (HudManager.resizeAt(mouseX, mouseY, verticalAmount)) return true;
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
+    @Override public boolean mouseReleased(MouseButtonEvent event) {
         HudManager.endDrag();
         return super.mouseReleased(event);
     }
