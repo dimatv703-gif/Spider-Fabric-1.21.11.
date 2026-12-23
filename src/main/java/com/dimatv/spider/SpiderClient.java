@@ -335,6 +335,22 @@ public final class SpiderClient implements ClientModInitializer {
             case "bed_esp" -> VisualModules.toggle("bedesp");
             case "world_tweaks" -> VisualModules.toggle("world");
         }
+        String label = switch (id) {
+            case "spider" -> "Spider";
+            case "fly" -> "Fly";
+            case "airwalk" -> "AirWalk";
+            case "clicktp" -> "ClickTP";
+            case "thunder_clicktp" -> "ThunderTP";
+            case "animations" -> "Animations";
+            case "aspect_ratio" -> "AspectRatio";
+            case "jump_circle" -> "JumpCircle";
+            case "name_tags" -> "NameTags";
+            case "particles" -> "Particles";
+            case "bed_esp" -> "BedESP";
+            case "world_tweaks" -> "WorldTweaks";
+            default -> id;
+        };
+        HudManager.notifyKeybind(label + "  [" + moduleBindName(id) + "]");
     }
 
     private static KeyMapping register(String translation, int key) {
