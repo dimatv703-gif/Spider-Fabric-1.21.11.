@@ -6,6 +6,7 @@ import com.google.gson.JsonObject;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
@@ -67,7 +68,8 @@ public final class SpiderClient implements ClientModInitializer {
         flyKey = register("key.spider.fly", GLFW.GLFW_KEY_F);
         airWalkKey = register("key.spider.airwalk", GLFW.GLFW_KEY_H);
         clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.spider.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
-        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> saveConfig());
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { ClickTpController.abort(client.player, true); saveConfig(); });
+        ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClickTpController.abort(null, false));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
             ClientCommandManager.literal("spider").executes(context -> {
