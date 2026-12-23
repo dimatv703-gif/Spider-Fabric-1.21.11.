@@ -353,7 +353,7 @@ final class ThunderHackGuiPort {
         private float contentHeight;
         private float viewTop, viewBottom, viewHeight;
         private int trackTop, trackBottom, thumbHeight;
-        private boolean draggingScroll, draggingWindow;
+        private boolean draggingScroll, draggingWindow, open = true;
         private float dragOffsetX, dragOffsetY;
 
         Category(String name, float x, float y, float width, float height) {
@@ -372,6 +372,7 @@ final class ThunderHackGuiPort {
             g.fill((int)x + 2, (int)y + 24, (int)(x + width - 2), (int)y + 25, 0xFF596B87);
             g.fill((int)x, (int)y, (int)x + 2, (int)(y + height), 0xFF8F7AC2);
             g.drawCenteredString(font, name, (int)(x + width / 2), (int)y + 9, 0xFFF1F2F8);
+            if (!open) return;
 
             viewTop = y + 29; viewBottom = y + height - 5;
             viewHeight = Math.max(1, viewBottom - viewTop);
@@ -404,12 +405,16 @@ final class ThunderHackGuiPort {
         }
 
         boolean mouseClicked(double mx, double my, int button) {
-            if (button == 0 && mx >= x && mx <= x + width && my >= y && my <= y + 25) {
-                draggingWindow = true;
-                dragOffsetX = (float)mx - x;
-                dragOffsetY = (float)my - y;
-                return true;
+            if (mx >= x && mx <= x + width && my >= y && my <= y + 25) {
+                if (button == 1) { open = !open; return true; }
+                if (button == 0) {
+                    draggingWindow = true;
+                    dragOffsetX = (float)mx - x;
+                    dragOffsetY = (float)my - y;
+                    return true;
+                }
             }
+            if (!open) return false;
             if (button == 0 && contentHeight > viewHeight && mx >= x + width - 10 && mx <= x + width
                     && my >= trackTop && my <= trackBottom) {
                 draggingScroll = true;
@@ -441,7 +446,7 @@ final class ThunderHackGuiPort {
             return false;
         }
         boolean contains(double mx, double my) {
-            return mx >= x && mx <= x + width && my >= y + 28 && my <= y + height;
+            return open && mx >= x && mx <= x + width && my >= y + 28 && my <= y + height;
         }
         void scroll(double amount) {
             float viewHeight = Math.max(1, height - 39);
