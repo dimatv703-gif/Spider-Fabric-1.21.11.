@@ -9,7 +9,8 @@
     "AspectRatioMixin",
     "NameTagsMixin",
     "AnimationsMixin",
-    "WorldTintMixin"
+    "WorldTintMixin",
+    "WorldSkyColorMixin"
   ],
   "injectors": {
     "defaultRequire": 1
