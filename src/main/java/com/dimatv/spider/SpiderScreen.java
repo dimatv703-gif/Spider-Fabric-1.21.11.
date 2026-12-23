@@ -97,7 +97,9 @@ public final class SpiderScreen extends Screen {
                 setting(g, mx, my, x, y, w, "Block offset", String.format(java.util.Locale.ROOT, "%.2f", ThunderClickTpController.getBlockOffset()), "thoffset");
                 setting(g, mx, my, x, y + 58, w, "Spoof packets", String.valueOf(ThunderClickTpController.getSpoofs()), "thspoofs");
                 setting(g, mx, my, x, y + 116, w, "Ground flag", ThunderClickTpController.isGround() ? "ON" : "OFF", "thground");
-                g.drawString(font, "Клавиша V — телепорт к блоку под прицелом (256 блоков).", x + 2, y + 180, 0xFFFFC77A, false);
+                g.fill(x, y + 174, x + w, y + 220, 0xFF302A46);
+                g.drawCenteredString(font, "НАЖМИ — ТЕЛЕПОРТ К БЛОКУ", x + w / 2, y + 190, 0xFFE5D9FF);
+                g.drawString(font, "Также клавиша V · дальность 256 блоков", x + 2, y + 230, 0xFF8794A9, false);
             }
             case CLICKTP -> {
                 setting(g, mx, my, x, y, w, "Дальность", String.format(java.util.Locale.ROOT, "%.0f", ClickTpController.getRange()), "ctprange");
@@ -239,6 +241,10 @@ public final class SpiderScreen extends Screen {
                 return true;
             }
             if (selected == Module.THUNDER_CLICKTP) {
+                if (mouseX >= x && mouseX <= x + w && mouseY >= y + 174 && mouseY <= y + 220) {
+                    ThunderClickTpController.teleport(net.minecraft.client.Minecraft.getInstance().player);
+                    return true;
+                }
                 if (inside(mouseX, mouseY, x, y, w)) {
                     if (mouseX < x + w - 132) ThunderClickTpController.changeBlockOffset(-0.1f);
                     else if (mouseX > x + w - 30) ThunderClickTpController.changeBlockOffset(0.1f);
