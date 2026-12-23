@@ -144,11 +144,37 @@ public final class ThunderHackClickGuiScreen extends Screen {
             java.util.function.BooleanSupplier enabled, Runnable toggle) {
         return new ThunderHackGuiPort.ModuleButton(new ThunderHackGuiPort.ModuleAccess() {
             @Override public String name() { return name; }
+            @Override public String description() { return moduleDescription(name); }
             @Override public boolean enabled() { return enabled.getAsBoolean(); }
             @Override public void toggle() { toggle.run(); }
             @Override public String bindName() { return id.startsWith("hud_") ? "" : SpiderClient.moduleBindName(id); }
             @Override public void bind(int keyCode) { if (!id.startsWith("hud_")) SpiderClient.setModuleBind(id, keyCode); }
         });
+    }
+
+    private static String moduleDescription(String name) {
+        return switch (name) {
+            case "Spider" -> "Автоматический подъём по стенам";
+            case "Fly" -> "Полёт и управление в воздухе";
+            case "AirWalk" -> "Передвижение по воздуху";
+            case "ClickTP" -> "Телепортация по выбранной точке";
+            case "Thunder ClickTP" -> "Альтернативный режим ClickTP";
+            case "Animations" -> "Настройка анимаций рук";
+            case "AspectRatio" -> "Изменение соотношения сторон";
+            case "JumpCircle" -> "Кольца и эффекты при прыжке";
+            case "NameTags" -> "Настраиваемые теги игроков";
+            case "Particles" -> "Декоративные частицы в мире";
+            case "BedESP" -> "Подсветка кроватей";
+            case "WorldTweaks" -> "Настройка времени, погоды и цвета";
+            case "Watermark widget" -> "Логотип и версия клиента";
+            case "Nickname widget" -> "Ваш игровой ник";
+            case "Server IP widget" -> "Адрес текущего сервера";
+            case "TPS widget" -> "Текущая скорость сервера";
+            case "Keybinds widget" -> "Активные модули и клавиши";
+            case "Friends widget" -> "Друзья, находящиеся онлайн";
+            case "Notifications widget" -> "Последние уведомления клиента";
+            default -> "Настройки модуля BanClient";
+        };
     }
 
     private ThunderHackGuiPort.SettingAccess setting(String name) {
