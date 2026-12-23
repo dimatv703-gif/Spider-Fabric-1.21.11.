@@ -18,10 +18,10 @@ import java.util.Random;
 
 /** Client-side visual modules. All settings are persisted in config/banclient.json. */
 public final class VisualModules {
-    private static boolean animations, aspectRatio, jumpCircle, nameTags, particles, storageEsp, worldTweaks;
+    private static boolean animations, aspectRatio, jumpCircle, nameTags, particles, bedEsp, worldTweaks;
     private static boolean animationMainHand = true, animationOffHand = true;
     private static float ratio = 1.78f;
-    private static int worldTime = 21, storageRadius = 8, tick;
+    private static int worldTime = 21, bedRadius = 8, tick;
     private static boolean nameHealth = true, nameDistance = true, nameBackground = true;
     private static boolean namePing, nameGamemode;
     private static float nameScale = 0.85f;
@@ -31,7 +31,7 @@ public final class VisualModules {
     private static int jumpColor = 0xFFB68CFF;
     private static int particleType = 0, particleDensity = 3;
     private static float particleRadius = 1.25f;
-    private static int storageColor = 0xFFFFB347;
+    private static int bedColor = 0xFFFF5B6E;
     private static boolean storageChests = true, storageBarrels = true, storageShulkers = true, storageUtility = true;
     private static int worldWeather = 0; // 0=server, 1=clear, 2=rain, 3=thunder
     private static double worldGamma = 1.0;
@@ -43,7 +43,7 @@ public final class VisualModules {
     private static long oldDayTime = Long.MIN_VALUE;
     private static ClientLevel snapshotLevel;
     private static float oldRain = -1, oldThunder = -1;
-    private static final List<BlockPos> STORAGE_CACHE = new ArrayList<>();
+    private static final List<BlockPos> BED_CACHE = new ArrayList<>();
     private static boolean wasGrounded;
     private static final Random RANDOM = new Random();
 
@@ -52,13 +52,13 @@ public final class VisualModules {
     public static void load(JsonObject j) {
         animations = bool(j,"visualAnimations",false); aspectRatio = bool(j,"visualAspectRatio",false);
         jumpCircle = bool(j,"visualJumpCircle",false); nameTags = bool(j,"visualNameTags",false);
-        particles = bool(j,"visualParticles",false); storageEsp = bool(j,"visualStorageEsp",false);
+        particles = bool(j,"visualParticles",false); bedEsp = bool(j,"visualBedEsp",false);
         worldTweaks = bool(j,"visualWorldTweaks",false);
         animationMainHand = bool(j,"animationMainHand",true);
         animationOffHand = bool(j,"animationOffHand",true);
         ratio=(float)clamp(number(j,"visualRatio",1.78),.5,3);
         worldTime=(int)clamp(number(j,"visualWorldTime",21),0,23);
-        storageRadius=(int)clamp(number(j,"visualStorageRadius",8),4,16);
+        bedRadius=(int)clamp(number(j,"visualBedRadius",8),4,32);
         nameHealth=bool(j,"nameHealth",true); nameDistance=bool(j,"nameDistance",true);
         nameBackground=bool(j,"nameBackground",true);
         namePing=bool(j,"namePing",false); nameGamemode=bool(j,"nameGamemode",false);
@@ -73,7 +73,7 @@ public final class VisualModules {
         particleType=(int)clamp(number(j,"particleType",0),0,10);
         particleDensity=(int)clamp(number(j,"particleDensity",3),1,12);
         particleRadius=(float)clamp(number(j,"particleRadius",1.25),.25,4);
-        storageColor=(int)number(j,"storageColor",0xFFFFB347);
+        bedColor=(int)number(j,"bedColor",0xFFFF5B6E);
         storageChests=bool(j,"storageChests",true);
         storageBarrels=bool(j,"storageBarrels",true);
         storageShulkers=bool(j,"storageShulkers",true);
@@ -89,11 +89,11 @@ public final class VisualModules {
     public static void save(JsonObject j) {
         j.addProperty("visualAnimations",animations); j.addProperty("visualAspectRatio",aspectRatio);
         j.addProperty("visualJumpCircle",jumpCircle); j.addProperty("visualNameTags",nameTags);
-        j.addProperty("visualParticles",particles); j.addProperty("visualStorageEsp",storageEsp);
+        j.addProperty("visualParticles",particles); j.addProperty("visualBedEsp",bedEsp);
         j.addProperty("visualWorldTweaks",worldTweaks); j.addProperty("visualRatio",ratio);
         j.addProperty("animationMainHand",animationMainHand);
         j.addProperty("animationOffHand",animationOffHand);
-        j.addProperty("visualWorldTime",worldTime); j.addProperty("visualStorageRadius",storageRadius);
+        j.addProperty("visualWorldTime",worldTime); j.addProperty("visualBedRadius",bedRadius);
         j.addProperty("nameHealth",nameHealth); j.addProperty("nameDistance",nameDistance);
         j.addProperty("nameBackground",nameBackground); j.addProperty("namePing",namePing);
         j.addProperty("nameGamemode",nameGamemode); j.addProperty("nameScale",nameScale);
@@ -101,7 +101,7 @@ public final class VisualModules {
         j.addProperty("nameInfoColor",nameInfoColor); j.addProperty("jumpParticle",jumpParticle);
         j.addProperty("jumpCount",jumpCount); j.addProperty("jumpRadius",jumpRadius); j.addProperty("jumpColor",jumpColor);
         j.addProperty("particleType",particleType); j.addProperty("particleDensity",particleDensity);
-        j.addProperty("particleRadius",particleRadius); j.addProperty("storageColor",storageColor);
+        j.addProperty("particleRadius",particleRadius); j.addProperty("bedColor",bedColor);
         j.addProperty("storageChests",storageChests); j.addProperty("storageBarrels",storageBarrels);
         j.addProperty("storageShulkers",storageShulkers); j.addProperty("storageUtility",storageUtility);
         j.addProperty("worldWeather",worldWeather); j.addProperty("worldGamma",worldGamma);
@@ -123,9 +123,9 @@ public final class VisualModules {
     public static void toggleAnimationMainHand(){animationMainHand=!animationMainHand;changed();}
     public static void toggleAnimationOffHand(){animationOffHand=!animationOffHand;changed();}
     public static boolean jumpCircle(){return jumpCircle;} public static boolean nameTags(){return nameTags;}
-    public static boolean particles(){return particles;} public static boolean storageEsp(){return storageEsp;}
+    public static boolean particles(){return particles;} public static boolean bedEsp(){return bedEsp;}
     public static boolean worldTweaks(){return worldTweaks;} public static float ratio(){return ratio;}
-    public static int worldTime(){return worldTime;} public static int storageRadius(){return storageRadius;}
+    public static int worldTime(){return worldTime;} public static int bedRadius(){return bedRadius;}
     public static boolean nameHealth(){return nameHealth;} public static boolean nameDistance(){return nameDistance;}
     public static boolean nameBackground(){return nameBackground;}
     public static boolean namePing(){return namePing;} public static boolean nameGamemode(){return nameGamemode;}
@@ -134,10 +134,10 @@ public final class VisualModules {
     public static int nameInfoColor(){return nameInfoColor;} public static int jumpCount(){return jumpCount;}
     public static float jumpRadius(){return jumpRadius;} public static int jumpParticle(){return jumpParticle;} public static int jumpColor(){return jumpColor;}
     public static int particleType(){return particleType;} public static int particleDensity(){return particleDensity;}
-    public static float particleRadius(){return particleRadius;} public static int storageColor(){return storageColor;}
+    public static float particleRadius(){return particleRadius;} public static int bedColor(){return bedColor;}
     public static boolean storageChests(){return storageChests;} public static boolean storageBarrels(){return storageBarrels;}
     public static boolean storageShulkers(){return storageShulkers;} public static boolean storageUtility(){return storageUtility;}
-    public static void toggleStorageChests(){storageChests=!storageChests;STORAGE_CACHE.clear();changed();}
+    public static void toggleStorageChests(){storageChests=!storageChests;BED_CACHE.clear();changed();}
     public static void toggleStorageBarrels(){storageBarrels=!storageBarrels;STORAGE_CACHE.clear();changed();}
     public static void toggleStorageShulkers(){storageShulkers=!storageShulkers;STORAGE_CACHE.clear();changed();}
     public static void toggleStorageUtility(){storageUtility=!storageUtility;STORAGE_CACHE.clear();changed();}
@@ -150,12 +150,12 @@ public final class VisualModules {
     public static void toggle(String id){switch(id){
         case "animations"->animations=!animations; case "aspect"->aspectRatio=!aspectRatio;
         case "jump"->jumpCircle=!jumpCircle; case "nametags"->nameTags=!nameTags;
-        case "particles"->particles=!particles; case "storage"->storageEsp=!storageEsp;
+        case "particles"->particles=!particles; case "bedesp"->bedEsp=!bedEsp;
         case "world"->worldTweaks=!worldTweaks;} changed();}
 
     public static void changeRatio(float d){ratio=(float)clamp(ratio+d,.5,3);changed();}
     public static void changeWorldTime(int d){worldTime=clampInt(worldTime+d,0,23);changed();}
-    public static void changeStorageRadius(int d){storageRadius=clampInt(storageRadius+d,4,16);STORAGE_CACHE.clear();changed();}
+    public static void changeBedRadius(int d){bedRadius=clampInt(bedRadius+d,4,32);BED_CACHE.clear();changed();}
     public static void toggleNameHealth(){nameHealth=!nameHealth;changed();}
     public static void toggleNameDistance(){nameDistance=!nameDistance;changed();}
     public static void toggleNameBackground(){nameBackground=!nameBackground;changed();}
@@ -172,7 +172,7 @@ public final class VisualModules {
     public static void changeParticleDensity(int d){particleDensity=clampInt(particleDensity+d,1,12);changed();}
     public static void changeParticleRadius(float d){particleRadius=(float)clamp(particleRadius+d,.25,4);changed();}
     public static void cycleParticleType(){particleType=(particleType+1)%11;changed();}
-    public static void cycleStorageColor(){storageColor=nextColor(storageColor);changed();} public static void setStorageColor(int c){storageColor=c;changed();}
+    public static void cycleBedColor(){bedColor=nextColor(bedColor);changed();} public static void setBedColor(int c){bedColor=c;changed();}
     public static void cycleWorldWeather(){worldWeather=(worldWeather+1)%4;changed();}
     public static void changeWorldGamma(double d){worldGamma=clamp(worldGamma+d,.5,1.0);changed();}
     public static void toggleGammaOverride(){gammaOverride=!gammaOverride;changed();}
