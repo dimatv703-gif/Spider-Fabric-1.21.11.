@@ -1,9 +1,9 @@
 {
   "schemaVersion": 1,
-  "id": "spider",
+  "id": "banclient",
   "version": "${version}",
-  "name": "Spider",
-  "description": "Standalone Spider movement module with a compact settings screen.",
+  "name": "BanClient",
+  "description": "BanClient Minecraft utility client for 1.21.11.",
   "environment": "client",
   "mixins": [ "spider.mixins.json" ],
   "entrypoints": {
