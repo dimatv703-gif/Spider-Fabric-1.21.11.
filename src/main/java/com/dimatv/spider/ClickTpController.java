@@ -1,5 +1,5 @@
 /*
- * ClickTP controller for Spider.
+ * ClickTP controller for BanClient.
  * The state machine is adapted from LiquidBounce's GPL-3.0-or-later ClickTP
  * concept. This implementation adds bounded waits, packet-queue limits and
  * unconditional cleanup so a failed attempt cannot leave Blink/collision active.
@@ -249,7 +249,7 @@ public final class ClickTpController {
             while ((packet = PACKETS.poll()) != null) connection.send(packet);
         } catch (Throwable error) {
             PACKETS.clear();
-            System.err.println("[Spider] ClickTP packet flush failed: " + error.getMessage());
+            System.err.println("[BanClient] ClickTP packet flush failed: " + error.getMessage());
         } finally {
             flushing = false;
         }
