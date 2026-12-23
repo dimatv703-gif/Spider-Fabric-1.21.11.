@@ -24,6 +24,7 @@ final class HudManager {
     private static final int[] Y = {20, 20, 20, 20, 82, 120, 190};
     private static final float[] SCALE = {1f, 1f, 1f, 1f, 1f, 1f, 1f};
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
+    private static final Deque<Notice> KEY_NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
     private static double tps = 20.0;
     private static final Set<String> PREVIOUS_ONLINE_FRIENDS = new LinkedHashSet<>();
@@ -126,12 +127,19 @@ final class HudManager {
         PREVIOUS_ONLINE_FRIENDS.addAll(currentOnline);
         long cutoff = now - 3000;
         while (!NOTICES.isEmpty() && NOTICES.peekFirst().created() < cutoff) NOTICES.removeFirst();
+        while (!KEY_NOTICES.isEmpty() && KEY_NOTICES.peekFirst().created() < cutoff) KEY_NOTICES.removeFirst();
     }
 
     static void notify(String message) {
         if (message == null || message.isBlank()) return;
         NOTICES.addLast(new Notice(message, Util.getMillis()));
-        while (NOTICES.size() > 5) NOTICES.removeFirst();
+        while (NOTICES.size() > 3) NOTICES.removeFirst();
+    }
+
+    static void notifyKeybind(String message) {
+        if (message == null || message.isBlank()) return;
+        KEY_NOTICES.addLast(new Notice(message, Util.getMillis()));
+        while (KEY_NOTICES.size() > 2) KEY_NOTICES.removeFirst();
     }
 
     static boolean enabled(int index) { return index >= 0 && index < ENABLED.length && ENABLED[index]; }
@@ -192,7 +200,12 @@ final class HudManager {
     }
 
     private static List<String> lines(int id) {
-        if (id == 4) return limited(SpiderClient.hudKeybindLines(), 3);
+        if (id == 4) {
+            List<String> out = new ArrayList<>();
+            long now = Util.getMillis();
+            for (Notice n : KEY_NOTICES) if (now - n.created() < 2200) out.add(n.text());
+            return limited(out, 2);
+        }
         if (id == 5) return limited(FriendsManager.onlineFriends(), 6);
         if (id == 6) {
             List<String> out = new ArrayList<>();
@@ -308,11 +321,11 @@ final class HudManager {
                 BanGuiRender.roundedRect(g, 11, h - 12, w - 22, 3, 2, 0xFF283142);
                 BanGuiRender.roundedRect(g, 11, h - 12, Math.max(1, (int)((w - 22) * Math.min(1.0, tps / 20.0))), 3, 2, c);
             }
-            case 4 -> { // Only active bound modules: small floating labels, no permanent panel.
+            case 4 -> { // Temporary key-press chips, shown only after a bound module is toggled.
                 List<String> rows = lines(id);
                 if (rows.isEmpty() && preview) {
                     BanGuiRender.roundedRect(g, 0, 1, w, h, 4, 0x880A0C13);
-                    BanGuiRender.drawVanillaString(g, mc.font, "KEYBINDS", 8, 6, muted, false);
+                    BanGuiRender.drawVanillaString(g, mc.font, "KEYBIND TOAST", 8, 6, muted, false);
                 } else {
                     int tx = 0;
                     for (String line : rows) {
