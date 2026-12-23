@@ -78,9 +78,12 @@ public final class SpiderScreen extends Screen {
                 g.drawString(font, "Локальная коллизия не гарантирует обход серверной проверки.", x + 2, y + 50, 0xFFFFC77A, false);
             }
             case CLICKTP -> {
-                g.drawString(font, "Средняя кнопка мыши — выбрать блок на расстоянии до 60.", x + 2, y + 8, 0xFFCBD5E1, false);
-                g.drawString(font, "Нужны твёрдый блок и два свободных блока над ним.", x + 2, y + 29, 0xFF8794A9, false);
-                g.drawString(font, "Текущая реализация экспериментальная: без Blink/FakeLag.", x + 2, y + 50, 0xFFFFC77A, false);
+                setting(g, mx, my, x, y, w, "Дальность", String.format(java.util.Locale.ROOT, "%.0f", ClickTpController.getRange()), "ctprange");
+                setting(g, mx, my, x, y + 50, w, "Перезарядка", ClickTpController.getCooldown() + " т.", "ctpcooldown");
+                setting(g, mx, my, x, y + 100, w, "Blink после прыжков", ClickTpController.getLagAfter() + " т.", "ctplag");
+                setting(g, mx, my, x, y + 150, w, "Количество прыжков", String.valueOf(ClickTpController.getJumps()), "tcpjumps");
+                setting(g, mx, my, x, y + 200, w, "Задержка старта", ClickTpController.getStartDelay() + " т.", "ctpdelay");
+                g.drawString(font, "Средняя кнопка мыши — запуск. Требуется Vulcan.", x + 2, y + 257, 0xFFFFC77A, false);
             }
         }
     }
@@ -126,7 +129,7 @@ public final class SpiderScreen extends Screen {
             case SPIDER -> "Перемещение по вертикальным поверхностям";
             case FLY -> "Режимы полёта и управление скоростью";
             case AIRWALK -> "Ходьба по воздуху / удержание высоты";
-            case CLICKTP -> "Телепортация к выбранному блоку";
+            case CLICKTP -> "Vulcan ClickTP с Blink и временной коллизией";
         };
     }
 
@@ -170,6 +173,22 @@ public final class SpiderScreen extends Screen {
                     else if (mouseX > x + w - 30) SpiderClient.changeVerticalSpeed(.05);
                 }
                 return true;
+            }
+            if (selected == Module.CLICKTP) {
+                int[] offsets = {0, 50, 100, 150, 200};
+                for (int i = 0; i < offsets.length; i++) {
+                    if (!inside(mouseX, mouseY, x, y + offsets[i], w)) continue;
+                    int direction = mouseX < x + w - 132 ? -1 : mouseX > x + w - 30 ? 1 : 0;
+                    if (direction == 0) return true;
+                    switch (i) {
+                        case 0 -> ClickTpController.changeRange(direction * 10);
+                        case 1 -> ClickTpController.changeCooldown(direction * 5);
+                        case 2 -> ClickTpController.changeLagAfter(direction * 5);
+                        case 3 -> ClickTpController.changeJumps(direction);
+                        case 4 -> ClickTpController.changeStartDelay(direction);
+                    }
+                    return true;
+                }
             }
         }
         return super.mouseClicked(event, doubleClick);
