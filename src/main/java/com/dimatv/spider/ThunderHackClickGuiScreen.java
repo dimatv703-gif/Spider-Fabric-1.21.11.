@@ -59,7 +59,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(slider("Spoof packets", () -> ThunderClickTpController.getSpoofs(), v -> ThunderClickTpController.changeSpoofs((int)Math.round(v) - ThunderClickTpController.getSpoofs()), 0, 40))
                         .add(toggle("Ground flag", ThunderClickTpController::isGround, ThunderClickTpController::toggleGround))));
 
-        categories.add(category("RENDER", startX + 2 * (categoryWidth + gap), startY, categoryWidth, categoryHeight)
+        categories.add(category("RENDER", compact ? startX : startX + 2 * (categoryWidth + gap), compact ? startY + categoryHeight + gap : startY, categoryWidth, categoryHeight)
                 .add(module("Animations", "animations", VisualModules::animations, () -> VisualModules.toggle("animations"))
                         .add(toggle("Main hand", VisualModules::animationMainHand, VisualModules::toggleAnimationMainHand))
                         .add(toggle("Off hand", VisualModules::animationOffHand, VisualModules::toggleAnimationOffHand)))
@@ -92,7 +92,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(toggle("Utility", VisualModules::storageUtility, VisualModules::toggleStorageUtility))
                         .add(color("ESP color", VisualModules::storageColor, VisualModules::setStorageColor))));
 
-        categories.add(category("WORLD", startX + 3 * (categoryWidth + gap), startY, categoryWidth, categoryHeight)
+        categories.add(category("WORLD", compact ? startX + categoryWidth + gap : startX + 3 * (categoryWidth + gap), compact ? startY + categoryHeight + gap : startY, categoryWidth, categoryHeight)
                 .add(module("WorldTweaks", "world_tweaks", VisualModules::worldTweaks, () -> VisualModules.toggle("world"))
                         .add(slider("Time", () -> VisualModules.worldTime(), v -> VisualModules.changeWorldTime((int)Math.round(v) - VisualModules.worldTime()), 0, 23))
                         .add(mode("Weather", () -> weatherName(VisualModules.worldWeather()), VisualModules::cycleWorldWeather))
