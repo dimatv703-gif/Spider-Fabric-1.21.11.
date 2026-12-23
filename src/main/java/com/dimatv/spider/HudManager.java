@@ -200,7 +200,7 @@ final class HudManager {
         Minecraft mc = Minecraft.getInstance();
         if (id == 0) {
             String player = value(1);
-            return Math.max(238, Math.min(340, BanGuiRender.vanillaWidth(mc.font, player) + 228));
+            return Math.max(270, Math.min(360, BanGuiRender.vanillaWidth(mc.font, player) + 246));
         }
         if (id == 1) return 0; // Nickname is intentionally integrated into the watermark.
         if (id == 2) return Math.max(180, Math.min(270, BanGuiRender.vanillaWidth(mc.font, value(id)) + 62));
