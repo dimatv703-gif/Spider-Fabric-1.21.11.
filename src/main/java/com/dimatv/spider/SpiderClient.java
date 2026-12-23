@@ -46,6 +46,7 @@ public final class SpiderClient implements ClientModInitializer {
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("banclient.json");
+    private static final Path LEGACY_CONFIG = FabricLoader.getInstance().getConfigDir().resolve("spider.json");
     private static boolean loadingConfig;
     private static boolean spiderEnabled, flyEnabled, airWalkEnabled, clickTpEnabled;
     private static FlyMode flyMode = FlyMode.VANILLA;
@@ -123,8 +124,9 @@ public final class SpiderClient implements ClientModInitializer {
     private static void loadConfig() {
         loadingConfig = true;
         try {
-            if (Files.exists(CONFIG)) {
-                JsonObject j = GSON.fromJson(Files.readString(CONFIG), JsonObject.class);
+            Path source = Files.exists(CONFIG) ? CONFIG : LEGACY_CONFIG;
+            if (Files.exists(source)) {
+                JsonObject j = GSON.fromJson(Files.readString(source), JsonObject.class);
                 if (j != null) {
                     spiderEnabled = bool(j, "spiderEnabled", false);
                     flyEnabled = bool(j, "flyEnabled", false);
