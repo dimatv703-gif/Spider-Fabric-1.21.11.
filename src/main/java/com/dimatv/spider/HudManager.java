@@ -130,11 +130,11 @@ final class HudManager {
 
     private static int widgetWidth(int id) {
         return switch (id) {
-            case 0 -> 154;
-            case 1 -> 104;
-            case 2 -> 170;
-            case 3 -> 170;
-            default -> 190;
+            case 0 -> 174;
+            case 1 -> 126;
+            case 2 -> 214;
+            case 3 -> 190;
+            default -> 224;
         };
     }
 
@@ -163,10 +163,10 @@ final class HudManager {
 
     private static int widgetHeight(int id) {
         return switch (id) {
-            case 0, 1 -> 25;
-            case 2 -> 25 + 15 * keybindLines().size();
-            case 3 -> 25 + 15 * friendLines().size();
-            default -> 25 + 15 * noticeLines().size();
+            case 0, 1 -> 34;
+            case 2 -> 30 + 17 * keybindLines().size();
+            case 3 -> 30 + 17 * friendLines().size();
+            default -> 30 + 17 * noticeLines().size();
         };
     }
 
@@ -178,28 +178,40 @@ final class HudManager {
             default -> List.of();
         };
         int w = widgetWidth(id), h = widgetHeight(id);
-        int alpha = preview && !ENABLED[id] ? 0xB0101018 : 0xE8171522;
+        var font = Minecraft.getInstance().font;
+        int accent = ENABLED[id] ? 0xFFB68CFF : 0xFF66616F;
+        int alpha = preview && !ENABLED[id] ? 0xB00B0D14 : 0xEE0B0D14;
+        g.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x55000000);
         g.fill(x, y, x + w, y + h, alpha);
-        g.fill(x, y, x + 3, y + h, ENABLED[id] ? 0xFFB68CFF : 0xFF66616F);
-        g.fill(x + 3, y, x + w, y + 1, 0xFF51445F);
+        g.fill(x, y, x + w, y + 22, 0xF01B1725);
+        g.fill(x, y, x + 3, y + h, accent);
+        g.fill(x + 3, y + 21, x + w, y + 22, 0xFF51445F);
         String title = switch (id) {
-            case 0 -> "BANCLIENT";
-            case 1 -> "SERVER TPS";
-            case 2 -> "KEYBINDS";
-            case 3 -> "FRIENDS";
+            case 0 -> "BANCLIENT BETA";
+            case 1 -> "SERVER PERFORMANCE";
+            case 2 -> "ACTIVE KEYBINDS";
+            case 3 -> "FRIENDS ONLINE";
             default -> "NOTIFICATIONS";
         };
-        g.drawString(Minecraft.getInstance().font, title, x + 9, y + 6, 0xFFBFA6E9, false);
+        g.drawString(font, title, x + 10, y + 7, 0xFFE8DDFB, false);
+        g.fill(x + w - 12, y + 8, x + w - 7, y + 13, accent);
         if (id == 0) {
-            g.drawString(Minecraft.getInstance().font, "1.21.11  •  Fabric", x + 9, y + 15, 0xFFF0EAF8, false);
+            g.drawString(font, "Minecraft 1.21.11  /  Fabric", x + 10, y + 27, 0xFFD6D0E2, false);
         } else if (id == 1) {
             int color = tps >= 18 ? 0xFF8BE0A2 : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777;
-            g.drawString(Minecraft.getInstance().font, String.format(Locale.ROOT, "%.1f", tps), x + 9, y + 15, color, false);
+            g.drawString(font, String.format(Locale.ROOT, "%.1f TPS", tps), x + 10, y + 27, color, false);
+            g.drawString(font, tps >= 18 ? "STABLE" : tps >= 14 ? "WARNING" : "LOW", x + w - 58, y + 27, 0xFF9B91AE, false);
         } else {
             int row = 0;
             for (String line : lines) {
-                String text = line.length() > 23 ? line.substring(0, 22) + "…" : line;
-                g.drawString(Minecraft.getInstance().font, text, x + 9, y + 17 + row * 15, 0xFFE7E0EF, false);
+                int rowY = y + 25 + row * 17;
+                if ((row & 1) == 0) g.fill(x + 5, rowY - 2, x + w - 5, rowY + 14, 0x241F1A2A);
+                g.fill(x + 10, rowY + 3, x + 13, rowY + 6, accent);
+                String clipped = line;
+                int maxWidth = w - 28;
+                while (!clipped.isEmpty() && font.width(clipped) > maxWidth) clipped = clipped.substring(0, clipped.length() - 1);
+                if (!clipped.equals(line) && clipped.length() > 1) clipped = clipped.substring(0, clipped.length() - 1) + "…";
+                g.drawString(font, clipped, x + 19, rowY + 1, 0xFFE7E0EF, false);
                 row++;
             }
         }
