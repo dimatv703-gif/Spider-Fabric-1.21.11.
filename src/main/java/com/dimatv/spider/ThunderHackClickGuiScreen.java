@@ -109,7 +109,6 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
         categories.add(category("HUD", panelX, panelY, panelW, panelH)
                 .add(module("Watermark widget", "hud_watermark", () -> HudManager.enabled(0), () -> HudManager.toggle(0)))
-                .add(module("Server IP widget", "hud_serverip", () -> HudManager.enabled(2), () -> HudManager.toggle(2)))
                 .add(module("TPS widget", "hud_tps", () -> HudManager.enabled(3), () -> HudManager.toggle(3)))
                 .add(module("Keybinds widget", "hud_keybinds", () -> HudManager.enabled(4), () -> HudManager.toggle(4)))
                 .add(module("Friends widget", "hud_friends", () -> HudManager.enabled(5), () -> HudManager.toggle(5)))
@@ -166,13 +165,13 @@ public final class ThunderHackClickGuiScreen extends Screen {
             case "Particles" -> "Декоративные частицы в мире";
             case "BedESP" -> "Подсветка кроватей";
             case "WorldTweaks" -> "Настройка времени, погоды и цвета";
-            case "Watermark widget" -> "Логотип, версия и игровой ник";
+            case "Watermark widget" -> "BanClient beta, игровой ник и IP";
             case "Nickname widget" -> "Ваш игровой ник";
             case "Server IP widget" -> "Адрес текущего сервера";
             case "TPS widget" -> "Текущая скорость сервера";
-            case "Keybinds widget" -> "Активные модули и клавиши";
+            case "Keybinds widget" -> "Только активные модули с назначенными клавишами";
             case "Friends widget" -> "Друзья, находящиеся онлайн";
-            case "Notifications widget" -> "Последние уведомления клиента";
+            case "Notifications widget" -> "Короткие всплывающие сообщения о событиях";
             default -> "Настройки модуля BanClient";
         };
     }
