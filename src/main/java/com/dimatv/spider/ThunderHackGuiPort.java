@@ -286,6 +286,7 @@ final class ThunderHackGuiPort {
         private float x, y, width, rowHeight = 19;
 
         ModuleButton(ModuleAccess module) { this.module = Objects.requireNonNull(module); }
+        boolean matches(String query) { return module.name().toLowerCase(java.util.Locale.ROOT).contains(query); }
         ModuleButton add(AbstractElement element) { elements.add(element); return this; }
         float height() {
             if (!open) return rowHeight;
@@ -349,109 +350,102 @@ final class ThunderHackGuiPort {
     static final class Category {
         private final String name;
         private final List<ModuleButton> modules = new ArrayList<>();
-        private float x, y, width, height;
-        private float scroll;
-        private float contentHeight;
+        private float x, y, width, height, scroll, contentHeight;
         private float viewTop, viewBottom, viewHeight;
         private int trackTop, trackBottom, thumbHeight;
-        private boolean draggingScroll, draggingWindow, open = true;
-        private float dragOffsetX, dragOffsetY;
+        private boolean draggingScroll;
+        private String searchQuery = "";
 
         Category(String name, float x, float y, float width, float height) {
             this.name = name; this.x = x; this.y = y; this.width = width; this.height = height;
         }
         Category add(ModuleButton module) { modules.add(module); return this; }
         void setBounds(float x, float y, float width, float height) {
-            this.x = x; this.y = y; this.width = width; this.height = height;
+            this.x=x; this.y=y; this.width=width; this.height=height;
         }
-
+        void setSearchQuery(String query) {
+            String next = query == null ? "" : query.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!next.equals(searchQuery)) { searchQuery = next; scroll = 0; }
+        }
+        private List<ModuleButton> filtered() {
+            if (searchQuery.isEmpty()) return modules;
+            List<ModuleButton> result = new ArrayList<>();
+            for (ModuleButton module : modules) if (module.matches(searchQuery)) result.add(module);
+            return result;
+        }
         void render(GuiGraphics g, Font font, int mx, int my) {
-            BanGuiRender.roundedRect(g, (int)x + 3, (int)y + 4, (int)width, (int)height, 8, 0x55000000);
-            BanGuiRender.roundedOutline(g, (int)x, (int)y, (int)width, (int)height, 8,
-                    0xB56F6388, 0xB20B1019);
-            BanGuiRender.roundedRect(g, (int)x + 2, (int)y + 2, (int)width - 4, 24, 6, 0xB01B2432);
-            BanGuiRender.roundedRect(g, (int)x + 8, (int)y + 25, (int)width - 16, 1, 1, 0xB0596B87);
-            BanGuiRender.roundedRect(g, (int)x + 2, (int)y + 7, 2, (int)height - 14, 1, 0xFF8F7AC2);
-            BanGuiRender.drawCenteredString(g, font, name, (int)(x + width / 2), (int)y + 9, 0xFFF1F2F8);
-            if (!open) return;
-
-            viewTop = y + 29; viewBottom = y + height - 5;
+            viewTop = y; viewBottom = y + height;
             viewHeight = Math.max(1, viewBottom - viewTop);
+            List<ModuleButton> visible = filtered();
+            boolean twoColumns = width >= 390;
+            int columns = twoColumns ? 2 : 1;
+            float gap = 10;
+            float cardWidth = (width - gap * (columns - 1)) / columns;
             contentHeight = 0;
-            for (ModuleButton module : modules) contentHeight += module.height() + 4;
+            for (int i=0; i<visible.size(); i+=columns) {
+                float rowHeight = 0;
+                for (int col=0; col<columns && i+col<visible.size(); col++)
+                    rowHeight = Math.max(rowHeight, visible.get(i+col).height());
+                contentHeight += rowHeight + 10;
+            }
+            if (visible.isEmpty()) contentHeight = 0;
             scroll = Math.max(0, Math.min(Math.max(0, contentHeight - viewHeight), scroll));
-
-            g.enableScissor((int)x + 4, (int)viewTop, (int)(x + width - 4), (int)viewBottom);
+            g.enableScissor((int)x, (int)viewTop, (int)(x+width), (int)viewBottom);
             float cy = viewTop - scroll;
-            for (ModuleButton module : modules) {
-                float mh = module.height();
-                if (cy + mh >= viewTop && cy <= viewBottom) {
-                    module.render(g, font, mx, my, x + 7, cy, width - 14);
-                } else {
-                    module.visibleOnScreen = false;
+            for (int i=0; i<visible.size(); i+=columns) {
+                float rowHeight = 0;
+                for (int col=0; col<columns && i+col<visible.size(); col++)
+                    rowHeight = Math.max(rowHeight, visible.get(i+col).height());
+                for (int col=0; col<columns && i+col<visible.size(); col++) {
+                    ModuleButton module = visible.get(i+col);
+                    float cx = x + col*(cardWidth+gap);
+                    module.render(g, font, mx, my, cx, cy, cardWidth);
                 }
-                cy += mh + 4;
+                cy += rowHeight + 10;
             }
             g.disableScissor();
-
+            if (visible.isEmpty()) {
+                BanGuiRender.drawCenteredString(g, font, "Ничего не найдено",
+                        (int)(x+width/2), (int)(y+height/2-4), 0xFF77778F);
+            }
             if (contentHeight > viewHeight) {
-                int trackX = (int)(x + width - 5);
-                trackTop = (int)viewTop; trackBottom = (int)viewBottom;
-                int trackHeight = trackBottom - trackTop;
-                thumbHeight = Math.max(18, (int)(trackHeight * viewHeight / contentHeight));
-                int thumbY = trackTop + (int)((trackHeight - thumbHeight) * (scroll / Math.max(1, contentHeight - viewHeight)));
-                BanGuiRender.roundedRect(g, trackX, trackTop, 2, trackBottom - trackTop, 1, 0x88383342);
-                BanGuiRender.roundedRect(g, trackX, thumbY, 2, thumbHeight, 1, 0xFFB68CFF);
+                int trackX=(int)(x+width-3);
+                trackTop=(int)viewTop; trackBottom=(int)viewBottom;
+                int trackHeight=trackBottom-trackTop;
+                thumbHeight=Math.max(22,(int)(trackHeight*viewHeight/contentHeight));
+                int thumbY=trackTop+(int)((trackHeight-thumbHeight)*(scroll/Math.max(1,contentHeight-viewHeight)));
+                BanGuiRender.roundedRect(g,trackX,trackTop,2,trackHeight,1,0x337A50FF);
+                BanGuiRender.roundedRect(g,trackX,thumbY,2,thumbHeight,1,0xCC7A50FF);
             }
         }
-
-        boolean mouseClicked(double mx, double my, int button) {
-            if (mx >= x && mx <= x + width && my >= y && my <= y + 25) {
-                if (button == 1) { open = !open; return true; }
-                if (button == 0) {
-                    draggingWindow = true;
-                    dragOffsetX = (float)mx - x;
-                    dragOffsetY = (float)my - y;
-                    return true;
-                }
+        boolean mouseClicked(double mx,double my,int button) {
+            if (button==0 && contentHeight>viewHeight && mx>=x+width-9 && mx<=x+width
+                    && my>=trackTop && my<=trackBottom) {
+                draggingScroll=true; updateScrollFromMouse(my); return true;
             }
-            if (!open) return false;
-            if (button == 0 && contentHeight > viewHeight && mx >= x + width - 10 && mx <= x + width
-                    && my >= trackTop && my <= trackBottom) {
-                draggingScroll = true;
-                updateScrollFromMouse(my);
-                return true;
-            }
-            if (mx < x + 4 || mx > x + width - 4 || my < viewTop || my > viewBottom) return false;
-            for (ModuleButton module : modules) if (module.mouseClicked(mx, my, button)) return true;
+            if (mx<x || mx>x+width || my<viewTop || my>viewBottom) return false;
+            for (ModuleButton module:filtered()) if (module.mouseClicked(mx,my,button)) return true;
             return false;
         }
-
         private void updateScrollFromMouse(double my) {
-            float travel = Math.max(1, (trackBottom - trackTop) - thumbHeight);
-            float thumbTop = (float)Math.max(trackTop, Math.min(trackBottom - thumbHeight, my - thumbHeight / 2.0));
-            scroll = (thumbTop - trackTop) / travel * Math.max(0, contentHeight - viewHeight);
+            float travel=Math.max(1,(trackBottom-trackTop)-thumbHeight);
+            float top=(float)Math.max(trackTop,Math.min(trackBottom-thumbHeight,my-thumbHeight/2.0));
+            scroll=(top-trackTop)/travel*Math.max(0,contentHeight-viewHeight);
         }
-        void mouseDragged(double mx, double my) {
-            if (draggingWindow) {
-                x = (float)mx - dragOffsetX;
-                y = (float)my - dragOffsetY;
-            } else if (draggingScroll) updateScrollFromMouse(my);
-        }
-        void mouseReleased(double mx, double my, int button) {
-            if (button == 0) { draggingScroll = false; draggingWindow = false; }
-            for (ModuleButton module : modules) module.mouseReleased(mx, my, button);
+        void mouseDragged(double mx,double my) { if(draggingScroll) updateScrollFromMouse(my); }
+        void mouseReleased(double mx,double my,int button) {
+            if(button==0) draggingScroll=false;
+            for(ModuleButton module:modules) module.mouseReleased(mx,my,button);
         }
         boolean keyPressed(int keyCode) {
-            for (ModuleButton module : modules) if (module.keyPressed(keyCode)) return true;
+            for(ModuleButton module:modules) if(module.keyPressed(keyCode)) return true;
             return false;
         }
-        boolean contains(double mx, double my) {
-            return open && mx >= x && mx <= x + width && my >= y + 28 && my <= y + height;
+        boolean contains(double mx,double my) {
+            return mx>=x && mx<=x+width && my>=y && my<=y+height;
         }
         void scroll(double amount) {
-            float viewHeight = Math.max(1, height - 39);
-            scroll = Math.max(0, Math.min(Math.max(0, contentHeight - viewHeight), scroll - (float)amount * 28f));
+            scroll=Math.max(0,Math.min(Math.max(0,contentHeight-viewHeight),scroll-(float)amount*34f));
         }
     }
 }
