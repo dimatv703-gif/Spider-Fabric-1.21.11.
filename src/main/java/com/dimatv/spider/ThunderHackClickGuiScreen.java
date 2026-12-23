@@ -133,8 +133,10 @@ public final class ThunderHackClickGuiScreen extends Screen {
         };
     }
 
-    private ThunderHackGuiPort.BooleanElement toggle(String name, Supplier<Boolean> get, java.util.function.Consumer<Boolean> set) {
-        return new ThunderHackGuiPort.BooleanElement(setting(name), get, set);
+    private ThunderHackGuiPort.BooleanElement toggle(String name, Supplier<Boolean> get, Runnable action) {
+        return new ThunderHackGuiPort.BooleanElement(setting(name), get, value -> {
+            if (get.get() != value) action.run();
+        });
     }
 
     private ThunderHackGuiPort.SliderElement slider(String name, DoubleSupplier get, DoubleConsumer set, double min, double max) {
