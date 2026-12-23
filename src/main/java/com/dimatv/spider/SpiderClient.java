@@ -25,7 +25,7 @@ import org.lwjgl.glfw.GLFW;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Spider client. Movement logic adapted from LiquidBounce (GPL-3.0-or-later). */
+/** BanClient client. Movement logic adapted from LiquidBounce (GPL-3.0-or-later). */
 public final class SpiderClient implements ClientModInitializer {
     public enum Mode {
         VANILLA("Vanilla"), POLAR("Polar-29.03.2025"), VULCAN("Vulcan-2.8.8");
@@ -45,7 +45,7 @@ public final class SpiderClient implements ClientModInitializer {
     }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("spider.json");
+    private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("banclient.json");
     private static boolean loadingConfig;
     private static boolean spiderEnabled, flyEnabled, airWalkEnabled, clickTpEnabled;
     private static FlyMode flyMode = FlyMode.VANILLA;
@@ -55,7 +55,7 @@ public final class SpiderClient implements ClientModInitializer {
     private static Mode mode = Mode.VANILLA;
     private static float motion = 0.3f, jumpHeight = 0.55f;
     private static double flySpeed = 0.42, verticalSpeed = 0.42;
-    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("spider", "general"));
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("banclient", "general"));
     private static KeyMapping menuKey, spiderKey, flyKey, airWalkKey;
     private static int vulcanTicks, vulcanStage;
     private static boolean requiresStop;
@@ -63,16 +63,16 @@ public final class SpiderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         loadConfig();
-        menuKey = register("key.spider.menu", GLFW.GLFW_KEY_B);
-        spiderKey = register("key.spider.toggle", GLFW.GLFW_KEY_G);
-        flyKey = register("key.spider.fly", GLFW.GLFW_KEY_F);
-        airWalkKey = register("key.spider.airwalk", GLFW.GLFW_KEY_H);
-        clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.spider.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
+        menuKey = register("key.banclient.menu", GLFW.GLFW_KEY_B);
+        spiderKey = register("key.banclient.toggle", GLFW.GLFW_KEY_G);
+        flyKey = register("key.banclient.fly", GLFW.GLFW_KEY_F);
+        airWalkKey = register("key.banclient.airwalk", GLFW.GLFW_KEY_H);
+        clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.banclient.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { ClickTpController.abort(client.player, true); saveConfig(); });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClickTpController.abort(null, false));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-            ClientCommandManager.literal("spider").executes(context -> {
+            ClientCommandManager.literal("banclient").executes(context -> {
                 Minecraft.getInstance().setScreen(new SpiderScreen()); return 1;
             }).then(ClientCommandManager.literal("toggle").executes(context -> {
                 setEnabled(!spiderEnabled); return 1;
@@ -140,7 +140,7 @@ public final class SpiderClient implements ClientModInitializer {
                 }
             }
         } catch (Exception e) {
-            System.err.println("[Spider] Could not load config: " + e.getMessage());
+            System.err.println("[BanClient] Could not load config: " + e.getMessage());
         } finally {
             loadingConfig = false;
         }
@@ -173,7 +173,7 @@ public final class SpiderClient implements ClientModInitializer {
             Files.createDirectories(CONFIG.getParent());
             Files.writeString(CONFIG, GSON.toJson(j));
         } catch (Exception e) {
-            System.err.println("[Spider] Could not save config: " + e.getMessage());
+            System.err.println("[BanClient] Could not save config: " + e.getMessage());
         }
     }
 
