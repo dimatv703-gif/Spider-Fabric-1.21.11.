@@ -90,6 +90,7 @@ public final class SpiderClient implements ClientModInitializer {
             while (clickTpKey.consumeClick()) { if (clickTpEnabled && client.player != null) ClickTpController.start(client.player); }
             while (thunderClickTpKey.consumeClick()) { if (ThunderClickTpController.isEnabled()) ThunderClickTpController.teleport(client.player); }
             ThunderClickTpController.tick();
+            ThunderClickTpController.renderTarget(client.player);
 
             LocalPlayer player = client.player;
             if (player != null) ClickTpController.tick(player);
