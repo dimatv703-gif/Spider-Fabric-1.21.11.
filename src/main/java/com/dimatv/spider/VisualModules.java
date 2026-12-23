@@ -132,7 +132,7 @@ public final class VisualModules {
 
     public static void tick(LocalPlayer player){
         Minecraft mc=Minecraft.getInstance();
-        if(player==null||player.level()==null){wasGrounded=false;STORAGE_CACHE.clear();restoreGamma(mc);return;}
+        if(player==null||player.level()==null){wasGrounded=false;STORAGE_CACHE.clear();restoreGamma(mc);oldRain=-1;oldThunder=-1;return;}
         ClientLevel level=(ClientLevel)player.level(); tick++;
         if(worldTweaks){
             level.setTimeFromServer(level.getGameTime(),worldTime*1000L,false);
