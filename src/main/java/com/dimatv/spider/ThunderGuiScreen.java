@@ -383,6 +383,16 @@ public final class ThunderGuiScreen extends Screen {
         return 0;
     }
 
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+        if (dragging >= 0) {
+            winX[dragging] = Math.max(0, Math.min(width - winW, (int) event.x() - dragOffsetX));
+            winY[dragging] = Math.max(4, Math.min(height - 70, (int) event.y() - dragOffsetY));
+            return true;
+        }
+        return super.mouseDragged(event, deltaX, deltaY);
+    }
+
     @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         if (dragging >= 0) SpiderClient.saveGuiState(winX, winY, scroll, collapsed);
         dragging=-1;
