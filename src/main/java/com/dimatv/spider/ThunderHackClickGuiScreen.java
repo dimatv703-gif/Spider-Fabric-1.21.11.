@@ -208,9 +208,9 @@ public final class ThunderHackClickGuiScreen extends Screen {
         g.fill(0, 0, width, height, 0x99060810);
 
         BanGuiRender.roundedOutline(g, menuX, menuY, menuWidth, menuHeight, 18,
-                0x557A50FF, 0xD910101A);
+                0x557A50FF, 0x8C10101A);
         int sx = menuX, sy = menuY;
-        g.fill(sx + 1, sy + 1, sx + sidebarWidth, sy + menuHeight - 1, 0xB80A0A12);
+        g.fill(sx + 1, sy + 1, sx + sidebarWidth, sy + menuHeight - 1, 0x8C0A0A12);
         g.fill(sx + sidebarWidth, sy + 14, sx + sidebarWidth + 1, sy + menuHeight - 14, 0x22FFFFFF);
 
         // Sidebar brand block
