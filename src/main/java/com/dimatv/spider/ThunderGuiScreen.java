@@ -41,6 +41,7 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override protected void init() {
+        SpiderClient.loadGuiState(winX, winY, scroll);
         // Four desktop-style category columns; use a 2x2 fallback only on narrow screens.
         boolean compact = width < 760;
         int columns = compact ? 2 : 4;
@@ -366,7 +367,9 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
-        dragging=-1; return super.mouseReleased(event);
+        if (dragging >= 0) SpiderClient.saveGuiState(winX, winY, scroll);
+        dragging=-1;
+        return super.mouseReleased(event);
     }
     @Override public void mouseMoved(double mx,double my) {
         if(dragging>=0){winX[dragging]=Math.max(0,Math.min(width-winW,(int)mx-dragOffsetX));winY[dragging]=Math.max(4,Math.min(height-70,(int)my-dragOffsetY));}
@@ -419,6 +422,11 @@ public final class ThunderGuiScreen extends Screen {
                 .filter(m -> moduleName(m).toLowerCase(java.util.Locale.ROOT).contains(query)
                         || m.name().toLowerCase(java.util.Locale.ROOT).contains(query))
                 .toArray(Module[]::new);
+    }
+
+    @Override public void removed() {
+        SpiderClient.saveGuiState(winX, winY, scroll);
+        super.removed();
     }
 
     @Override public boolean isPauseScreen(){return false;}
