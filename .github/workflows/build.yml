@@ -2,7 +2,7 @@ name: Build BanClient
 
 on:
   push:
-    branches: [ "main", "banclient/visual-modules" ]
+    branches: [ "main", "banclient/visual-modules", "banclient/visual-fixes" ]
   workflow_dispatch:
 
 permissions:
