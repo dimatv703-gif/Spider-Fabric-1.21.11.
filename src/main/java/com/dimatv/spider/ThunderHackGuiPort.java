@@ -146,7 +146,7 @@ final class ThunderHackGuiPort {
 
         @Override void render(GuiGraphics g, Font font, int mx, int my) {
             super.render(g, font, mx, my);
-            if (setting.visible()) BanGuiRender.drawString(g, font, getter.get() + "  ›",
+            if (setting.visible()) BanGuiRender.drawString(g, font, getter.get() + "  >",
                     (int)(x + width - 75), (int)y + 5, 0xFFE9DFFF, false);
         }
 
@@ -233,7 +233,7 @@ final class ThunderHackGuiPort {
             height = oldHeight;
             if (!setting.visible()) return;
             BanGuiRender.roundedRect(g, (int)(x + width - 24), (int)y + 2, 14, 13, 3, getter.get());
-            BanGuiRender.drawString(g, font, open ? "▴" : "▾", (int)(x + width - 39), (int)y + 4, 0xFFBBA9D7, false);
+            BanGuiRender.drawString(g, font, open ? "UP" : "DN", (int)(x + width - 39), (int)y + 4, 0xFFBBA9D7, false);
             if (!open) return;
 
             int sx = (int)x + 6, sy = (int)y + 20;
@@ -309,10 +309,10 @@ final class ThunderHackGuiPort {
                     active ? 0xFFF7F4FF : 0xFFE0E2EC, false);
             String desc = module.description();
             int maxDesc = Math.max(12, iw - 78);
-            while (font.width(desc) > maxDesc && desc.length() > 5) desc = desc.substring(0, desc.length() - 2) + "…";
+            while (font.width(desc) > maxDesc && desc.length() > 5) desc = desc.substring(0, desc.length() - 2) + "...";
             BanGuiRender.drawString(g, font, desc, ix + 13, iy + 23, 0xFF858DA2, false);
             String bind = binding ? "PRESS KEY" : module.bindName();
-            if (!bind.isBlank() && !"—".equals(bind))
+            if (!bind.isBlank() && !"-".equals(bind))
                 BanGuiRender.drawString(g, font, bind, ix + 13, iy + 35, 0xFF777F94, false);
 
             int sx = ix + iw - 43, sy = iy + 12;
