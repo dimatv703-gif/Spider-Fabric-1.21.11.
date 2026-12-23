@@ -24,6 +24,7 @@ public final class ThunderGuiScreen extends Screen {
     private static final int[] scroll = new int[4];
     private static final int[] winX = new int[4];
     private static final int[] winY = new int[4];
+    private static final boolean[] collapsed = new boolean[4];
     private int winW = 158;
     private int winH;
     private int selectedCategory = -1;
@@ -41,7 +42,7 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override protected void init() {
-        SpiderClient.loadGuiState(winX, winY, scroll);
+        SpiderClient.loadGuiState(winX, winY, scroll, collapsed);
         // Four desktop-style category columns; use a 2x2 fallback only on narrow screens.
         boolean compact = width < 760;
         int columns = compact ? 2 : 4;
@@ -86,7 +87,7 @@ public final class ThunderGuiScreen extends Screen {
 
     private void renderCategory(GuiGraphics g, int mx, int my, int index) {
         int x = winX[index], y = winY[index];
-        int bottom = Math.min(height - 30, y + winH);
+        int bottom = collapsed[index] ? y + 27 : Math.min(height - 30, y + winH);
         int accent = ACCENTS[index];
         g.fill(x + 3, y + 4, x + winW + 3, bottom + 4, 0x55000000);
         g.fill(x, y, x + winW, bottom, 0xF0181722);
@@ -94,8 +95,9 @@ public final class ThunderGuiScreen extends Screen {
         g.fill(x, y, x + 3, bottom, accent);
         g.fill(x + 3, y + 26, x + winW, y + 27, 0xFF514365);
         g.drawString(font, categoryName(index), x + 10, y + 9, 0xFFF3EFFF, false);
-        g.drawString(font, "•••", x + winW - 25, y + 8, 0xFFBBA9D7, false);
+        g.drawString(font, collapsed[index] ? "＋" : "−", x + winW - 25, y + 8, 0xFFBBA9D7, false);
 
+        if (collapsed[index]) return;
         Module[] modules = filteredModules(index);
         int rowH = 25;
         int viewport = Math.max(1, (bottom - y - 34) / rowH);
@@ -289,6 +291,11 @@ public final class ThunderGuiScreen extends Screen {
         for(int i=0;i<4;i++) {
             int x=winX[i], y=winY[i], bottom=Math.min(height-30,y+winH);
             if(mx>=x && mx<=x+winW && my>=y && my<=bottom) {
+                if(my<y+27 && button==1) {
+                    collapsed[i] = !collapsed[i];
+                    SpiderClient.saveGuiState(winX, winY, scroll, collapsed);
+                    return true;
+                }
                 if(my<y+27 && button==0) { dragging=i; dragOffsetX=mx-x; dragOffsetY=my-y; return true; }
                 Module[] list=filteredModules(i);
                 int rowH=25, idx=scroll[i]+(my-(y+33))/rowH;
@@ -375,7 +382,7 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
-        if (dragging >= 0) SpiderClient.saveGuiState(winX, winY, scroll);
+        if (dragging >= 0) SpiderClient.saveGuiState(winX, winY, scroll, collapsed);
         dragging=-1;
         return super.mouseReleased(event);
     }
@@ -384,7 +391,7 @@ public final class ThunderGuiScreen extends Screen {
         super.mouseMoved(mx,my);
     }
     @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical) {
-        for(int i=0;i<4;i++) if(mx>=winX[i]&&mx<=winX[i]+winW&&my>=winY[i]+27&&my<=winY[i]+winH) {
+        for(int i=0;i<4;i++) if(!collapsed[i] && mx>=winX[i]&&mx<=winX[i]+winW&&my>=winY[i]+27&&my<=winY[i]+winH) {
             scroll[i]=Math.max(0,Math.min(Math.max(0,filteredModules(i).length-1),scroll[i]+(vertical<0?1:-1)));return true;
         }
         return super.mouseScrolled(mx,my,horizontal,vertical);
@@ -433,7 +440,7 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override public void removed() {
-        SpiderClient.saveGuiState(winX, winY, scroll);
+        SpiderClient.saveGuiState(winX, winY, scroll, collapsed);
         super.removed();
     }
 
