@@ -222,6 +222,9 @@ public final class SpiderClient implements ClientModInitializer {
                         }
                     }
                 }
+            } else {
+                // Initialize a responsive HUD layout on a fresh install as well.
+                HudManager.load(new JsonObject());
             }
         } catch (Exception e) {
             System.err.println("[BanClient] Could not load config: " + e.getMessage());
