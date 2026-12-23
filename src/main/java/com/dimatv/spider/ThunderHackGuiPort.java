@@ -61,8 +61,9 @@ final class ThunderHackGuiPort {
                     && mouseY >= y && mouseY <= y + height;
             if (setting.visible()) {
                 g.fill((int)x, (int)y, (int)(x + width), (int)(y + height),
-                        hovered ? 0xFF302B3D : 0xFF252230);
-                g.drawString(font, setting.name(), (int)x + 7, (int)y + 5, 0xFFE0D9EA, false);
+                        hovered ? 0xFF283346 : 0xFF171D29);
+                g.fill((int)x, (int)y + (int)height - 1, (int)(x + width), (int)y + (int)height, 0xFF303C50);
+                g.drawString(font, setting.name(), (int)x + 7, (int)y + 4, 0xFFE0E7F1, false);
             }
         }
 
@@ -296,11 +297,15 @@ final class ThunderHackGuiPort {
             this.x=x; this.y=y; this.width=width; this.visibleOnScreen = true;
             boolean hover = mx >= x && mx <= x + width && my >= y && my <= y + rowHeight;
             g.fill((int)x, (int)y, (int)(x + width), (int)(y + rowHeight),
-                    open ? 0xFF39304D : hover ? 0xFF302B3D : 0xFF211F2C);
-            g.fill((int)x + 5, (int)y + 5, (int)x + 8, (int)y + 14,
-                    module.enabled() ? 0xFFB68CFF : 0xFF5D5968);
-            g.drawString(font, module.name(), (int)x + 13, (int)y + 6,
-                    module.enabled() ? 0xFFF0E9FF : 0xFFB7B1C2, false);
+                    open ? 0xFF252535 : hover ? 0xFF202535 : 0xD911151E);
+            if (module.enabled()) {
+                g.fill((int)x + 3, (int)y + 1, (int)(x + width - 3), (int)(y + rowHeight - 1), 0x665D4A86);
+                g.fill((int)x + 3, (int)y + 1, (int)(x + width * 0.42f), (int)(y + rowHeight - 1), 0x443F6C9C);
+                g.fill((int)x + 3, (int)y + 1, (int)x + 5, (int)(y + rowHeight - 1), 0xFF9B83D6);
+            }
+            if (hover) g.fill((int)x + 3, (int)y + (int)rowHeight - 1, (int)(x + width - 3), (int)y + (int)rowHeight, 0xFF7187AC);
+            g.drawString(font, module.name(), (int)x + 9, (int)y + 6,
+                    module.enabled() ? 0xFFF2ECFF : 0xFFB7C1D0, false);
             String bind = binding ? "PRESS KEY" : module.bindName();
             g.drawString(font, bind, (int)(x + width - font.width(bind) - 7), (int)y + 6, 0xFF93899F, false);
             if (open) {
@@ -356,14 +361,15 @@ final class ThunderHackGuiPort {
         Category add(ModuleButton module) { modules.add(module); return this; }
 
         void render(GuiGraphics g, Font font, int mx, int my) {
-            g.fill((int)x + 3, (int)y + 3, (int)(x + width + 3), (int)(y + height + 3), 0x55000000);
-            g.fill((int)x, (int)y, (int)(x + width), (int)(y + height), 0xF0181722);
-            g.fill((int)x, (int)y, (int)(x + width), (int)y + 28, 0xFF292238);
-            g.fill((int)x, (int)y, (int)x + 3, (int)(y + height), 0xFFB68CFF);
-            g.drawString(font, name, (int)x + 12, (int)y + 10, 0xFFF3EFFF, false);
-            g.drawString(font, modules.size() + " modules", (int)(x + width - 78), (int)y + 10, 0xFF9B91AE, false);
+            g.fill((int)x + 3, (int)y + 3, (int)(x + width + 3), (int)(y + height + 3), 0x66000000);
+            g.fill((int)x, (int)y, (int)(x + width), (int)(y + height), 0xE70B1019);
+            g.fill((int)x + 1, (int)y + 1, (int)(x + width - 1), (int)(y + height - 1), 0xC6101722);
+            g.fill((int)x + 2, (int)y + 2, (int)(x + width - 2), (int)y + 25, 0xF01B2432);
+            g.fill((int)x + 2, (int)y + 24, (int)(x + width - 2), (int)y + 25, 0xFF596B87);
+            g.fill((int)x, (int)y, (int)x + 2, (int)(y + height), 0xFF8F7AC2);
+            g.drawCenteredString(font, name, (int)(x + width / 2), (int)y + 9, 0xFFF1F2F8);
 
-            viewTop = y + 34; viewBottom = y + height - 5;
+            viewTop = y + 29; viewBottom = y + height - 5;
             viewHeight = Math.max(1, viewBottom - viewTop);
             contentHeight = 0;
             for (ModuleButton module : modules) contentHeight += module.height() + 4;
