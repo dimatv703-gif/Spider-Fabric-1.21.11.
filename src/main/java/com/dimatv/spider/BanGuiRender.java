@@ -1,0 +1,51 @@
+package com.dimatv.spider;
+
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
+
+/** Lightweight 1.21.11 GUI primitives; uses the bundled SF font and true circular corners. */
+public final class BanGuiRender {
+    private static final FontDescription HUD_FONT =
+            new FontDescription.Resource(Identifier.fromNamespaceAndPath("banclient", "hud"));
+
+    private BanGuiRender() {}
+
+    public static void drawString(GuiGraphics graphics, Font fallback, String value,
+                                  int x, int y, int color, boolean shadow) {
+        Component text = Component.literal(value).withStyle(style -> style.withFont(HUD_FONT));
+        graphics.drawString(fallback, text, x, y, color);
+    }
+
+    public static void drawCenteredString(GuiGraphics graphics, Font fallback, String value,
+                                          int centerX, int y, int color) {
+        Component text = Component.literal(value).withStyle(style -> style.withFont(HUD_FONT));
+        graphics.drawCenteredString(fallback, text, centerX, y, color);
+    }
+
+    public static void roundedRect(GuiGraphics graphics, int x, int y, int width, int height,
+                                   int radius, int color) {
+        if (width <= 0 || height <= 0) return;
+        int r = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+        if (r == 0) {
+            graphics.fill(x, y, x + width, y + height, color);
+            return;
+        }
+        double rr = (double) r * r;
+        for (int row = 0; row < height; row++) {
+            double dy = row < r ? r - (row + 0.5)
+                    : row >= height - r ? row - (height - r) + 0.5 : 0.0;
+            int inset = dy == 0.0 ? 0 : (int) Math.ceil(r - Math.sqrt(Math.max(0.0, rr - dy * dy)));
+            graphics.fill(x + inset, y + row, x + width - inset, y + row + 1, color);
+        }
+    }
+
+    public static void roundedOutline(GuiGraphics graphics, int x, int y, int width, int height,
+                                      int radius, int borderColor, int fillColor) {
+        roundedRect(graphics, x, y, width, height, radius, borderColor);
+        roundedRect(graphics, x + 1, y + 1, width - 2, height - 2,
+                Math.max(0, radius - 1), fillColor);
+    }
+}
