@@ -346,6 +346,9 @@ final class ThunderHackGuiPort {
         private float x, y, width, height;
         private float scroll;
         private float contentHeight;
+        private float viewTop, viewBottom, viewHeight;
+        private int trackTop, trackBottom, thumbHeight;
+        private boolean draggingScroll;
 
         Category(String name, float x, float y, float width, float height) {
             this.name = name; this.x = x; this.y = y; this.width = width; this.height = height;
@@ -360,8 +363,8 @@ final class ThunderHackGuiPort {
             g.drawString(font, name, (int)x + 12, (int)y + 10, 0xFFF3EFFF, false);
             g.drawString(font, modules.size() + " modules", (int)(x + width - 78), (int)y + 10, 0xFF9B91AE, false);
 
-            float viewTop = y + 34, viewBottom = y + height - 5;
-            float viewHeight = Math.max(1, viewBottom - viewTop);
+            viewTop = y + 34; viewBottom = y + height - 5;
+            viewHeight = Math.max(1, viewBottom - viewTop);
             contentHeight = 0;
             for (ModuleButton module : modules) contentHeight += module.height() + 4;
             scroll = Math.max(0, Math.min(Math.max(0, contentHeight - viewHeight), scroll));
@@ -380,9 +383,10 @@ final class ThunderHackGuiPort {
             g.disableScissor();
 
             if (contentHeight > viewHeight) {
-                int trackX = (int)(x + width - 5), trackTop = (int)viewTop, trackBottom = (int)viewBottom;
+                int trackX = (int)(x + width - 5);
+                trackTop = (int)viewTop; trackBottom = (int)viewBottom;
                 int trackHeight = trackBottom - trackTop;
-                int thumbHeight = Math.max(18, (int)(trackHeight * viewHeight / contentHeight));
+                thumbHeight = Math.max(18, (int)(trackHeight * viewHeight / contentHeight));
                 int thumbY = trackTop + (int)((trackHeight - thumbHeight) * (scroll / Math.max(1, contentHeight - viewHeight)));
                 g.fill(trackX, trackTop, trackX + 2, trackBottom, 0xFF383342);
                 g.fill(trackX, thumbY, trackX + 2, thumbY + thumbHeight, 0xFFB68CFF);
@@ -390,14 +394,27 @@ final class ThunderHackGuiPort {
         }
 
         boolean mouseClicked(double mx, double my, int button) {
-            float viewTop = y + 34, viewBottom = y + height - 5;
+            if (button == 0 && contentHeight > viewHeight && mx >= x + width - 10 && mx <= x + width
+                    && my >= trackTop && my <= trackBottom) {
+                draggingScroll = true;
+                updateScrollFromMouse(my);
+                return true;
+            }
             if (mx < x + 4 || mx > x + width - 4 || my < viewTop || my > viewBottom) return false;
             for (ModuleButton module : modules) if (module.mouseClicked(mx, my, button)) return true;
             return false;
         }
 
-        void mouseDragged(double mx, double my) {}
+        private void updateScrollFromMouse(double my) {
+            float travel = Math.max(1, (trackBottom - trackTop) - thumbHeight);
+            float thumbTop = (float)Math.max(trackTop, Math.min(trackBottom - thumbHeight, my - thumbHeight / 2.0));
+            scroll = (thumbTop - trackTop) / travel * Math.max(0, contentHeight - viewHeight);
+        }
+        void mouseDragged(double mx, double my) {
+            if (draggingScroll) updateScrollFromMouse(my);
+        }
         void mouseReleased(double mx, double my, int button) {
+            if (button == 0) draggingScroll = false;
             for (ModuleButton module : modules) module.mouseReleased(mx, my, button);
         }
         boolean keyPressed(int keyCode) {
