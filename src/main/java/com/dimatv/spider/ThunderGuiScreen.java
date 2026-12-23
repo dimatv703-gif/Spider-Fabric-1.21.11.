@@ -34,14 +34,16 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override protected void init() {
-        winW = Math.max(84, Math.min(160, (width - 38) / 4));
-        winH = Math.max(150, height - 82);
-        int total = winW * 4 + 6 * 3;
-        int start = Math.max(8, (width - total) / 2);
+        // Two-column / two-row category layout: four narrow columns are unusable
+        // on portrait FCL screens, so keep each ThunderHack-style panel touch-sized.
+        winW = Math.max(150, Math.min(260, (width - 30) / 2));
+        winH = Math.max(180, (height - 94) / 2);
+        int startX = Math.max(8, (width - (winW * 2 + 10)) / 2);
+        int startY = 35;
         for (int i = 0; i < 4; i++) {
             if (winX[i] == 0 && winY[i] == 0) {
-                winX[i] = start + i * (winW + 6);
-                winY[i] = 35;
+                winX[i] = startX + (i % 2) * (winW + 10);
+                winY[i] = startY + (i / 2) * (winH + 10);
             }
             winX[i] = Math.max(0, Math.min(width - winW, winX[i]));
             winY[i] = Math.max(4, Math.min(height - 70, winY[i]));
@@ -54,11 +56,11 @@ public final class ThunderGuiScreen extends Screen {
         g.fill(10, 8, width - 10, 29, 0xE61A1525);
         g.fill(10, 8, 13, 29, 0xFFB68CFF);
         g.drawString(font, "THUNDER  /  BANCLIENT", 21, 15, 0xFFF1E9FF, false);
-        g.drawString(font, "1.21.11  •  FCL TOUCH", width - 145, 15, 0xFF9B91AE, false);
+        g.drawString(font, "1.21.11  •  TOUCH", Math.max(120, width - 112), 15, 0xFF9B91AE, false);
 
         for (int i = 0; i < 4; i++) renderCategory(g, mx, my, i);
         if (settingsOpen && selectedModule != null) renderSettings(g, mx, my);
-        g.drawString(font, "ЛКМ — включить  •  ПКМ — настройки  •  перетаскивай за заголовок",
+        g.drawString(font, "Нажатие — вкл.  •  долгое/ПКМ — настройки  •  тащи заголовок",
                 14, height - 17, 0xFFAAA0BA, false);
         super.render(g, mx, my, delta);
     }
