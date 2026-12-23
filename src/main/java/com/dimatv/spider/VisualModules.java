@@ -231,7 +231,7 @@ public final class VisualModules {
         boolean grounded=player.onGround();
         if(jumpCircle&&wasGrounded&&!grounded&&player.getDeltaMovement().y>0.02){
             double baseY = player.getY() + .055;
-            DustParticleOptions ring = new DustParticleOptions(jumpColor, 1.15f);
+            DustParticleOptions ring = new DustParticleOptions(jumpColor & 0xFFFFFF, 1.15f);
             int points = Math.max(24, jumpCount);
             for(int i=0;i<points;i++){
                 double a=Math.PI*2*i/points, dx=Math.cos(a), dz=Math.sin(a);
