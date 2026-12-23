@@ -3,15 +3,19 @@ package com.dimatv.spider;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
 
 /** Lightweight 1.21.11 GUI primitives using Minecraft's Unicode-aware default font. */
 public final class BanGuiRender {
+    private static final Identifier HUD_FONT = Identifier.fromNamespaceAndPath("banclient", "hud");
     private BanGuiRender() {}
 
     private static Component hudText(String value) {
-        // Always use Minecraft's default font: it owns the Unicode fallback chain
-        // (including Cyrillic). Never route UI labels through a Latin-only bundled TTF.
-        return Component.literal(value == null ? "" : value);
+        // Bundled SF Medium contains the complete basic Cyrillic block (U+0400-U+045F).
+        // The font JSON also chains minecraft:default for symbols outside its glyph map.
+        return Component.literal(value == null ? "" : value)
+                .withStyle(style -> style.withFont(new FontDescription.Resource(HUD_FONT)));
     }
 
     public static int hudWidth(Font fallback, String value) {
