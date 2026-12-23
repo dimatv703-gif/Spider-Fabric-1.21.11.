@@ -218,7 +218,7 @@ final class HudManager {
             g.drawString(mc.font, hudText("TPS"), 5, 3, 0xFF42DCEB, false);
             g.drawString(mc.font, hudText(value), titleW + 9, 3,
                     tps >= 18 ? 0xFFF0EFF6 : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777, false);
-            g.pose().popPose();
+            g.pose().popMatrix();
             return;
         }
         List<String> lines = switch (id) {
@@ -238,7 +238,7 @@ final class HudManager {
             g.drawString(mc.font, hudText(line), 5, rowY + 2, 0xFFF0EFF6, false);
             row++;
         }
-        g.pose().popPose();
+        g.pose().popMatrix();
     }
 
     private static void drawCapsule(GuiGraphics g, int x, int y, int w, int h, int fill, int border) {
