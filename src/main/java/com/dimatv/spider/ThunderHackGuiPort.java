@@ -127,7 +127,7 @@ final class ThunderHackGuiPort {
         }
 
         @Override boolean mouseClicked(double mx, double my, int button) {
-            if (button != 0 || !hovered) return false;
+            if (button != 0 || !hovered || mx < x + width - 82) return false;
             dragging = true; update(mx); return true;
         }
 
