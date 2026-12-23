@@ -1,0 +1,290 @@
+package com.dimatv.spider;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.DoubleConsumer;
+import java.util.function.DoubleSupplier;
+import java.util.function.Supplier;
+
+/**
+ * Mojang-mappings port of the ThunderHack Recode ClickGUI component model.
+ *
+ * The original project uses the ClickGUI -> Category -> ModuleButton ->
+ * AbstractElement hierarchy. This class keeps that hierarchy while replacing
+ * ThunderHack's ModuleManager, Setting and Render2DEngine dependencies with
+ * small BanClient-facing adapters and 1.21.11 GuiGraphics calls.
+ *
+ * Adapted for BanClient from ThunderHack Recode (GPL-3.0):
+ * https://github.com/Pan4ur/ThunderHack-Recode
+ */
+final class ThunderHackGuiPort {
+    private ThunderHackGuiPort() {}
+
+    interface ModuleAccess {
+        String name();
+        boolean enabled();
+        void toggle();
+        String bindName();
+        void bind(int keyCode);
+    }
+
+    interface SettingAccess {
+        String name();
+        boolean visible();
+    }
+
+    abstract static class AbstractElement {
+        protected final SettingAccess setting;
+        protected float x, y, width, height = 16;
+        protected boolean hovered;
+
+        AbstractElement(SettingAccess setting) {
+            this.setting = Objects.requireNonNull(setting);
+        }
+
+        final void layout(float x, float y, float width) {
+            this.x = x;
+            this.y = y;
+            this.width = width;
+        }
+
+        final float height() { return setting.visible() ? height : 0; }
+
+        void render(GuiGraphics g, Font font, int mouseX, int mouseY) {
+            hovered = setting.visible() && mouseX >= x && mouseX <= x + width
+                    && mouseY >= y && mouseY <= y + height;
+            if (setting.visible()) {
+                g.fill((int)x, (int)y, (int)(x + width), (int)(y + height),
+                        hovered ? 0xFF302B3D : 0xFF252230);
+                g.drawString(font, setting.name(), (int)x + 7, (int)y + 5, 0xFFE0D9EA, false);
+            }
+        }
+
+        boolean mouseClicked(double mouseX, double mouseY, int button) { return false; }
+        void mouseReleased(double mouseX, double mouseY, int button) {}
+    }
+
+    static final class BooleanElement extends AbstractElement {
+        private final Supplier<Boolean> getter;
+        private final Consumer<Boolean> setter;
+
+        BooleanElement(SettingAccess setting, Supplier<Boolean> getter, Consumer<Boolean> setter) {
+            super(setting); this.getter = getter; this.setter = setter;
+        }
+
+        @Override void render(GuiGraphics g, Font font, int mx, int my) {
+            super.render(g, font, mx, my);
+            if (!setting.visible()) return;
+            boolean value = getter.get();
+            int sx = (int)(x + width - 34), sy = (int)y + 3;
+            g.fill(sx, sy, sx + 26, sy + 12, value ? 0xFF7956A5 : 0xFF514D5A);
+            g.fill(sx + (value ? 14 : 2), sy + 2, sx + (value ? 24 : 12), sy + 10, 0xFFF4EEFF);
+        }
+
+        @Override boolean mouseClicked(double mx, double my, int button) {
+            if (button != 0 || !hovered) return false;
+            setter.accept(!getter.get());
+            return true;
+        }
+    }
+
+    static final class SliderElement extends AbstractElement {
+        private final DoubleSupplier getter;
+        private final DoubleConsumer setter;
+        private final double min, max;
+        private boolean dragging;
+
+        SliderElement(SettingAccess setting, DoubleSupplier getter, DoubleConsumer setter, double min, double max) {
+            super(setting); this.getter = getter; this.setter = setter;
+            this.min = min; this.max = max;
+        }
+
+        private void update(double mx) {
+            double left = x + width - 78, right = x + width - 9;
+            double p = Math.max(0, Math.min(1, (mx - left) / Math.max(1, right - left)));
+            setter.accept(min + p * (max - min));
+        }
+
+        @Override void render(GuiGraphics g, Font font, int mx, int my) {
+            super.render(g, font, mx, my);
+            if (!setting.visible()) return;
+            double value = Math.max(min, Math.min(max, getter.getAsDouble()));
+            double p = (value - min) / (max - min);
+            String label = String.format(java.util.Locale.ROOT, "%.2f", value);
+            g.drawString(font, label, (int)(x + width - 76), (int)y + 2, 0xFFE9DFFF, false);
+            int left = (int)(x + width - 78), right = (int)(x + width - 9), ty = (int)y + 13;
+            int knob = left + (int)Math.round((right - left) * p);
+            g.fill(left, ty, right, ty + 2, 0xFF514D5A);
+            g.fill(left, ty, knob, ty + 2, 0xFFB68CFF);
+            g.fill(knob - 2, ty - 2, knob + 3, ty + 4, 0xFFEAD9FF);
+            if (dragging) update(mx);
+        }
+
+        @Override boolean mouseClicked(double mx, double my, int button) {
+            if (button != 0 || !hovered) return false;
+            dragging = true; update(mx); return true;
+        }
+
+        @Override void mouseReleased(double mx, double my, int button) { if (button == 0) dragging = false; }
+    }
+
+    static final class ModeElement extends AbstractElement {
+        private final Supplier<String> getter;
+        private final Runnable cycle;
+
+        ModeElement(SettingAccess setting, Supplier<String> getter, Runnable cycle) {
+            super(setting); this.getter = getter; this.cycle = cycle;
+        }
+
+        @Override void render(GuiGraphics g, Font font, int mx, int my) {
+            super.render(g, font, mx, my);
+            if (setting.visible()) g.drawString(font, getter.get() + "  ›",
+                    (int)(x + width - 75), (int)y + 5, 0xFFE9DFFF, false);
+        }
+
+        @Override boolean mouseClicked(double mx, double my, int button) {
+            if (button != 0 || !hovered) return false;
+            cycle.run(); return true;
+        }
+    }
+
+    static final class ColorElement extends AbstractElement {
+        private static final int[] COLORS = {
+                0xFFFF5B6E, 0xFFFFB347, 0xFFFFFF66, 0xFF62E6A7,
+                0xFF61C7FF, 0xFFB68CFF, 0xFFFFFFFF
+        };
+        private final Supplier<Integer> getter;
+        private final Consumer<Integer> setter;
+
+        ColorElement(SettingAccess setting, Supplier<Integer> getter, Consumer<Integer> setter) {
+            super(setting); this.getter = getter; this.setter = setter;
+        }
+
+        @Override void render(GuiGraphics g, Font font, int mx, int my) {
+            super.render(g, font, mx, my);
+            if (setting.visible()) g.fill((int)(x + width - 24), (int)y + 3,
+                    (int)(x + width - 10), (int)y + 16, getter.get());
+        }
+
+        @Override boolean mouseClicked(double mx, double my, int button) {
+            if (button != 0 || !hovered) return false;
+            int current = getter.get();
+            int next = 0;
+            for (int i = 0; i < COLORS.length; i++) if (COLORS[i] == current) next = (i + 1) % COLORS.length;
+            setter.accept(COLORS[next]); return true;
+        }
+    }
+
+    static final class ModuleButton {
+        private final ModuleAccess module;
+        private final List<AbstractElement> elements = new ArrayList<>();
+        private boolean open, binding;
+        private float x, y, width, rowHeight = 19;
+
+        ModuleButton(ModuleAccess module) { this.module = Objects.requireNonNull(module); }
+        ModuleButton add(AbstractElement element) { elements.add(element); return this; }
+        float height() {
+            if (!open) return rowHeight;
+            float result = rowHeight;
+            for (AbstractElement element : elements) result += element.height();
+            return result;
+        }
+
+        void render(GuiGraphics g, Font font, int mx, int my, float x, float y, float width) {
+            this.x=x; this.y=y; this.width=width;
+            boolean hover = mx >= x && mx <= x + width && my >= y && my <= y + rowHeight;
+            g.fill((int)x, (int)y, (int)(x + width), (int)(y + rowHeight),
+                    open ? 0xFF39304D : hover ? 0xFF302B3D : 0xFF211F2C);
+            g.fill((int)x + 5, (int)y + 5, (int)x + 8, (int)y + 14,
+                    module.enabled() ? 0xFFB68CFF : 0xFF5D5968);
+            g.drawString(font, module.name(), (int)x + 13, (int)y + 6,
+                    module.enabled() ? 0xFFF0E9FF : 0xFFB7B1C2, false);
+            String bind = binding ? "PRESS KEY" : module.bindName();
+            g.drawString(font, bind, (int)(x + width - font.width(bind) - 7), (int)y + 6, 0xFF93899F, false);
+            if (open) {
+                float ey = y + rowHeight;
+                for (AbstractElement element : elements) {
+                    if (!element.setting.visible()) continue;
+                    element.layout(x + 4, ey, width - 8);
+                    element.render(g, font, mx, my);
+                    ey += element.height();
+                }
+            }
+        }
+
+        boolean mouseClicked(double mx, double my, int button) {
+            if (binding) { module.bind(button); binding = false; return true; }
+            if (mx >= x && mx <= x + width && my >= y && my <= y + rowHeight) {
+                if (button == 0) module.toggle();
+                else if (button == 1) open = !open;
+                else if (button == 2) binding = true;
+                return true;
+            }
+            if (open) for (AbstractElement element : elements)
+                if (element.mouseClicked(mx, my, button)) return true;
+            return false;
+        }
+
+        void mouseReleased(double mx, double my, int button) {
+            for (AbstractElement element : elements) element.mouseReleased(mx, my, button);
+        }
+    }
+
+    static final class Category {
+        private final String name;
+        private final List<ModuleButton> modules = new ArrayList<>();
+        private float x, y, width, height;
+        private float dragX, dragY;
+        private boolean open = true, dragging;
+        private int scroll;
+
+        Category(String name, float x, float y, float width, float height) {
+            this.name=name; this.x=x; this.y=y; this.width=width; this.height=height;
+        }
+        Category add(ModuleButton module) { modules.add(module); return this; }
+        void render(GuiGraphics g, Font font, int mx, int my) {
+            int bottom = (int)(y + (open ? height : 24));
+            g.fill((int)x + 3, (int)y + 3, (int)(x + width + 3), bottom + 3, 0x55000000);
+            g.fill((int)x, (int)y, (int)(x + width), bottom, 0xF0181722);
+            g.fill((int)x, (int)y, (int)(x + width), (int)y + 24, 0xFF292238);
+            g.fill((int)x, (int)y, (int)x + 3, bottom, 0xFFB68CFF);
+            g.drawString(font, name, (int)x + 9, (int)y + 8, 0xFFF3EFFF, false);
+            g.drawString(font, open ? "−" : "+", (int)(x + width - 17), (int)y + 7, 0xFFBBA9D7, false);
+            if (!open) return;
+            g.enableScissor((int)x + 3, (int)y + 25, (int)(x + width - 3), bottom - 2);
+            float cy = y + 29;
+            for (int i = scroll; i < modules.size(); i++) {
+                ModuleButton module = modules.get(i);
+                if (cy > bottom - 4) break;
+                module.render(g, font, mx, my, x + 4, cy, width - 8);
+                cy += module.height() + 3;
+            }
+            g.disableScissor();
+        }
+        boolean mouseClicked(double mx, double my, int button) {
+            if (mx >= x && mx <= x + width && my >= y && my <= y + 24) {
+                if (button == 0) { open = !open; return true; }
+            }
+            if (!open) return false;
+            if (button == 0 && mx >= x && mx <= x + width && my >= y && my <= y + 24) {
+                dragging = true; dragX = (float)mx - x; dragY = (float)my - y; return true;
+            }
+            for (ModuleButton module : modules) if (module.mouseClicked(mx, my, button)) return true;
+            return false;
+        }
+        void mouseDragged(double mx, double my) {
+            if (dragging) { x = (float)mx - dragX; y = (float)my - dragY; }
+        }
+        void mouseReleased(double mx, double my, int button) {
+            if (button == 0) dragging = false;
+            for (ModuleButton module : modules) module.mouseReleased(mx, my, button);
+        }
+        void scroll(double amount) { scroll = Math.max(0, Math.min(Math.max(0, modules.size() - 1), scroll - (int)Math.signum(amount))); }
+    }
+}
