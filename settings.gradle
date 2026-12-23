@@ -12,4 +12,4 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Spider-Fabric-1.21.11"
+rootProject.name = "BanClient-Fabric-1.21.11"
