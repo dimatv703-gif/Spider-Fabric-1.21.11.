@@ -16,6 +16,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.GizmoStyle;
 
 import java.util.ArrayDeque;
 import java.util.Queue;
@@ -97,6 +99,21 @@ public final class ClickTpController {
         }
         PACKETS.add(packet);
         return true;
+    }
+
+    /** Highlights the currently selected support block while ClickTP is enabled. */
+    public static void renderTarget(LocalPlayer player) {
+        if (!SpiderClient.isClickTpEnabled() || player == null || player.level() == null) return;
+        HitResult hit = player.pick(range, 1.0F, false);
+        if (hit instanceof BlockHitResult blockHit) {
+            BlockPos pos = blockHit.getBlockPos();
+            try {
+                Gizmos.cuboid(pos, GizmoStyle.stroke(0xFF61C7FF, 2.0f)).setAlwaysOnTop();
+                Gizmos.cuboid(pos.above(), GizmoStyle.stroke(0x6661C7FF, 1.0f)).setAlwaysOnTop();
+            } catch (IllegalStateException ignored) {
+                // Gizmo collector may not be active during a world transition.
+            }
+        }
     }
 
     public static void start(LocalPlayer player) {
