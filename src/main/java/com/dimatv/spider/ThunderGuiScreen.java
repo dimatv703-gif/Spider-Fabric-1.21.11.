@@ -102,7 +102,7 @@ public final class ThunderGuiScreen extends Screen {
             case CLICKTP -> 5;
             case THUNDER_CLICKTP -> 3;
             case NAME_TAGS -> 6;
-            case JUMP_CIRCLE -> 3;
+            case JUMP_CIRCLE -> 4;
             case PARTICLES -> 3;
             case STORAGE_ESP -> 2;
             case WORLD_TWEAKS -> 7;
@@ -152,7 +152,7 @@ public final class ThunderGuiScreen extends Screen {
         } else if (selectedModule == Module.JUMP_CIRCLE) {
             setting(g,x,sy,w,"Particle",particleName(VisualModules.jumpParticle())); sy+=29;
             setting(g,x,sy,w,"Ring particles",String.valueOf(VisualModules.jumpCount())); sy+=29;
-            setting(g,x,sy,w,"Ring radius",fmt(VisualModules.jumpRadius()));
+            setting(g,x,sy,w,"Ring radius",fmt(VisualModules.jumpRadius())); sy+=29;\n            setting(g,x,sy,w,"Ring color",colorName(VisualModules.jumpColor()));
         } else if (selectedModule == Module.PARTICLES) {
             setting(g,x,sy,w,"Particle type",particleName(VisualModules.particleType())); sy+=29;
             setting(g,x,sy,w,"Density",String.valueOf(VisualModules.particleDensity())); sy+=29;
@@ -255,7 +255,7 @@ public final class ThunderGuiScreen extends Screen {
         } else if(selectedModule==Module.JUMP_CIRCLE) {
             if(row(mx,my,x,sy,w)){VisualModules.cycleJumpParticle();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeJumpCount(d==0?4:d*4);return;} sy+=29;
-            if(row(mx,my,x,sy,w)) VisualModules.changeJumpRadius(d==0?.1f:d*.1f);
+            if(row(mx,my,x,sy,w)){VisualModules.changeJumpRadius(d==0?.1f:d*.1f);return;} sy+=29;\n            if(row(mx,my,x,sy,w)) VisualModules.cycleJumpColor();
         } else if(selectedModule==Module.PARTICLES) {
             if(row(mx,my,x,sy,w)){VisualModules.cycleParticleType();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeParticleDensity(d==0?1:d);return;} sy+=29;
