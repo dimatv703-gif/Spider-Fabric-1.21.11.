@@ -252,7 +252,7 @@ final class HudManager {
                 BanGuiRender.drawVanillaCenteredString(g, mc.font, initial, 181, 17, 0xFFDCCBFF);
                 String shown = playerName;
                 while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 246 && shown.length() > 4)
-                    shown = shown.substring(0, shown.length() - 2) + "…";
+                    shown = shown.substring(0, shown.length() - 2) + "...";
                 BanGuiRender.drawVanillaString(g, mc.font, shown, 205, 17, text, false);
                 BanGuiRender.roundedRect(g, w - 43, 14, 34, 17, 6, 0x253BC9A0);
                 BanGuiRender.drawCenteredString(g, mc.font, "LIVE", w - 26, 19, 0xFF69D8AA);
@@ -270,7 +270,7 @@ final class HudManager {
                 BanGuiRender.drawString(g, mc.font, "SERVER", 43, 7, muted, false);
                 String address = value(id);
                 while (BanGuiRender.vanillaWidth(mc.font, address) > w - 55 && address.length() > 5)
-                    address = address.substring(0, address.length() - 2) + "…";
+                    address = address.substring(0, address.length() - 2) + "...";
                 BanGuiRender.drawVanillaString(g, mc.font, address, 43, 22, text, false);
                 BanGuiRender.roundedRect(g, w - 14, 17, 5, 5, 3, 0xFF58D9A5);
             }
@@ -307,7 +307,7 @@ final class HudManager {
                         String keyName = split > 0 && line.endsWith("]") ? line.substring(split + 2, line.length() - 1) : "";
                         int keyWidth = keyName.isEmpty() ? 0 : BanGuiRender.vanillaWidth(mc.font, keyName) + 12;
                         while (BanGuiRender.vanillaWidth(mc.font, moduleName) > w - keyWidth - 36 && moduleName.length() > 5)
-                            moduleName = moduleName.substring(0, moduleName.length() - 2) + "…";
+                            moduleName = moduleName.substring(0, moduleName.length() - 2) + "...";
                         BanGuiRender.drawVanillaString(g, mc.font, moduleName, 14, yy, text, false);
                         if (!keyName.isEmpty()) {
                             int chipX = w - keyWidth - 12;
@@ -338,7 +338,7 @@ final class HudManager {
                         BanGuiRender.roundedRect(g, 25, yy + 11, 5, 5, 3, 0xFF58D9A5);
                         String shown = name;
                         while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 48 && shown.length() > 4)
-                            shown = shown.substring(0, shown.length() - 2) + "…";
+                            shown = shown.substring(0, shown.length() - 2) + "...";
                         BanGuiRender.drawVanillaString(g, mc.font, shown, 36, yy + 2, text, false);
                         row++;
                     }
@@ -362,7 +362,7 @@ final class HudManager {
                         BanGuiRender.roundedRect(g, 11, yy + 2, 4, 4, 2, 0xFFFFB86B);
                         String shown = line;
                         while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 28 && shown.length() > 5)
-                            shown = shown.substring(0, shown.length() - 2) + "…";
+                            shown = shown.substring(0, shown.length() - 2) + "...";
                         BanGuiRender.drawVanillaString(g, mc.font, shown, 21, yy - 1, text, false);
                         row++;
                     }
