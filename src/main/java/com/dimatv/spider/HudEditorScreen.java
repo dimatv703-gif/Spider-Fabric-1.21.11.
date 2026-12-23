@@ -12,11 +12,15 @@ public final class HudEditorScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         renderTransparentBackground(g);
-        g.fill(0, 0, width, height, 0x99060910);
-        g.fill(10, 8, width - 10, 31, 0xE61A1525);
-        g.fill(10, 8, 13, 31, 0xFFB68CFF);
-        g.drawString(font, "Banclient beta  /  HUD", 22, 16, 0xFFF3EFFF, false);
-        g.drawString(font, "ЛКМ — перемещение · колесо над виджетом — размер · ESC — выход", 120, 16, 0xFFB7AFC5, false);
+        g.fill(0, 0, width, height, 0x70060810);
+        for (int x = 0; x < width; x += 40) g.fill(x, 0, x + 1, height, 0x0CFFFFFF);
+        for (int y = 0; y < height; y += 40) g.fill(0, y, width, y + 1, 0x0CFFFFFF);
+        BanGuiRender.roundedOutline(g, 12, 10, width - 24, 34, 10,
+                0x337A50FF, 0x9910101A);
+        BanGuiRender.roundedRect(g, 22, 18, 7, 18, 3, 0xFF00C8FF);
+        g.drawString(font, "BanClient  /  HUD EDITOR", 38, 22, 0xFFFFFFFF, false);
+        g.drawString(font, "ЛКМ — перемещение   •   Колесо — размер   •   ESC — выход",
+                Math.max(220, width - 350), 22, 0xFF9090A8, false);
         HudManager.renderEditor(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, delta);
     }
