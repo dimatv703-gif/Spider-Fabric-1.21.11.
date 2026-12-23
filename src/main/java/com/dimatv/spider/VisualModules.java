@@ -29,7 +29,7 @@ public final class VisualModules {
     private static float particleRadius = 1.25f;
     private static int storageColor = 0xFFFFB347;
     private static int worldWeather = 0; // 0=server, 1=clear, 2=rain, 3=thunder
-    private static double worldGamma = 1.0;
+    private static double worldGamma = 1.0;\n    private static int worldTint = 0xFFB68CFF;\n    private static float worldTintStrength = 0.35f;\n    private static boolean worldTintEnabled;
     private static boolean gammaOverride;
     private static double oldGamma = -1;
     private static final List<BlockPos> STORAGE_CACHE = new ArrayList<>();
@@ -61,7 +61,7 @@ public final class VisualModules {
         storageColor=(int)number(j,"storageColor",0xFFFFB347);
         worldWeather=(int)clamp(number(j,"worldWeather",0),0,3);
         worldGamma=clamp(number(j,"worldGamma",1.0),.5,3.0);
-        gammaOverride=bool(j,"gammaOverride",false);
+        gammaOverride=bool(j,"gammaOverride",false);\n        worldTint=(int)number(j,"worldTint",0xFFB68CFF);\n        worldTintStrength=(float)clamp(number(j,"worldTintStrength",0.35),0,1);\n        worldTintEnabled=bool(j,"worldTintEnabled",false);
     }
 
     public static void save(JsonObject j) {
@@ -78,7 +78,7 @@ public final class VisualModules {
         j.addProperty("particleType",particleType); j.addProperty("particleDensity",particleDensity);
         j.addProperty("particleRadius",particleRadius); j.addProperty("storageColor",storageColor);
         j.addProperty("worldWeather",worldWeather); j.addProperty("worldGamma",worldGamma);
-        j.addProperty("gammaOverride",gammaOverride);
+        j.addProperty("gammaOverride",gammaOverride);\n        j.addProperty("worldTint",worldTint);\n        j.addProperty("worldTintStrength",worldTintStrength);\n        j.addProperty("worldTintEnabled",worldTintEnabled);
     }
 
     private static boolean bool(JsonObject j,String k,boolean d){return j.has(k)?j.get(k).getAsBoolean():d;}
@@ -100,7 +100,7 @@ public final class VisualModules {
     public static int particleType(){return particleType;} public static int particleDensity(){return particleDensity;}
     public static float particleRadius(){return particleRadius;} public static int storageColor(){return storageColor;}
     public static int worldWeather(){return worldWeather;} public static double worldGamma(){return worldGamma;}
-    public static boolean gammaOverride(){return gammaOverride;}
+    public static boolean gammaOverride(){return gammaOverride;}\n    public static int worldTint(){return worldTint;}\n    public static float worldTintStrength(){return worldTintStrength;}\n    public static boolean worldTintEnabled(){return worldTintEnabled;}
 
     public static void toggle(String id){switch(id){
         case "animations"->animations=!animations; case "aspect"->aspectRatio=!aspectRatio;
@@ -127,7 +127,7 @@ public final class VisualModules {
     public static void cycleStorageColor(){storageColor=nextColor(storageColor);changed();}
     public static void cycleWorldWeather(){worldWeather=(worldWeather+1)%4;changed();}
     public static void changeWorldGamma(double d){worldGamma=clamp(worldGamma+d,.5,3);changed();}
-    public static void toggleGammaOverride(){gammaOverride=!gammaOverride;changed();}
+    public static void toggleGammaOverride(){gammaOverride=!gammaOverride;changed();}\n    public static void toggleWorldTint(){worldTintEnabled=!worldTintEnabled;changed();}\n    public static void cycleWorldTint(){worldTint=nextColor(worldTint);changed();}\n    public static void changeWorldTintStrength(float d){worldTintStrength=(float)clamp(worldTintStrength+d,0,1);changed();}
     private static int nextColor(int c){int[] colors={0xFFFF5B6E,0xFFFFB347,0xFFFFFF66,0xFF62E6A7,0xFF61C7FF,0xFFB68CFF,0xFFFFFFFF};for(int i=0;i<colors.length;i++)if(colors[i]==c)return colors[(i+1)%colors.length];return colors[0];}
 
     public static void tick(LocalPlayer player){
