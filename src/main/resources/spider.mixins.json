@@ -7,7 +7,6 @@
     "PolarCollisionMixin",
     "ConnectionMixin",
     "AspectRatioMixin",
-    "NameTagsMixin",
     "AnimationsMixin",
     "WorldTintMixin"
   ],
