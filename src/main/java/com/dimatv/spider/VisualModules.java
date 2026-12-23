@@ -252,22 +252,29 @@ public final class VisualModules {
             }
         }
         wasGrounded=grounded;
-        // Sky particles are spawned on an upper hemisphere around the camera, never in an orbit around the player.
-        if(particles&&tick%4==0&&level.canSeeSky(player.blockPosition())){
-            ParticleOptions p=particle(particleType);
-            Vec3 camera=player.getEyePosition();
-            for(int i=0;i<particleDensity;i++){
-                double azimuth=RANDOM.nextDouble()*Math.PI*2.0;
-                double elevation=.10+RANDOM.nextDouble()*.88;
-                double horizontal=Math.sqrt(1.0-elevation*elevation);
-                double distance=18.0+particleRadius*8.0+RANDOM.nextDouble()*particleRadius*6.0;
-                double x=camera.x+Math.cos(azimuth)*horizontal*distance;
-                double y=camera.y+elevation*distance;
-                double z=camera.z+Math.sin(azimuth)*horizontal*distance;
-                double vx=(RANDOM.nextDouble()-.5)*.006;
-                double vy=(RANDOM.nextDouble()-.5)*.004;
-                double vz=(RANDOM.nextDouble()-.5)*.006;
-                level.addAlwaysVisibleParticle(p,x,y,z,vx,vy,vz);
+        // ThunderHack-like world particles: persistent drifting sprites are placed in the
+        // visible sky cone in front of the camera, not randomly around/behind the player.
+        if (particles && tick % 1 == 0 && level.canSeeSky(player.blockPosition())) {
+            ParticleOptions p = particle(particleType);
+            Vec3 eye = player.getEyePosition();
+            Vec3 forward = player.getViewVector(1.0F).normalize();
+            Vec3 worldUp = new Vec3(0.0, 1.0, 0.0);
+            Vec3 right = forward.cross(worldUp);
+            if (right.lengthSqr() < 1.0E-5) right = new Vec3(1.0, 0.0, 0.0);
+            right = right.normalize();
+            Vec3 up = right.cross(forward).normalize();
+            int amount = Math.max(2, particleDensity + 1);
+            for (int i = 0; i < amount; i++) {
+                double distance = 10.0 + RANDOM.nextDouble() * 12.0 * particleRadius;
+                double side = (RANDOM.nextDouble() - 0.5) * 0.82;
+                double vertical = 0.10 + RANDOM.nextDouble() * 0.48;
+                Vec3 direction = forward.add(worldUp.scale(vertical)).add(right.scale(side)).normalize();
+                Vec3 pos = eye.add(direction.scale(distance));
+                double drift = 0.008 + RANDOM.nextDouble() * 0.012;
+                double vx = (RANDOM.nextDouble() - 0.5) * drift;
+                double vy = 0.002 + RANDOM.nextDouble() * drift;
+                double vz = (RANDOM.nextDouble() - 0.5) * drift;
+                level.addAlwaysVisibleParticle(p, pos.x, pos.y, pos.z, vx, vy, vz);
             }
         }
         if (bedEsp && tick % 10 == 0) {
