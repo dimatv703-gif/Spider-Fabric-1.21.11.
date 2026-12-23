@@ -1,6 +1,8 @@
 package com.dimatv.spider.mixin;
 
 import com.dimatv.spider.SpiderClient;
+import com.dimatv.spider.ClickTpController;
+import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -32,6 +34,14 @@ public abstract class PolarCollisionMixin {
         if (player == null) return;
 
         VoxelShape original = cir.getReturnValue();
+        // ClickTP's temporary fake floor is active only during its bounded jump phase.
+        if (ClickTpController.requiresCollision()
+            && !(state.getBlock() instanceof LiquidBlock)
+            && pos.getY() < player.position().y
+            && !original.isEmpty()) {
+            cir.setReturnValue(Shapes.block());
+            return;
+        }
         // AirWalk: provide a local collision surface directly beneath the player.
         // This is a client-side collision aid; it does not spoof server onGround packets.
         if (SpiderClient.isAirWalkEnabled() && original.isEmpty()
