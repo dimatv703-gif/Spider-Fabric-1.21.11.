@@ -2,6 +2,7 @@ package com.dimatv.spider;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -218,8 +219,6 @@ final class ThunderHackGuiPort {
         }
 
         boolean mouseClicked(double mx, double my, int button) {
-            if (binding) { module.bind(button); binding = false; return true; }
-
             if (mx >= x && mx <= x + width && my >= y && my <= y + rowHeight) {
                 if (button == 0) module.toggle();
                 else if (button == 1) open = !open;
@@ -233,7 +232,10 @@ final class ThunderHackGuiPort {
 
         boolean keyPressed(int keyCode) {
             if (!binding) return false;
-            module.bind(keyCode); binding = false; return true;
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) { binding = false; return true; }
+            module.bind((keyCode == GLFW.GLFW_KEY_DELETE || keyCode == GLFW.GLFW_KEY_BACKSPACE)
+                    ? GLFW.GLFW_KEY_UNKNOWN : keyCode);
+            binding = false; return true;
         }
 
         void mouseReleased(double mx, double my, int button) {
