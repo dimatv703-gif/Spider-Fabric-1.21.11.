@@ -15,8 +15,9 @@ public final class HudEditorScreen extends Screen {
         g.fill(0, 0, width, height, 0x70060810);
         for (int x = 0; x < width; x += 40) g.fill(x, 0, x + 1, height, 0x0CFFFFFF);
         for (int y = 0; y < height; y += 40) g.fill(0, y, width, y + 1, 0x0CFFFFFF);
-        BanGuiRender.roundedOutline(g, 12, 10, width - 24, 34, 10,
-                0x337A50FF, 0x9910101A);
+        BanGuiRender.roundedRect(g, 12, 13, width - 24, 34, 10, 0x45000000);
+        BanGuiRender.roundedRect(g, 12, 10, width - 24, 34, 10, 0xE20C101A);
+        BanGuiRender.roundedRect(g, 22, 10, 34, 2, 1, 0xFF9B7BFF);
         BanGuiRender.roundedRect(g, 22, 18, 7, 18, 3, 0xFF00C8FF);
         g.drawString(font, "BanClient  /  HUD EDITOR", 38, 22, 0xFFFFFFFF, false);
         g.drawString(font, "ЛКМ — двигать   •   ПКМ — вкл/выкл   •   Колесо — размер   •   ESC — выход",
