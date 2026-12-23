@@ -122,6 +122,7 @@ public final class ThunderGuiScreen extends Screen {
     private int settingsRows() {
         return switch (selectedModule) {
             case SPIDER, FLY -> 3;
+            case ANIMATIONS -> 2;
             case CLICKTP -> 5;
             case THUNDER_CLICKTP -> 3;
             case NAME_TAGS -> 6;
@@ -199,6 +200,9 @@ public final class ThunderGuiScreen extends Screen {
             setting(g,x,sy,w,"Fog tint",VisualModules.worldTintEnabled()?"ON":"OFF"); sy+=29;
             setting(g,x,sy,w,"Tint color",colorName(VisualModules.worldTint())); sy+=29;
             setting(g,x,sy,w,"Tint strength",fmt(VisualModules.worldTintStrength()));
+        } else if (selectedModule == Module.ANIMATIONS) {
+            setting(g,x,sy,w,"Main hand",VisualModules.animationMainHand()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Off hand",VisualModules.animationOffHand()?"ON":"OFF");
         } else if (selectedModule == Module.ASPECT_RATIO) {
             setting(g,x,sy,w,"Ratio",fmt(VisualModules.ratio()));
         } else {
@@ -372,6 +376,9 @@ public final class ThunderGuiScreen extends Screen {
             if(row(mx,my,x,sy,w)){VisualModules.toggleWorldTint();return;} sy+=29;
             if(row(mx,my,x,sy,w)){colorPicker=5;return;} sy+=29;
             if(row(mx,my,x,sy,w)) VisualModules.changeWorldTintStrength(d==0?.05f:d*.05f);
+        } else if(selectedModule==Module.ANIMATIONS) {
+            if(row(mx,my,x,sy,w)){VisualModules.toggleAnimationMainHand();return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.toggleAnimationOffHand();
         } else if(selectedModule==Module.ASPECT_RATIO && row(mx,my,x,sy,w)) {
             VisualModules.changeRatio(d==0?.05f:d*.05f);
         }
