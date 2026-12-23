@@ -166,7 +166,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
             case "Particles" -> "Декоративные частицы в мире";
             case "BedESP" -> "Подсветка кроватей";
             case "WorldTweaks" -> "Настройка времени, погоды и цвета";
-            case "Watermark widget" -> "Логотип и версия клиента";
+            case "Watermark widget" -> "Логотип, версия и игровой ник";
             case "Nickname widget" -> "Ваш игровой ник";
             case "Server IP widget" -> "Адрес текущего сервера";
             case "TPS widget" -> "Текущая скорость сервера";
