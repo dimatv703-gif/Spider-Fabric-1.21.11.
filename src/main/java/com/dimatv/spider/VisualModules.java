@@ -8,6 +8,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.GizmoStyle;
+import java.util.ArrayList;
+import java.util.List;
 
 import java.util.Random;
 
@@ -20,6 +25,8 @@ public final class VisualModules {
     private static float ratio = 1.78f;
     private static int worldTime = 21;
     private static int tick;
+    private static int storageRadius = 8;
+    private static final List<BlockPos> STORAGE_CACHE = new ArrayList<>();
     private static boolean wasGrounded;
     private static final Random RANDOM = new Random();
 
@@ -35,6 +42,7 @@ public final class VisualModules {
         worldTweaks = bool(j, "visualWorldTweaks", false);
         ratio = (float) clamp(number(j, "visualRatio", 1.78), 0.5, 3.0);
         worldTime = (int) clamp(number(j, "visualWorldTime", 21), 0, 23);
+        storageRadius = (int) clamp(number(j, "visualStorageRadius", 8), 4, 16);
     }
 
     public static void save(JsonObject j) {
@@ -47,6 +55,7 @@ public final class VisualModules {
         j.addProperty("visualWorldTweaks", worldTweaks);
         j.addProperty("visualRatio", ratio);
         j.addProperty("visualWorldTime", worldTime);
+        j.addProperty("visualStorageRadius", storageRadius);
     }
 
     private static boolean bool(JsonObject j, String key, boolean fallback) {
@@ -68,6 +77,7 @@ public final class VisualModules {
     public static boolean worldTweaks() { return worldTweaks; }
     public static float ratio() { return ratio; }
     public static int worldTime() { return worldTime; }
+    public static int storageRadius() { return storageRadius; }
 
     public static void toggle(String id) {
         switch (id) {
@@ -90,10 +100,16 @@ public final class VisualModules {
         worldTime = (int) clamp(worldTime + delta, 0, 23);
         SpiderClient.saveSettingsFromController();
     }
+    public static void changeStorageRadius(int delta) {
+        storageRadius = (int) clamp(storageRadius + delta, 4, 16);
+        STORAGE_CACHE.clear();
+        SpiderClient.saveSettingsFromController();
+    }
 
     public static void tick(LocalPlayer player) {
         if (player == null || player.level() == null) {
             wasGrounded = false;
+            STORAGE_CACHE.clear();
             return;
         }
         ClientLevel level = (ClientLevel) player.level();
@@ -127,24 +143,43 @@ public final class VisualModules {
             level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0, 0.012, 0.0);
         }
 
-        // Lightweight storage markers: particles are emitted above nearby storage blocks.
-        // This avoids expensive full-world chunk scans on mobile launchers.
-        if (storageEsp && tick % 12 == 0) {
+        // Rebuild a small nearby cache periodically; render native 1.21.11 gizmos.
+        if (storageEsp && tick % 10 == 0) {
+            STORAGE_CACHE.clear();
             BlockPos origin = player.blockPosition();
-            for (int x = -8; x <= 8; x++) {
+            for (int x = -storageRadius; x <= storageRadius; x++) {
                 for (int y = -4; y <= 4; y++) {
-                    for (int z = -8; z <= 8; z++) {
+                    for (int z = -storageRadius; z <= storageRadius; z++) {
                         BlockPos pos = origin.offset(x, y, z);
-                        BlockEntity be = level.getBlockEntity(pos);
-                        if (isStorage(be)) {
-                            level.addParticle(ParticleTypes.HAPPY_VILLAGER,
-                                pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5,
-                                0.0, 0.015, 0.0);
-                        }
+                        if (isStorage(level.getBlockEntity(pos))) STORAGE_CACHE.add(pos.immutable());
                     }
                 }
             }
+        } else if (!storageEsp && !STORAGE_CACHE.isEmpty()) {
+            STORAGE_CACHE.clear();
         }
+
+        try {
+            if (storageEsp) {
+                for (BlockPos pos : STORAGE_CACHE) {
+                    Gizmos.cuboid(pos, GizmoStyle.stroke(0xFFFFB347, 2.0f)).setAlwaysOnTop();
+                    Gizmos.billboardTextOverBlock("STORAGE", pos, 0, 0xFFFFD18A, 0.75f);
+                }
+            }
+            if (nameTags) {
+                for (Player target : level.players()) {
+                    if (target == player || !target.isAlive()) continue;
+                    String label = target.getName().getString();
+                    String stats = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.0fm",
+                        target.getHealth(), player.distanceTo(target));
+                    Gizmos.billboardTextOverMob(target, 0, label, 0xFFE7D7FF, 0.85f);
+                    Gizmos.billboardTextOverMob(target, 1, stats, 0xFF9FE8C0, 0.65f);
+                }
+            }
+        } catch (IllegalStateException ignored) {
+            // The native collector may be unavailable in some tick phases; retry next tick.
+        }
+
     }
 
     private static boolean isStorage(BlockEntity be) {
