@@ -132,21 +132,21 @@ public final class VisualModules {
     public static void toggleNameBackground(){nameBackground=!nameBackground;changed();}
     public static void changeNameScale(float d){nameScale=(float)clamp(nameScale+d,.5,1.5);changed();}
     public static void changeNameRange(int d){nameRange=clampInt(nameRange+d,8,256);changed();}
-    public static void cycleNameColor(){nameColor=nextColor(nameColor);changed();}
-    public static void cycleInfoColor(){nameInfoColor=nextColor(nameInfoColor);changed();}
+    public static void cycleNameColor(){nameColor=nextColor(nameColor);changed();} public static void setNameColor(int c){nameColor=c;changed();}
+    public static void cycleInfoColor(){nameInfoColor=nextColor(nameInfoColor);changed();} public static void setInfoColor(int c){nameInfoColor=c;changed();}
     public static void changeJumpCount(int d){jumpCount=clampInt(jumpCount+d,12,96);changed();}
     public static void changeJumpRadius(float d){jumpRadius=(float)clamp(jumpRadius+d,.25,2.5);changed();}
     public static void cycleJumpParticle(){jumpParticle=(jumpParticle+1)%6;changed();}
-    public static void cycleJumpColor(){jumpColor=nextColor(jumpColor);changed();}
+    public static void cycleJumpColor(){jumpColor=nextColor(jumpColor);changed();} public static void setJumpColor(int c){jumpColor=c;changed();}
     public static void changeParticleDensity(int d){particleDensity=clampInt(particleDensity+d,1,12);changed();}
     public static void changeParticleRadius(float d){particleRadius=(float)clamp(particleRadius+d,.25,4);changed();}
     public static void cycleParticleType(){particleType=(particleType+1)%6;changed();}
-    public static void cycleStorageColor(){storageColor=nextColor(storageColor);changed();}
+    public static void cycleStorageColor(){storageColor=nextColor(storageColor);changed();} public static void setStorageColor(int c){storageColor=c;changed();}
     public static void cycleWorldWeather(){worldWeather=(worldWeather+1)%4;changed();}
     public static void changeWorldGamma(double d){worldGamma=clamp(worldGamma+d,.5,1.0);changed();}
     public static void toggleGammaOverride(){gammaOverride=!gammaOverride;changed();}
     public static void toggleWorldTint(){worldTintEnabled=!worldTintEnabled;changed();}
-    public static void cycleWorldTint(){worldTint=nextColor(worldTint);changed();}
+    public static void cycleWorldTint(){worldTint=nextColor(worldTint);changed();} public static void setWorldTint(int c){worldTint=c;changed();}
     public static void changeWorldTintStrength(float d){worldTintStrength=(float)clamp(worldTintStrength+d,0,1);changed();}
     private static int nextColor(int c){int[] colors={0xFFFF5B6E,0xFFFFB347,0xFFFFFF66,0xFF62E6A7,0xFF61C7FF,0xFFB68CFF,0xFFFFFFFF};for(int i=0;i<colors.length;i++)if(colors[i]==c)return colors[(i+1)%colors.length];return colors[0];}
 
