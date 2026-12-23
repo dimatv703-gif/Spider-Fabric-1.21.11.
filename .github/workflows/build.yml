@@ -2,7 +2,7 @@ name: Build Spider mod
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "banclient/visual-modules" ]
   workflow_dispatch:
 
 permissions:
