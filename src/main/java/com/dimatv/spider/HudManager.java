@@ -198,41 +198,64 @@ final class HudManager {
         };
     }
 
-    /** Small separate translucent HUD elements, with no FPS or decorative frames. */
+    /** Each HUD element is an independent outlined translucent capsule. */
     private static void drawWidget(GuiGraphics g, int id, int x, int y, boolean preview) {
         Minecraft mc = Minecraft.getInstance();
-        var font = mc.font;
-        List<String> lines = switch (id) {
-            case 2 -> keybindLines();
-            case 3 -> friendLines();
-            case 4 -> noticeLines();
-            default -> List.of();
-        };
-        int w = widgetWidth(id), h = widgetHeight(id);
-        int plate = preview && !ENABLED[id] ? 0x50303040 : 0x78090A10;
+        float scale = SCALE[id];
+        g.pose().pushPose();
+        g.pose().translate(x, y, 0);
+        g.pose().scale(scale, scale, 1f);
+        int plate = preview && !ENABLED[id] ? 0x80505060 : 0xA80B0D16;
+        int border = 0xA05D6175;
         if (id == 0) {
             String nick = mc.player == null ? "Player" : mc.player.getName().getString();
             String server = mc.getCurrentServer() == null ? "SinglePlayer" : mc.getCurrentServer().ip;
-            drawRound(g, x, y, w, h, 4, plate);
-            g.drawString(font, "Banclient beta", x + 5, y + 2, 0xFF42DCEB, false);
-            g.drawString(font, trim(nick, 16), x + 5, y + 13, 0xFFF0EFF6, false);
-            String shownServer = trim(server, 22);
-            g.drawString(font, shownServer, x + w - font.width(shownServer) - 5, y + 13, 0xFFBFC5D4, false);
+            String shownNick = trim(nick, 18), shownServer = trim(server, 24);
+            int titleW = hudWidth("Banclient beta") + 10;
+            drawCapsule(g, 0, 0, titleW, 13, plate, border);
+            g.drawString(mc.font, hudText("Banclient beta"), 5, 3, 0xFF42DCEB, false);
+            int nickW = hudWidth(shownNick) + 10, serverW = hudWidth(shownServer) + 10;
+            drawCapsule(g, 0, 16, nickW, 13, plate, border);
+            drawCapsule(g, nickW + 4, 16, serverW, 13, plate, border);
+            g.drawString(mc.font, hudText(shownNick), 5, 19, 0xFFF0EFF6, false);
+            g.drawString(mc.font, hudText(shownServer), nickW + 9, 19, 0xFFBFC5D4, false);
+            g.pose().popPose();
             return;
         }
         if (id == 1) {
             String value = String.format(Locale.ROOT, "%.2f t/s", tps);
-            drawRound(g, x, y, w, h, 4, plate);
-            g.drawString(font, value, x + 5, y + 4, tps >= 18 ? 0xFFF0EFF6 : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777, false);
+            int titleW = hudWidth("TPS") + 10;
+            drawCapsule(g, 0, 0, titleW, 13, plate, border);
+            drawCapsule(g, titleW + 4, 0, hudWidth(value) + 10, 13, plate, border);
+            g.drawString(mc.font, hudText("TPS"), 5, 3, 0xFF42DCEB, false);
+            g.drawString(mc.font, hudText(value), titleW + 9, 3,
+                    tps >= 18 ? 0xFFF0EFF6 : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777, false);
+            g.pose().popPose();
             return;
         }
+        List<String> lines = switch (id) {
+            case 2 -> keybindLines();
+            case 3 -> friendLines();
+            default -> noticeLines();
+        };
+        String title = id == 2 ? "Keybinds" : id == 3 ? "Friends" : "Notifications";
+        int titleW = hudWidth(title) + 10;
+        drawCapsule(g, 0, 0, titleW, 13, plate, border);
+        g.drawString(mc.font, hudText(title), 5, 3, 0xFF42DCEB, false);
         int row = 0;
         for (String line : lines) {
-            int rowY = y + row * 12;
-            drawRound(g, x, rowY, w, 11, 3, plate);
-            g.drawString(font, trim(line, Math.max(6, (w - 8) / 6)), x + 4, rowY + 2, id == 3 ? 0xFFF0EFF6 : 0xFFBFC5D4, false);
+            int rowY = 16 + row * 13;
+            int rowW = hudWidth(line) + 10;
+            drawCapsule(g, 0, rowY, rowW, 12, plate, border);
+            g.drawString(mc.font, hudText(line), 5, rowY + 2, 0xFFF0EFF6, false);
             row++;
         }
+        g.pose().popPose();
+    }
+
+    private static void drawCapsule(GuiGraphics g, int x, int y, int w, int h, int fill, int border) {
+        drawRound(g, x, y, w, h, h / 2, border);
+        drawRound(g, x + 1, y + 1, Math.max(1, w - 2), Math.max(1, h - 2), Math.max(2, h / 2 - 1), fill);
     }
 
     private static void drawRound(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
