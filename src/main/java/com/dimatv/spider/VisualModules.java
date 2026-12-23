@@ -31,7 +31,7 @@ public final class VisualModules {
     private static int worldWeather = 0; // 0=server, 1=clear, 2=rain, 3=thunder
     private static double worldGamma = 1.0;\n    private static int worldTint = 0xFFB68CFF;\n    private static float worldTintStrength = 0.35f;\n    private static boolean worldTintEnabled;
     private static boolean gammaOverride;
-    private static double oldGamma = -1;
+    private static double oldGamma = -1;\n    private static float oldRain = -1, oldThunder = -1;
     private static final List<BlockPos> STORAGE_CACHE = new ArrayList<>();
     private static boolean wasGrounded;
     private static final Random RANDOM = new Random();
@@ -143,7 +143,7 @@ public final class VisualModules {
             if(gammaOverride){
                 if(oldGamma<0)oldGamma=mc.options.gamma().get();
                 mc.options.gamma().set(worldGamma);
-            } else restoreGamma(mc);
+            } else { restoreGamma(mc); restoreWeather(level); }
         } else restoreGamma(mc);
 
         boolean grounded=player.onGround();
@@ -197,7 +197,7 @@ public final class VisualModules {
         }
     }
 
-    private static void restoreGamma(Minecraft mc){
+    private static void restoreWeather(ClientLevel level){\n        if(oldRain>=0){level.setRainLevel(oldRain);level.setThunderLevel(oldThunder);oldRain=-1;oldThunder=-1;}\n    }\n    private static void restoreGamma(Minecraft mc){
         if(oldGamma>=0){mc.options.gamma().set(oldGamma);oldGamma=-1;}
     }
     private static ParticleOptions particle(int id){return switch(id){
