@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "banclient",
   "version": "${version}",
-  "name": "BanClient",
+  "name": "Banclient beta",
   "description": "BanClient Minecraft utility client for 1.21.11.",
   "environment": "client",
   "mixins": [ "spider.mixins.json" ],
