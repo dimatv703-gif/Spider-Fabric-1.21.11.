@@ -288,10 +288,18 @@ final class HudManager {
                         if (row >= 6) break;
                         int yy = 26 + row * 16;
                         BanGuiRender.roundedRect(g, 9, yy - 2, w - 18, 14, 4, 0x1FFFFFFF);
-                        String shown = line;
-                        while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 28 && shown.length() > 5)
-                            shown = shown.substring(0, shown.length() - 2) + "…";
-                        BanGuiRender.drawVanillaString(g, mc.font, shown, 14, yy, text, false);
+                        int split = line.lastIndexOf(" [");
+                        String moduleName = split > 0 ? line.substring(0, split) : line;
+                        String keyName = split > 0 && line.endsWith("]") ? line.substring(split + 2, line.length() - 1) : "";
+                        int keyWidth = keyName.isEmpty() ? 0 : BanGuiRender.vanillaWidth(mc.font, keyName) + 12;
+                        while (BanGuiRender.vanillaWidth(mc.font, moduleName) > w - keyWidth - 36 && moduleName.length() > 5)
+                            moduleName = moduleName.substring(0, moduleName.length() - 2) + "…";
+                        BanGuiRender.drawVanillaString(g, mc.font, moduleName, 14, yy, text, false);
+                        if (!keyName.isEmpty()) {
+                            int chipX = w - keyWidth - 12;
+                            BanGuiRender.roundedRect(g, chipX, yy - 3, keyWidth, 13, 4, 0xFF28233A);
+                            BanGuiRender.drawVanillaCenteredString(g, mc.font, keyName, chipX + keyWidth / 2, yy, 0xFFCAB8FF);
+                        }
                         row++;
                     }
                 }
@@ -381,8 +389,27 @@ final class HudManager {
     static void dragTo(double mx, double my, int screenWidth, int screenHeight) {
         if (dragging < 0) return;
         int w = widgetWidth(dragging), h = widgetHeight(dragging);
-        X[dragging] = Math.max(0, Math.min(screenWidth - w, (int)mx - dragOffsetX));
-        Y[dragging] = Math.max(0, Math.min(screenHeight - h, (int)my - dragOffsetY));
+        int nx = Math.round(((int)mx - dragOffsetX) / 4f) * 4;
+        int ny = Math.round(((int)my - dragOffsetY) / 4f) * 4;
+        // Sticky alignment, like ThunderHack's HUD editor: align edges and baselines.
+        for (int i = 0; i < IDS.length; i++) {
+            if (i == dragging) continue;
+            int ow = widgetWidth(i), oh = widgetHeight(i);
+            if (Math.abs(nx - X[i]) < 7) nx = X[i];
+            if (Math.abs(nx + w - X[i] - ow) < 7) nx = X[i] + ow - w;
+            if (Math.abs(nx + w - X[i]) < 7) nx = X[i] - w;
+            if (Math.abs(nx - X[i] - ow) < 7) nx = X[i] + ow;
+            if (Math.abs(ny - Y[i]) < 7) ny = Y[i];
+            if (Math.abs(ny + h - Y[i] - oh) < 7) ny = Y[i] + oh - h;
+            if (Math.abs(ny + h - Y[i]) < 7) ny = Y[i] - h;
+            if (Math.abs(ny - Y[i] - oh) < 7) ny = Y[i] + oh;
+        }
+        if (Math.abs(nx) < 8) nx = 0;
+        if (Math.abs(ny) < 8) ny = 0;
+        if (Math.abs(screenWidth - nx - w) < 8) nx = screenWidth - w;
+        if (Math.abs(screenHeight - ny - h) < 8) ny = screenHeight - h;
+        X[dragging] = Math.max(0, Math.min(screenWidth - w, nx));
+        Y[dragging] = Math.max(0, Math.min(screenHeight - h, ny));
     }
 
     static boolean resizeAt(double mx, double my, double amount) {
