@@ -233,7 +233,7 @@ final class ThunderHackGuiPort {
             height = oldHeight;
             if (!setting.visible()) return;
             BanGuiRender.roundedRect(g, (int)(x + width - 24), (int)y + 2, 14, 13, 3, getter.get());
-            BanGuiRender.drawString(g, font, open ? "UP" : "DN", (int)(x + width - 39), (int)y + 4, 0xFFBBA9D7, false);
+            BanGuiRender.drawString(g, font, open ? "^" : "v", (int)(x + width - 39), (int)y + 4, 0xFFBBA9D7, false);
             if (!open) return;
 
             int sx = (int)x + 6, sy = (int)y + 20;
