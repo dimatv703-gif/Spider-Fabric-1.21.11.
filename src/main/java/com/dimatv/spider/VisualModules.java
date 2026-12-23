@@ -185,8 +185,10 @@ public final class VisualModules {
         }
         ClientLevel level=(ClientLevel)player.level();
         if (snapshotLevel != level) {
-            // A dimension/world change invalidates snapshots from the previous client level.
+            // A dimension/world change invalidates snapshots and cached block positions.
             oldRain=-1; oldThunder=-1; oldDayTime=Long.MIN_VALUE;
+            STORAGE_CACHE.clear();
+            wasGrounded = false;
             snapshotLevel=level;
         }
         tick++;
