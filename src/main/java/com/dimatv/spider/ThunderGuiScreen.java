@@ -253,7 +253,9 @@ public final class ThunderGuiScreen extends Screen {
 
     private String particleName(int id) { return switch(id) {
         case 1 -> "Flame"; case 2 -> "Soul"; case 3 -> "Portal";
-        case 4 -> "Heart"; case 5 -> "Enchant"; default -> "End Rod";
+        case 4 -> "Heart"; case 5 -> "Enchant"; case 6 -> "Crit";
+        case 7 -> "Cloud"; case 8 -> "Totem"; case 9 -> "Witch";
+        case 10 -> "Happy"; default -> "End Rod";
     }; }
     private String colorName(int color) { return switch(color) {
         case 0xFFFF5B6E -> "Red"; case 0xFFFFB347 -> "Orange"; case 0xFFFFFF66 -> "Yellow";
