@@ -81,7 +81,7 @@ public final class SpiderClient implements ClientModInitializer {
         WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player == null || mc.level == null) return;
-            try (var gizmoScope = mc.levelRenderer.collectPerFrameGizmos()) {
+            try (var gizmoScope = context.worldRenderer().collectPerFrameGizmos()) {
                 VisualModules.render();
                 ClickTpController.renderTarget(mc.player);
                 ThunderClickTpController.renderTarget(mc.player);
