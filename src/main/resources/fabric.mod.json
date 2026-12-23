@@ -3,7 +3,7 @@
   "id": "banclient",
   "version": "${version}",
   "name": "Banclient beta",
-  "description": "BanClient Minecraft utility client for 1.21.11.",
+  "description": "Banclient beta",
   "environment": "client",
   "mixins": [ "spider.mixins.json" ],
   "entrypoints": {
