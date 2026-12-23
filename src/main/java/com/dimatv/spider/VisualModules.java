@@ -61,11 +61,11 @@ public final class VisualModules {
         nameRange=(int)clamp(number(j,"nameRange",64),8,256);
         nameColor=(int)number(j,"nameColor",0xFFE7D7FF);
         nameInfoColor=(int)number(j,"nameInfoColor",0xFF9FE8C0);
-        jumpParticle=(int)clamp(number(j,"jumpParticle",0),0,5);
+        jumpParticle=(int)clamp(number(j,"jumpParticle",0),0,10);
         jumpCount=(int)clamp(number(j,"jumpCount",40),12,96);
         jumpRadius=(float)clamp(number(j,"jumpRadius",.72),.25,2.5);
         jumpColor=(int)number(j,"jumpColor",0xFFB68CFF);
-        particleType=(int)clamp(number(j,"particleType",0),0,5);
+        particleType=(int)clamp(number(j,"particleType",0),0,10);
         particleDensity=(int)clamp(number(j,"particleDensity",3),1,12);
         particleRadius=(float)clamp(number(j,"particleRadius",1.25),.25,4);
         storageColor=(int)number(j,"storageColor",0xFFFFB347);
@@ -151,11 +151,11 @@ public final class VisualModules {
     public static void cycleInfoColor(){nameInfoColor=nextColor(nameInfoColor);changed();} public static void setInfoColor(int c){nameInfoColor=c;changed();}
     public static void changeJumpCount(int d){jumpCount=clampInt(jumpCount+d,12,96);changed();}
     public static void changeJumpRadius(float d){jumpRadius=(float)clamp(jumpRadius+d,.25,2.5);changed();}
-    public static void cycleJumpParticle(){jumpParticle=(jumpParticle+1)%6;changed();}
+    public static void cycleJumpParticle(){jumpParticle=(jumpParticle+1)%11;changed();}
     public static void cycleJumpColor(){jumpColor=nextColor(jumpColor);changed();} public static void setJumpColor(int c){jumpColor=c;changed();}
     public static void changeParticleDensity(int d){particleDensity=clampInt(particleDensity+d,1,12);changed();}
     public static void changeParticleRadius(float d){particleRadius=(float)clamp(particleRadius+d,.25,4);changed();}
-    public static void cycleParticleType(){particleType=(particleType+1)%6;changed();}
+    public static void cycleParticleType(){particleType=(particleType+1)%11;changed();}
     public static void cycleStorageColor(){storageColor=nextColor(storageColor);changed();} public static void setStorageColor(int c){storageColor=c;changed();}
     public static void cycleWorldWeather(){worldWeather=(worldWeather+1)%4;changed();}
     public static void changeWorldGamma(double d){worldGamma=clamp(worldGamma+d,.5,1.0);changed();}
@@ -283,8 +283,18 @@ public final class VisualModules {
         if(oldGamma>=0){mc.options.gamma().set(oldGamma);oldGamma=-1;}
     }
     private static ParticleOptions particle(int id){return switch(id){
-        case 1->ParticleTypes.FLAME;case 2->ParticleTypes.SOUL;case 3->ParticleTypes.PORTAL;
-        case 4->ParticleTypes.HEART;case 5->ParticleTypes.ENCHANT;default->ParticleTypes.END_ROD;};}
+        case 1->ParticleTypes.FLAME;
+        case 2->ParticleTypes.SOUL;
+        case 3->ParticleTypes.PORTAL;
+        case 4->ParticleTypes.HEART;
+        case 5->ParticleTypes.ENCHANT;
+        case 6->ParticleTypes.CRIT;
+        case 7->ParticleTypes.CLOUD;
+        case 8->ParticleTypes.TOTEM_OF_UNDYING;
+        case 9->ParticleTypes.WITCH;
+        case 10->ParticleTypes.HAPPY_VILLAGER;
+        default->ParticleTypes.END_ROD;
+    };}
     private static boolean isStorage(BlockEntity be) {
         if (be == null) return false;
         if (storageChests && (be instanceof ChestBlockEntity || be instanceof TrappedChestBlockEntity || be instanceof EnderChestBlockEntity)) return true;
