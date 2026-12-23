@@ -5,10 +5,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.BedBlock;
+import net.minecraft.world.level.block.state.properties.BedPart;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.GizmoStyle;
@@ -32,8 +35,7 @@ public final class VisualModules {
     private static int particleType = 0, particleDensity = 3;
     private static float particleRadius = 1.25f;
     private static int bedColor = 0xFFFF5B6E;
-    private static boolean storageChests = true, storageBarrels = true, storageShulkers = true, storageUtility = true;
-    private static int worldWeather = 0; // 0=server, 1=clear, 2=rain, 3=thunder
+        private static int worldWeather = 0; // 0=server, 1=clear, 2=rain, 3=thunder
     private static double worldGamma = 1.0;
     private static int worldTint = 0xFFB68CFF;
     private static float worldTintStrength = 0.35f;
@@ -74,10 +76,6 @@ public final class VisualModules {
         particleDensity=(int)clamp(number(j,"particleDensity",3),1,12);
         particleRadius=(float)clamp(number(j,"particleRadius",1.25),.25,4);
         bedColor=(int)number(j,"bedColor",0xFFFF5B6E);
-        storageChests=bool(j,"storageChests",true);
-        storageBarrels=bool(j,"storageBarrels",true);
-        storageShulkers=bool(j,"storageShulkers",true);
-        storageUtility=bool(j,"storageUtility",true);
         worldWeather=(int)clamp(number(j,"worldWeather",0),0,3);
         worldGamma=clamp(number(j,"worldGamma",1.0),.5,1.0);
         gammaOverride=bool(j,"gammaOverride",false);
@@ -102,8 +100,6 @@ public final class VisualModules {
         j.addProperty("jumpCount",jumpCount); j.addProperty("jumpRadius",jumpRadius); j.addProperty("jumpColor",jumpColor);
         j.addProperty("particleType",particleType); j.addProperty("particleDensity",particleDensity);
         j.addProperty("particleRadius",particleRadius); j.addProperty("bedColor",bedColor);
-        j.addProperty("storageChests",storageChests); j.addProperty("storageBarrels",storageBarrels);
-        j.addProperty("storageShulkers",storageShulkers); j.addProperty("storageUtility",storageUtility);
         j.addProperty("worldWeather",worldWeather); j.addProperty("worldGamma",worldGamma);
         j.addProperty("gammaOverride",gammaOverride);
         j.addProperty("worldTint",worldTint);
@@ -135,12 +131,6 @@ public final class VisualModules {
     public static float jumpRadius(){return jumpRadius;} public static int jumpParticle(){return jumpParticle;} public static int jumpColor(){return jumpColor;}
     public static int particleType(){return particleType;} public static int particleDensity(){return particleDensity;}
     public static float particleRadius(){return particleRadius;} public static int bedColor(){return bedColor;}
-    public static boolean storageChests(){return storageChests;} public static boolean storageBarrels(){return storageBarrels;}
-    public static boolean storageShulkers(){return storageShulkers;} public static boolean storageUtility(){return storageUtility;}
-    public static void toggleStorageChests(){storageChests=!storageChests;BED_CACHE.clear();changed();}
-    public static void toggleStorageBarrels(){storageBarrels=!storageBarrels;STORAGE_CACHE.clear();changed();}
-    public static void toggleStorageShulkers(){storageShulkers=!storageShulkers;STORAGE_CACHE.clear();changed();}
-    public static void toggleStorageUtility(){storageUtility=!storageUtility;STORAGE_CACHE.clear();changed();}
     public static int worldWeather(){return worldWeather;} public static double worldGamma(){return worldGamma;}
     public static boolean gammaOverride(){return gammaOverride;}
     public static int worldTint(){return worldTint;}
@@ -185,7 +175,7 @@ public final class VisualModules {
         Minecraft mc=Minecraft.getInstance();
         if(player==null||player.level()==null){
             wasGrounded=false;
-            STORAGE_CACHE.clear();
+            BED_CACHE.clear();
             restoreGamma(mc);
             oldRain=-1; oldThunder=-1; oldDayTime=Long.MIN_VALUE; snapshotLevel=null;
             return;
@@ -241,21 +231,35 @@ public final class VisualModules {
                 level.addParticle(p,x,y,z,(RANDOM.nextDouble()-.5)*.012,.012,(RANDOM.nextDouble()-.5)*.012);
             }
         }
-        if(storageEsp&&tick%10==0){
-            STORAGE_CACHE.clear();BlockPos origin=player.blockPosition();
-            for(int x=-storageRadius;x<=storageRadius;x++)for(int y=-4;y<=4;y++)for(int z=-storageRadius;z<=storageRadius;z++){
-                BlockPos pos=origin.offset(x,y,z);if(isStorage(level.getBlockEntity(pos)))STORAGE_CACHE.add(pos.immutable());
+        if (bedEsp && tick % 10 == 0) {
+            BED_CACHE.clear();
+            BlockPos origin = player.blockPosition();
+            for (int x = -bedRadius; x <= bedRadius; x++) {
+                for (int y = -6; y <= 6; y++) {
+                    for (int z = -bedRadius; z <= bedRadius; z++) {
+                        BlockPos pos = origin.offset(x, y, z);
+                        var state = level.getBlockState(pos);
+                        if (state.is(BlockTags.BEDS) && state.getValue(BedBlock.PART) == BedPart.FOOT) {
+                            BED_CACHE.add(pos.immutable());
+                        }
+                    }
+                }
             }
-        }else if(!storageEsp&&!STORAGE_CACHE.isEmpty())STORAGE_CACHE.clear();
+        } else if (!bedEsp && !BED_CACHE.isEmpty()) BED_CACHE.clear();
     }
 
     /** Called from Fabric's AFTER_ENTITIES render phase, not from the client tick. */
     public static void render(){
         Minecraft mc=Minecraft.getInstance();LocalPlayer player=mc.player;
         if(player==null||mc.level==null)return;
-        if(storageEsp)for(BlockPos pos:STORAGE_CACHE){
-            Gizmos.cuboid(pos,GizmoStyle.stroke(storageColor,2.0f)).setAlwaysOnTop();
-            Gizmos.billboardTextOverBlock(storageLabel(mc.level.getBlockEntity(pos)),pos,0,storageColor,.75f);
+        if (bedEsp) for (BlockPos foot : BED_CACHE) {
+            var state = mc.level.getBlockState(foot);
+            if (!state.is(BlockTags.BEDS)) continue;
+            Direction facing = state.getValue(BedBlock.FACING);
+            BlockPos head = foot.relative(facing);
+            Gizmos.cuboid(foot, GizmoStyle.stroke(bedColor, 2.0f)).setAlwaysOnTop();
+            Gizmos.cuboid(head, GizmoStyle.stroke(bedColor, 2.0f)).setAlwaysOnTop();
+            Gizmos.billboardTextOverBlock("BED", foot, 0, bedColor, .8f);
         }
         if(nameTags){
             for(Player target:mc.level.players()){
@@ -296,17 +300,6 @@ public final class VisualModules {
             oldDayTime = Long.MIN_VALUE;
         }
     }
-    private static String storageLabel(BlockEntity entity) {
-        if (entity instanceof TrappedChestBlockEntity) return "TRAPPED CHEST";
-        if (entity instanceof ChestBlockEntity) return "CHEST";
-        if (entity instanceof BarrelBlockEntity) return "BARREL";
-        if (entity instanceof ShulkerBoxBlockEntity) return "SHULKER";
-        if (entity instanceof EnderChestBlockEntity) return "ENDER CHEST";
-        if (entity instanceof HopperBlockEntity) return "HOPPER";
-        if (entity instanceof DispenserBlockEntity) return "DISPENSER";
-        if (entity instanceof AbstractFurnaceBlockEntity) return "FURNACE";
-        return "STORAGE";
-    }
     private static void restoreGamma(Minecraft mc){
         if(oldGamma>=0){mc.options.gamma().set(oldGamma);oldGamma=-1;}
     }
@@ -323,11 +316,4 @@ public final class VisualModules {
         case 10->ParticleTypes.HAPPY_VILLAGER;
         default->ParticleTypes.END_ROD;
     };}
-    private static boolean isStorage(BlockEntity be) {
-        if (be == null) return false;
-        if (storageChests && (be instanceof ChestBlockEntity || be instanceof TrappedChestBlockEntity || be instanceof EnderChestBlockEntity)) return true;
-        if (storageBarrels && be instanceof BarrelBlockEntity) return true;
-        if (storageShulkers && be instanceof ShulkerBoxBlockEntity) return true;
-        return storageUtility && (be instanceof HopperBlockEntity || be instanceof DispenserBlockEntity || be instanceof AbstractFurnaceBlockEntity);
-    }
 }
