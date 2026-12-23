@@ -34,9 +34,17 @@ final class HudManager {
 
     static void load(JsonObject json) {
         if (json == null) return;
+        boolean currentLayout = json.has("hudLayoutVersion") && json.get("hudLayoutVersion").getAsInt() == 2;
+        if (!currentLayout) {
+            int[] defaultX = {20, 200, 320, 760, 20, 764, 20};
+            int[] defaultY = {20, 20, 20, 20, 82, 120, 190};
+            System.arraycopy(defaultX, 0, X, 0, X.length);
+            System.arraycopy(defaultY, 0, Y, 0, Y.length);
+            for (int i = 0; i < SCALE.length; i++) SCALE[i] = 1f;
+        }
         JsonObject widgets = json.has("hudWidgets") && json.get("hudWidgets").isJsonObject()
                 ? json.getAsJsonObject("hudWidgets") : null;
-        if (widgets == null) return;
+        if (widgets == null || !currentLayout) return;
         for (int i = 0; i < IDS.length; i++) {
             if (!widgets.has(IDS[i]) || !widgets.get(IDS[i]).isJsonObject()) continue;
             JsonObject item = widgets.getAsJsonObject(IDS[i]);
@@ -58,6 +66,7 @@ final class HudManager {
             widgets.add(IDS[i], item);
         }
         json.add("hudWidgets", widgets);
+        json.addProperty("hudLayoutVersion", 2);
     }
 
     static void tick() {
@@ -168,7 +177,7 @@ final class HudManager {
         if (id == 0) return 60;
         if (id == 1 || id == 2) return 46;
         if (id == 3) return 72;
-        if (id == 5) return 38 + Math.min(4, lines(id).size()) * 24;
+        if (id == 5) return lines(id).isEmpty() ? 60 : 38 + Math.min(4, lines(id).size()) * 24;
         return 24 + Math.max(1, lines(id).size()) * 13;
     }
     private static int widgetWidth(int id) { return Math.round(baseWidgetWidth(id) * SCALE[id]); }
