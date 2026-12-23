@@ -20,7 +20,7 @@ final class HudManager {
     private static final String[] TITLES = {"Watermark", "TPS", "Keybinds", "Friends", "Notifications"};
     private static final boolean[] ENABLED = {true, true, true, true, true};
     private static final int[] X = {8, 8, 8, 8, 8};
-    private static final int[] Y = {8, 29, 48, 67, 86};
+    private static final int[] Y = {8, 34, 52, 70, 88};
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
     private static double tps = 20.0;
@@ -111,11 +111,12 @@ final class HudManager {
     static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
-        for (int i = 0; i < IDS.length; i++) if (ENABLED[i]) drawWidget(g, i, X[i], Y[i], false);
+        for (int i = 0; i < IDS.length; i++) if (ENABLED[i] && hasContent(i)) drawWidget(g, i, X[i], Y[i], false);
     }
 
     static void renderEditor(GuiGraphics g, int mouseX, int mouseY) {
         for (int i = 0; i < IDS.length; i++) {
+            if (!hasContent(i)) continue;
             drawWidget(g, i, X[i], Y[i], true);
             int w = widgetWidth(i), h = widgetHeight(i);
             boolean hover = mouseX >= X[i] && mouseX <= X[i] + w && mouseY >= Y[i] && mouseY <= Y[i] + h;
@@ -128,25 +129,32 @@ final class HudManager {
         }
     }
 
+    private static boolean hasContent(int id) {
+        return id != 2 || !SpiderClient.hudKeybindLines().isEmpty();
+    }
+
     private static int widgetWidth(int id) {
+        Minecraft mc = Minecraft.getInstance();
         return switch (id) {
-            case 0 -> 286;
-            case 1 -> 154;
-            case 2 -> 174;
-            case 3 -> 154;
-            default -> 190;
+            case 0 -> {
+                String nick = mc.player == null ? "Player" : mc.player.getName().getString();
+                String server = mc.getCurrentServer() == null ? "SinglePlayer" : mc.getCurrentServer().ip;
+                yield Math.max(100, Math.min(190, Math.max(mc.font.width("Banclient beta"), mc.font.width(nick) + mc.font.width(server) + 22) + 10));
+            }
+            case 1 -> Math.max(64, mc.font.width(String.format(Locale.ROOT, "%.2f t/s", tps)) + 10);
+            case 2 -> { int width = 50; for (String line : SpiderClient.hudKeybindLines()) width = Math.max(width, mc.font.width(line) + 8); yield Math.min(150, width); }
+            case 3 -> { int width = 48; for (String line : FriendsManager.onlineFriends()) width = Math.max(width, mc.font.width(line) + 8); yield Math.min(130, width); }
+            default -> 118;
         };
     }
 
     private static List<String> keybindLines() {
         List<String> lines = SpiderClient.hudKeybindLines();
-        if (lines.isEmpty()) lines.add("No active modules");
         return lines.subList(0, Math.min(6, lines.size()));
     }
 
     private static List<String> friendLines() {
         List<String> lines = FriendsManager.onlineFriends();
-        if (lines.isEmpty()) lines.add("No friends online");
         return lines.subList(0, Math.min(6, lines.size()));
     }
 
@@ -156,7 +164,6 @@ final class HudManager {
         for (Notice notice : NOTICES) {
             if (now - notice.created() < 5000) lines.add(notice.text());
         }
-        if (lines.isEmpty()) lines.add("No recent notifications");
         return lines.subList(0, Math.min(5, lines.size()));
     }
 
