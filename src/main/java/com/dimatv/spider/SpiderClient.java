@@ -3,6 +3,7 @@ package com.dimatv.spider;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonArray;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
@@ -254,6 +255,47 @@ public final class SpiderClient implements ClientModInitializer {
             case SPARTAN_524 -> p.setDeltaMovement(-Math.sin(yaw) * 0.28, 0.0, Math.cos(yaw) * 0.28);
         }
         p.fallDistance = 0;
+    }
+
+    public static void loadGuiState(int[] x, int[] y, int[] scroll) {
+        try {
+            if (!Files.exists(CONFIG)) return;
+            JsonObject j = GSON.fromJson(Files.readString(CONFIG), JsonObject.class);
+            if (j == null) return;
+            readGuiArray(j, "guiWindowX", x);
+            readGuiArray(j, "guiWindowY", y);
+            readGuiArray(j, "guiScroll", scroll);
+        } catch (Exception e) {
+            System.err.println("[BanClient] Could not load GUI layout: " + e.getMessage());
+        }
+    }
+
+    private static void readGuiArray(JsonObject json, String key, int[] target) {
+        if (!json.has(key) || !json.get(key).isJsonArray()) return;
+        JsonArray values = json.getAsJsonArray(key);
+        for (int i = 0; i < Math.min(target.length, values.size()); i++) {
+            if (values.get(i).isJsonPrimitive()) target[i] = values.get(i).getAsInt();
+        }
+    }
+
+    public static void saveGuiState(int[] x, int[] y, int[] scroll) {
+        try {
+            JsonObject j = Files.exists(CONFIG) ? GSON.fromJson(Files.readString(CONFIG), JsonObject.class) : new JsonObject();
+            if (j == null) j = new JsonObject();
+            j.add("guiWindowX", toJsonArray(x));
+            j.add("guiWindowY", toJsonArray(y));
+            j.add("guiScroll", toJsonArray(scroll));
+            Files.createDirectories(CONFIG.getParent());
+            Files.writeString(CONFIG, GSON.toJson(j));
+        } catch (Exception e) {
+            System.err.println("[BanClient] Could not save GUI layout: " + e.getMessage());
+        }
+    }
+
+    private static JsonArray toJsonArray(int[] values) {
+        JsonArray array = new JsonArray();
+        for (int value : values) array.add(value);
+        return array;
     }
 
     public static void saveSettingsFromController(){saveConfig();}
