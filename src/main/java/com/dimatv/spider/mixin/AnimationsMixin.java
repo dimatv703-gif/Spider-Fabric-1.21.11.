@@ -21,7 +21,7 @@ public abstract class AnimationsMixin {
         if (!VisualModules.animations() || minecraft.player == null) return;
         // ThunderHack's DisableSwapMain/DisableSwapOff behavior:
         // keep both equip transitions fully raised to remove the item-swap dip.
-        mainHandHeight = 1.0f;
-        offHandHeight = 1.0f;
+        if (VisualModules.animationMainHand()) mainHandHeight = 1.0f;
+        if (VisualModules.animationOffHand()) offHandHeight = 1.0f;
     }
 }
