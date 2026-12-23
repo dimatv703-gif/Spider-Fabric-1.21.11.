@@ -175,6 +175,17 @@ public final class SpiderClient implements ClientModInitializer {
         if (loadingConfig) return;
         try {
             JsonObject j = new JsonObject();
+            // Preserve desktop ClickGUI layout when module settings are saved.
+            if (Files.exists(CONFIG)) {
+                try {
+                    JsonObject previous = GSON.fromJson(Files.readString(CONFIG), JsonObject.class);
+                    if (previous != null) {
+                        for (String key : new String[]{"guiWindowX", "guiWindowY", "guiScroll", "guiCollapsed"}) {
+                            if (previous.has(key)) j.add(key, previous.get(key).deepCopy());
+                        }
+                    }
+                } catch (Exception ignored) { }
+            }
             j.addProperty("spiderEnabled", spiderEnabled);
             j.addProperty("flyEnabled", flyEnabled);
             j.addProperty("airWalkEnabled", airWalkEnabled);
