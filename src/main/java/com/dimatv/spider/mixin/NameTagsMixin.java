@@ -1,6 +1,7 @@
 package com.dimatv.spider.mixin;
 
 import com.dimatv.spider.VisualModules;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -16,6 +17,6 @@ public abstract class NameTagsMixin {
                                                   CallbackInfoReturnable<Boolean> cir) {
         // BanClient renders its configurable tags in AFTER_ENTITIES. Hide vanilla
         // player labels while our module is enabled to avoid duplicate nameplates.
-        if (VisualModules.nameTags() && entity instanceof Player) cir.setReturnValue(false);
+        if (VisualModules.nameTags() && entity instanceof Player && entity != Minecraft.getInstance().player) cir.setReturnValue(false);
     }
 }
