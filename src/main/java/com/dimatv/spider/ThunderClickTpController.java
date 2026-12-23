@@ -61,7 +61,7 @@ public final class ThunderClickTpController {
     }
 
     public static void teleport(LocalPlayer player) {
-        if (player == null || player.connection == null || delay > 0) return;
+        if (!SpiderClient.isThunderClickTpEnabled() || player == null || player.connection == null || delay > 0) return;
         HitResult hit = player.pick(256.0, 1.0F, false);
         if (!(hit instanceof BlockHitResult blockHit)) {
             player.displayClientMessage(net.minecraft.network.chat.Component.literal("Thunder ClickTP: блок не выбран."), true);
