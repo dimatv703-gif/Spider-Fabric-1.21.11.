@@ -294,6 +294,10 @@ public final class SpiderClient implements ClientModInitializer {
         saveConfig();
     }
 
+    public static boolean hasModuleBind(String id) {
+        return MODULE_BIND_CODES.getOrDefault(id, GLFW.GLFW_KEY_UNKNOWN) != GLFW.GLFW_KEY_UNKNOWN;
+    }
+
     public static String moduleBindName(String id) {
         KeyMapping mapping = MODULE_BINDINGS.get(id);
         if (mapping != null) {
@@ -468,7 +472,7 @@ public final class SpiderClient implements ClientModInitializer {
     }
 
     private static void addHudBind(List<String> lines, String name, boolean enabled, String id) {
-        if (enabled) lines.add(name + "  [" + moduleBindName(id) + "]");
+        if (enabled && hasModuleBind(id)) lines.add(name + "  [" + moduleBindName(id) + "]");
     }
 
     public static void saveSettingsFromController(){saveConfig();}
