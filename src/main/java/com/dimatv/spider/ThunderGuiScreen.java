@@ -200,10 +200,11 @@ public final class ThunderGuiScreen extends Screen {
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int mx=(int)event.x(), my=(int)event.y(), button=event.button();
         if (settingsOpen && selectedModule != null) {
-            int w=Math.min(340,width-24), x=width-w-12, y=Math.max(38,height-178);
-            if (mx>=x && my>=y && my<height-32) {
-                if (my<y+27 && mx>x+w-30) { settingsOpen=false; return true; }
-                if (button==0) { handleSettingClick(mx,my,x,y,w); return true; }
+            int w=Math.min(350,width-24), h=Math.min(settingsHeight(),height-48);
+            int x=width-w-12, y=Math.max(34,height-h-28);
+            if(mx>=x && mx<=x+w && my>=y && my<=y+h) {
+                if(my<y+29 && mx>x+w-30){settingsOpen=false;return true;}
+                if(button==0){handleSettingClick(mx,my,x,y,w);return true;}
             }
         }
         for(int i=0;i<4;i++) {
@@ -226,28 +227,54 @@ public final class ThunderGuiScreen extends Screen {
 
     private void handleSettingClick(int mx,int my,int x,int y,int w) {
         int sy=y+36;
+        int d=step(mx,x,w);
         if(selectedModule==Module.SPIDER) {
             if(row(mx,my,x,sy,w)){SpiderClient.cycleMode();return;} sy+=29;
-            if(row(mx,my,x,sy,w)){SpiderClient.changeMotion(step(mx,x,w)*.05f);return;} sy+=29;
-            if(row(mx,my,x,sy,w)) SpiderClient.changeJumpHeight(step(mx,x,w)*.02f);
+            if(row(mx,my,x,sy,w)){SpiderClient.changeMotion(d*.05f);return;} sy+=29;
+            if(row(mx,my,x,sy,w)) SpiderClient.changeJumpHeight(d*.02f);
         } else if(selectedModule==Module.FLY) {
             if(row(mx,my,x,sy,w)){SpiderClient.cycleFlyMode();return;} sy+=29;
-            if(row(mx,my,x,sy,w)){SpiderClient.changeFlySpeed(step(mx,x,w)*.05);return;} sy+=29;
-            if(row(mx,my,x,sy,w)) SpiderClient.changeVerticalSpeed(step(mx,x,w)*.05);
+            if(row(mx,my,x,sy,w)){SpiderClient.changeFlySpeed(d*.05);return;} sy+=29;
+            if(row(mx,my,x,sy,w)) SpiderClient.changeVerticalSpeed(d*.05);
         } else if(selectedModule==Module.CLICKTP) {
-            int[] offsets={0,27,54,81,108}; int d=step(mx,x,w);
+            int[] offsets={0,29,58,87,116};
             for(int i=0;i<offsets.length;i++) if(row(mx,my,x,sy+offsets[i],w)) {
-                switch(i){case 0->ClickTpController.changeRange(d*10);case 1->ClickTpController.changeCooldown(d*5);case 2->ClickTpController.changeLagAfter(d*5);case 3->ClickTpController.changeJumps(d);case 4->ClickTpController.changeStartDelay(d);} return;
+                switch(i){case 0->ClickTpController.changeRange(d*10);case 1->ClickTpController.changeCooldown(d*5);
+                    case 2->ClickTpController.changeLagAfter(d*5);case 3->ClickTpController.changeJumps(d);case 4->ClickTpController.changeStartDelay(d);} return;
             }
         } else if(selectedModule==Module.THUNDER_CLICKTP) {
-            if(row(mx,my,x,sy,w)){ThunderClickTpController.changeBlockOffset(step(mx,x,w)*.1f);return;} sy+=29;
-            if(row(mx,my,x,sy,w)){ThunderClickTpController.changeSpoofs(step(mx,x,w));return;} sy+=29;
+            if(row(mx,my,x,sy,w)){ThunderClickTpController.changeBlockOffset(d*.1f);return;} sy+=29;
+            if(row(mx,my,x,sy,w)){ThunderClickTpController.changeSpoofs(d);return;} sy+=29;
             if(row(mx,my,x,sy,w)) ThunderClickTpController.toggleGround();
-        } else if(selectedModule==Module.ASPECT_RATIO && row(mx,my,x,sy,w)) VisualModules.changeRatio(step(mx,x,w)*.05f);
-        else if(selectedModule==Module.STORAGE_ESP && row(mx,my,x,sy,w)) VisualModules.changeStorageRadius(step(mx,x,w));
-        else if(selectedModule==Module.WORLD_TWEAKS && row(mx,my,x,sy,w)) VisualModules.changeWorldTime(step(mx,x,w));
+        } else if(selectedModule==Module.NAME_TAGS) {
+            if(row(mx,my,x,sy,w)){VisualModules.toggleNameHealth();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.toggleNameDistance();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.toggleNameBackground();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.changeNameScale(d==0?.05f:d*.05f);return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.changeNameRange(d==0?8:d*8);return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.cycleNameColor();return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.cycleInfoColor();
+        } else if(selectedModule==Module.JUMP_CIRCLE) {
+            if(row(mx,my,x,sy,w)){VisualModules.cycleJumpParticle();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.changeJumpCount(d==0?4:d*4);return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.changeJumpRadius(d==0?.1f:d*.1f);
+        } else if(selectedModule==Module.PARTICLES) {
+            if(row(mx,my,x,sy,w)){VisualModules.cycleParticleType();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.changeParticleDensity(d==0?1:d);return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.changeParticleRadius(d==0?.1f:d*.1f);
+        } else if(selectedModule==Module.STORAGE_ESP) {
+            if(row(mx,my,x,sy,w)){VisualModules.changeStorageRadius(d==0?1:d);return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.cycleStorageColor();
+        } else if(selectedModule==Module.WORLD_TWEAKS) {
+            if(row(mx,my,x,sy,w)){VisualModules.changeWorldTime(d==0?1:d);return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.cycleWorldWeather();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.toggleGammaOverride();return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.changeWorldGamma(d==0?.1:d*.1);
+        } else if(selectedModule==Module.ASPECT_RATIO && row(mx,my,x,sy,w)) {
+            VisualModules.changeRatio(d==0?.05f:d*.05f);
+        }
     }
-    private boolean row(int mx,int my,int x,int y,int w){return mx>=x+7&&mx<=x+w-7&&my>=y&&my<y+27;}
+    private boolean row(int mx,int my,int x,int y,int w){return mx>=x+7&&mx<=x+w-7&&my>=y&&my<y+25;}
     private int step(int mx,int x,int w){return mx<x+w-65?-1:mx>x+w-45?1:0;}
 
     @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
