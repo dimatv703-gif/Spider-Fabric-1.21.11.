@@ -131,7 +131,7 @@ final class HudManager {
     }
 
     private static boolean hasContent(int id) {
-        return id != 2 || !SpiderClient.hudKeybindLines().isEmpty();
+        return true;
     }
 
     private static int baseWidgetWidth(int id) {
