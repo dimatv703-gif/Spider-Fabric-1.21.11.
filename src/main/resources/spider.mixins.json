@@ -5,7 +5,9 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "PolarCollisionMixin",
-    "ConnectionMixin"
+    "ConnectionMixin",
+    "AspectRatioMixin",
+    "NameTagsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
