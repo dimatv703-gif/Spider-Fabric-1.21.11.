@@ -34,8 +34,9 @@ final class HudManager {
 
     static void load(JsonObject json) {
         if (json == null) return;
-        boolean currentLayout = json.has("hudLayoutVersion") && json.get("hudLayoutVersion").getAsInt() == 2;
-        if (!currentLayout) {
+        int layoutVersion = json.has("hudLayoutVersion") ? json.get("hudLayoutVersion").getAsInt() : 0;
+        boolean modernLayout = layoutVersion >= 3;
+        if (!modernLayout) {
             Minecraft mc = Minecraft.getInstance();
             int screenWidth = mc.getWindow().getGuiScaledWidth();
             int[] defaultX;
@@ -55,14 +56,26 @@ final class HudManager {
         }
         JsonObject widgets = json.has("hudWidgets") && json.get("hudWidgets").isJsonObject()
                 ? json.getAsJsonObject("hudWidgets") : null;
-        if (widgets == null || !currentLayout) return;
+        if (widgets != null) {
+            for (int i = 0; i < IDS.length; i++) {
+                if (!widgets.has(IDS[i]) || !widgets.get(IDS[i]).isJsonObject()) continue;
+                JsonObject item = widgets.getAsJsonObject(IDS[i]);
+                ENABLED[i] = !item.has("enabled") || item.get("enabled").getAsBoolean();
+                // Version 3 uses a redesigned layout with wider and taller components.
+                // Keep old enabled states, but migrate old coordinates to the new safe defaults.
+                if (modernLayout) {
+                    X[i] = item.has("x") ? item.get("x").getAsInt() : X[i];
+                    Y[i] = item.has("y") ? item.get("y").getAsInt() : Y[i];
+                    SCALE[i] = item.has("scale") ? Math.max(.65f, Math.min(1.8f, item.get("scale").getAsFloat())) : SCALE[i];
+                }
+            }
+        }
+        Minecraft mc = Minecraft.getInstance();
+        int screenWidth = mc.getWindow().getGuiScaledWidth();
+        int screenHeight = mc.getWindow().getGuiScaledHeight();
         for (int i = 0; i < IDS.length; i++) {
-            if (!widgets.has(IDS[i]) || !widgets.get(IDS[i]).isJsonObject()) continue;
-            JsonObject item = widgets.getAsJsonObject(IDS[i]);
-            ENABLED[i] = !item.has("enabled") || item.get("enabled").getAsBoolean();
-            X[i] = item.has("x") ? item.get("x").getAsInt() : X[i];
-            Y[i] = item.has("y") ? item.get("y").getAsInt() : Y[i];
-            SCALE[i] = item.has("scale") ? Math.max(.65f, Math.min(1.8f, item.get("scale").getAsFloat())) : SCALE[i];
+            X[i] = Math.max(0, Math.min(Math.max(0, screenWidth - widgetWidth(i)), X[i]));
+            Y[i] = Math.max(0, Math.min(Math.max(0, screenHeight - widgetHeight(i)), Y[i]));
         }
     }
 
@@ -77,7 +90,7 @@ final class HudManager {
             widgets.add(IDS[i], item);
         }
         json.add("hudWidgets", widgets);
-        json.addProperty("hudLayoutVersion", 2);
+        json.addProperty("hudLayoutVersion", 3);
     }
 
     static void tick() {
