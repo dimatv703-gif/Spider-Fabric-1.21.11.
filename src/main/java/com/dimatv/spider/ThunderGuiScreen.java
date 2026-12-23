@@ -26,6 +26,8 @@ public final class ThunderGuiScreen extends Screen {
     private int selectedCategory = -1;
     private Module selectedModule;
     private boolean settingsOpen;
+    private int colorPicker;
+    private static final int[] PALETTE = {0xFFFF5B6E,0xFFFFB347,0xFFFFFF66,0xFF62E6A7,0xFF61C7FF,0xFFB68CFF,0xFFFFFFFF};
     private int dragging = -1;
     private int dragOffsetX, dragOffsetY;
 
@@ -113,7 +115,7 @@ public final class ThunderGuiScreen extends Screen {
         };
     }
 
-    private int settingsHeight() { return 48 + settingsRows() * 29 + 24; }
+    private int settingsHeight() { return 48 + settingsRows() * 29 + 24 + (colorPicker == 0 ? 0 : 52); }
 
     private void renderSettings(GuiGraphics g, int mx, int my) {
         int w = Math.min(350, width - 24);
@@ -179,7 +181,37 @@ public final class ThunderGuiScreen extends Screen {
         } else {
             g.drawString(font, description(selectedModule),x+9,sy+5,0xFFD0C7DB,false);
         }
-        g.drawString(font,"− / +  •  нажми по строке для переключения",x+9,y+h-15,0xFF93899F,false);
+        if (colorPicker != 0) renderColorPicker(g,x,y,w,h);
+        else g.drawString(font,"Кнопки − / + изменяют значение",x+9,y+h-15,0xFF93899F,false);
+    }
+
+
+    private void renderColorPicker(GuiGraphics g,int x,int y,int w,int h) {
+        int py=y+h-48;
+        g.drawString(font,"COLOR PALETTE",x+10,py,0xFFBBA9D7,false);
+        for(int i=0;i<PALETTE.length;i++){
+            int sx=x+10+i*34;
+            g.fill(sx,py+13,sx+27,py+32,PALETTE[i]);
+            if(PALETTE[i]==currentPickerColor()) {
+                g.fill(sx-1,py+12,sx+28,py+13,0xFFFFFFFF);
+                g.fill(sx-1,py+32,sx+28,py+33,0xFFFFFFFF);
+            }
+        }
+    }
+    private int currentPickerColor() {
+        return switch(colorPicker) {
+            case 1 -> VisualModules.nameColor(); case 2 -> VisualModules.nameInfoColor();
+            case 3 -> VisualModules.jumpColor(); case 4 -> VisualModules.storageColor();
+            case 5 -> VisualModules.worldTint(); default -> 0;
+        };
+    }
+    private void applyPickerColor(int color) {
+        switch(colorPicker) {
+            case 1 -> VisualModules.setNameColor(color); case 2 -> VisualModules.setInfoColor(color);
+            case 3 -> VisualModules.setJumpColor(color); case 4 -> VisualModules.setStorageColor(color);
+            case 5 -> VisualModules.setWorldTint(color);
+        }
+        colorPicker=0;
     }
 
     private void setting(GuiGraphics g,int x,int y,int w,String name,String value) {
@@ -215,8 +247,15 @@ public final class ThunderGuiScreen extends Screen {
             int w=Math.min(350,width-24), h=Math.min(settingsHeight(),height-48);
             int x=width-w-12, y=Math.max(34,height-h-28);
             if(mx>=x && mx<=x+w && my>=y && my<=y+h) {
-                if(my<y+29 && mx>x+w-30){settingsOpen=false;return true;}
-                if(button==0){handleSettingClick(mx,my,x,y,w);return true;}
+                if(my<y+29 && mx>x+w-30){settingsOpen=false;colorPicker=0;return true;}
+                if(button==0){
+                    if(colorPicker!=0 && my>=y+h-35 && my<=y+h-12) {
+                        int index=(mx-(x+10))/34;
+                        if(index>=0 && index<PALETTE.length) applyPickerColor(PALETTE[index]);
+                        return true;
+                    }
+                    handleSettingClick(mx,my,x,y,w);return true;
+                }
             }
         }
         for(int i=0;i<4;i++) {
@@ -264,27 +303,27 @@ public final class ThunderGuiScreen extends Screen {
             if(row(mx,my,x,sy,w)){VisualModules.toggleNameDistance();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeNameScale(d==0?.05f:d*.05f);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeNameRange(d==0?8:d*8);return;} sy+=29;
-            if(row(mx,my,x,sy,w)){VisualModules.cycleNameColor();return;} sy+=29;
-            if(row(mx,my,x,sy,w)) VisualModules.cycleInfoColor();
+            if(row(mx,my,x,sy,w)){colorPicker=1;return;} sy+=29;
+            if(row(mx,my,x,sy,w)) colorPicker=2;
         } else if(selectedModule==Module.JUMP_CIRCLE) {
             if(row(mx,my,x,sy,w)){VisualModules.cycleJumpParticle();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeJumpCount(d==0?4:d*4);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeJumpRadius(d==0?.1f:d*.1f);return;} sy+=29;
-            if(row(mx,my,x,sy,w)) VisualModules.cycleJumpColor();
+            if(row(mx,my,x,sy,w)) colorPicker=3;
         } else if(selectedModule==Module.PARTICLES) {
             if(row(mx,my,x,sy,w)){VisualModules.cycleParticleType();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeParticleDensity(d==0?1:d);return;} sy+=29;
             if(row(mx,my,x,sy,w)) VisualModules.changeParticleRadius(d==0?.1f:d*.1f);
         } else if(selectedModule==Module.STORAGE_ESP) {
             if(row(mx,my,x,sy,w)){VisualModules.changeStorageRadius(d==0?1:d);return;} sy+=29;
-            if(row(mx,my,x,sy,w)) VisualModules.cycleStorageColor();
+            if(row(mx,my,x,sy,w)) colorPicker=4;
         } else if(selectedModule==Module.WORLD_TWEAKS) {
             if(row(mx,my,x,sy,w)){VisualModules.changeWorldTime(d==0?1:d);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.cycleWorldWeather();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.toggleGammaOverride();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeWorldGamma(d==0?.1:d*.1);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.toggleWorldTint();return;} sy+=29;
-            if(row(mx,my,x,sy,w)){VisualModules.cycleWorldTint();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){colorPicker=5;return;} sy+=29;
             if(row(mx,my,x,sy,w)) VisualModules.changeWorldTintStrength(d==0?.05f:d*.05f);
         } else if(selectedModule==Module.ASPECT_RATIO && row(mx,my,x,sy,w)) {
             VisualModules.changeRatio(d==0?.05f:d*.05f);
