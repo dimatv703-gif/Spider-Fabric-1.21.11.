@@ -9,6 +9,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
@@ -23,11 +24,14 @@ import net.minecraft.resources.Identifier;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback;
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandManager;
 import com.mojang.blaze3d.platform.InputConstants;
+import com.mojang.brigadier.arguments.StringArgumentType;
 import org.lwjgl.glfw.GLFW;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.ArrayList;
+import java.util.List;
 
 /** BanClient client. Movement logic adapted from LiquidBounce (GPL-3.0-or-later). */
 public final class SpiderClient implements ClientModInitializer {
@@ -72,6 +76,7 @@ public final class SpiderClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         loadConfig();
+        FriendsManager.load();
         menuKey = register("key.banclient.menu", GLFW.GLFW_KEY_B);
         spiderKey = register("key.banclient.toggle", GLFW.GLFW_KEY_G);
         flyKey = register("key.banclient.fly", GLFW.GLFW_KEY_F);
@@ -79,6 +84,8 @@ public final class SpiderClient implements ClientModInitializer {
         clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.banclient.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
         thunderClickTpKey = register("key.banclient.thunder_clicktp", GLFW.GLFW_KEY_V);
         registerModuleBindings();
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("banclient", "widgets"),
+                (graphics, deltaTracker) -> HudManager.render(graphics));
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { ClickTpController.abort(client.player, true); saveConfig(); });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClickTpController.abort(null, false));
 
@@ -94,15 +101,38 @@ public final class SpiderClient implements ClientModInitializer {
             }
         });
 
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
-            ClientCommandManager.literal("banclient").executes(context -> {
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            dispatcher.register(ClientCommandManager.literal("banclient").executes(context -> {
                 Minecraft.getInstance().setScreen(new ThunderHackClickGuiScreen()); return 1;
             }).then(ClientCommandManager.literal("toggle").executes(context -> {
                 setEnabled(!spiderEnabled); return 1;
-            }))
-        ));
+            })).then(ClientCommandManager.literal("hud").executes(context -> {
+                Minecraft.getInstance().setScreen(new HudEditorScreen()); return 1;
+            })));
+            dispatcher.register(ClientCommandManager.literal("friend")
+                .then(ClientCommandManager.literal("add")
+                    .then(ClientCommandManager.argument("player", StringArgumentType.word()).executes(context -> {
+                        String name = StringArgumentType.getString(context, "player");
+                        boolean added = FriendsManager.add(name);
+                        clientMessage(added ? "Friend added: " + name : "Could not add friend (already added or invalid name).");
+                        return added ? 1 : 0;
+                    })))
+                .then(ClientCommandManager.literal("remove")
+                    .then(ClientCommandManager.argument("player", StringArgumentType.word()).executes(context -> {
+                        String name = StringArgumentType.getString(context, "player");
+                        boolean removed = FriendsManager.remove(name);
+                        clientMessage(removed ? "Friend removed: " + name : "Friend not found: " + name);
+                        return removed ? 1 : 0;
+                    })))
+                .then(ClientCommandManager.literal("list").executes(context -> {
+                    List<String> names = FriendsManager.all();
+                    clientMessage(names.isEmpty() ? "Friend list is empty." : "Friends: " + String.join(", ", names));
+                    return names.size();
+                })));
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            HudManager.tick();
             while (menuKey.consumeClick()) if (client.screen == null) client.setScreen(new ThunderHackClickGuiScreen());
             if (client.screen == null) {
                 while (spiderKey.consumeClick()) setEnabled(!spiderEnabled);
@@ -181,6 +211,7 @@ public final class SpiderClient implements ClientModInitializer {
                     ClickTpController.loadSettings(j);
                     ThunderClickTpController.loadSettings(j);
                     VisualModules.load(j);
+                    HudManager.load(j);
                     MODULE_BIND_CODES.clear();
                     if (j.has("moduleBinds") && j.get("moduleBinds").isJsonObject()) {
                         for (var entry : j.getAsJsonObject("moduleBinds").entrySet()) {
@@ -235,6 +266,7 @@ public final class SpiderClient implements ClientModInitializer {
             ClickTpController.saveSettings(j);
             ThunderClickTpController.saveSettings(j);
             VisualModules.save(j);
+            HudManager.save(j);
             JsonObject binds = new JsonObject();
             for (String id : BINDABLE_MODULES) binds.addProperty(id, MODULE_BIND_CODES.getOrDefault(id, GLFW.GLFW_KEY_UNKNOWN));
             j.add("moduleBinds", binds);
@@ -401,13 +433,39 @@ public final class SpiderClient implements ClientModInitializer {
         return array;
     }
 
+    private static void clientMessage(String message) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player != null) mc.player.displayClientMessage(Component.literal("[BanClient] " + message), false);
+    }
+
+    public static List<String> hudKeybindLines() {
+        List<String> lines = new ArrayList<>();
+        addHudBind(lines, "Spider", spiderEnabled, "spider");
+        addHudBind(lines, "Fly", flyEnabled, "fly");
+        addHudBind(lines, "AirWalk", airWalkEnabled, "airwalk");
+        addHudBind(lines, "ClickTP", clickTpEnabled, "clicktp");
+        addHudBind(lines, "ThunderTP", thunderClickTpEnabled, "thunder_clicktp");
+        addHudBind(lines, "Animations", VisualModules.animations(), "animations");
+        addHudBind(lines, "AspectRatio", VisualModules.aspectRatio(), "aspect_ratio");
+        addHudBind(lines, "JumpCircle", VisualModules.jumpCircle(), "jump_circle");
+        addHudBind(lines, "NameTags", VisualModules.nameTags(), "name_tags");
+        addHudBind(lines, "Particles", VisualModules.particles(), "particles");
+        addHudBind(lines, "StorageESP", VisualModules.storageEsp(), "storage_esp");
+        addHudBind(lines, "WorldTweaks", VisualModules.worldTweaks(), "world_tweaks");
+        return lines;
+    }
+
+    private static void addHudBind(List<String> lines, String name, boolean enabled, String id) {
+        if (enabled) lines.add(name + "  [" + moduleBindName(id) + "]");
+    }
+
     public static void saveSettingsFromController(){saveConfig();}
     public static boolean isClickTpEnabled(){return clickTpEnabled;}
     public static boolean isThunderClickTpEnabled(){return thunderClickTpEnabled;}
-    public static void setThunderClickTpEnabled(boolean value){thunderClickTpEnabled=value; saveConfig();}
-    public static void setClickTpEnabled(boolean v){clickTpEnabled=v; if(!v) ClickTpController.abort(Minecraft.getInstance().player, true); saveConfig();}
+    public static void setThunderClickTpEnabled(boolean value){thunderClickTpEnabled=value; HudManager.notify("Thunder ClickTP " + (value ? "enabled" : "disabled")); saveConfig();}
+    public static void setClickTpEnabled(boolean v){clickTpEnabled=v; if(!v) ClickTpController.abort(Minecraft.getInstance().player, true); HudManager.notify("ClickTP " + (v ? "enabled" : "disabled")); saveConfig();}
     public static boolean isEnabled(){return spiderEnabled;}
-    public static void setEnabled(boolean v){spiderEnabled=v; saveConfig();}
+    public static void setEnabled(boolean v){spiderEnabled=v; HudManager.notify("Spider " + (v ? "enabled" : "disabled")); saveConfig();}
     public static Mode getMode(){return mode;}
     public static void cycleMode(){mode=mode.next(); saveConfig();}
     public static float getMotion(){return motion;}
@@ -415,11 +473,11 @@ public final class SpiderClient implements ClientModInitializer {
     public static float getJumpHeight(){return jumpHeight;}
     public static void changeJumpHeight(float a){jumpHeight=clamp(jumpHeight+a,.42f,.6f); saveConfig();}
     public static boolean isFlyEnabled(){return flyEnabled;}
-    public static void setFlyEnabled(boolean v){flyEnabled=v; if(!v) flyTicks=0; saveConfig();}
+    public static void setFlyEnabled(boolean v){flyEnabled=v; if(!v) flyTicks=0; HudManager.notify("Fly " + (v ? "enabled" : "disabled")); saveConfig();}
     public static FlyMode getFlyMode(){return flyMode;}
     public static void cycleFlyMode(){flyMode=flyMode.next(); saveConfig();}
     public static boolean isAirWalkEnabled(){return airWalkEnabled;}
-    public static void setAirWalkEnabled(boolean v){airWalkEnabled=v; saveConfig();}
+    public static void setAirWalkEnabled(boolean v){airWalkEnabled=v; HudManager.notify("AirWalk " + (v ? "enabled" : "disabled")); saveConfig();}
     public static double getFlySpeed(){return flySpeed;}
     public static void changeFlySpeed(double a){flySpeed=clamp(flySpeed+a,.1,2.0); saveConfig();}
     public static double getVerticalSpeed(){return verticalSpeed;}
