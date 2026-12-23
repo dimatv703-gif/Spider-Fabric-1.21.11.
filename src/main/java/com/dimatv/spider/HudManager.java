@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 final class HudManager {
     private static final String[] IDS = {"watermark", "tps", "keybinds", "friends", "notifications"};
@@ -22,6 +24,7 @@ final class HudManager {
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
     private static double tps = 20.0;
+    private static final Set<String> PREVIOUS_ONLINE_FRIENDS = new LinkedHashSet<>();
     private static int dragging = -1, dragOffsetX, dragOffsetY;
 
     private record Notice(String text, long created) {}
@@ -73,6 +76,16 @@ final class HudManager {
             sampleGameTime = gameTime;
             sampleStart = now;
         }
+        Set<String> currentOnline = new LinkedHashSet<>(FriendsManager.onlineFriends());
+        for (String name : currentOnline) {
+            if (!PREVIOUS_ONLINE_FRIENDS.contains(name)) notify("Friend online: " + name);
+        }
+        for (String name : PREVIOUS_ONLINE_FRIENDS) {
+            if (!currentOnline.contains(name)) notify("Friend offline: " + name);
+        }
+        PREVIOUS_ONLINE_FRIENDS.clear();
+        PREVIOUS_ONLINE_FRIENDS.addAll(currentOnline);
+
         long cutoff = now - 5500;
         while (!NOTICES.isEmpty() && NOTICES.peekFirst().created() < cutoff) NOTICES.removeFirst();
     }
