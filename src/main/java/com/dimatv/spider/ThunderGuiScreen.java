@@ -624,7 +624,9 @@ public final class ThunderGuiScreen extends Screen {
                     Module candidate = list[n];
                     if (cursorY + 22 > bottom - 3) break;
                     if (mx >= x + 5 && mx <= x + winW - 5 && my >= cursorY && my < cursorY + 22) {
-                        boolean wasOpen = settingsOpen && selectedModule == candidate && selectedCategory == i;
+                        boolean sameModule = selectedModule == candidate && selectedCategory == i;
+                        boolean wasOpen = settingsOpen && sameModule;
+                        if (!sameModule) settingsProgress = 0.0f;
                         selectedModule = candidate;
                         selectedCategory = i;
                         if (button == 1) {
