@@ -89,7 +89,7 @@ public final class ThunderGuiScreen extends Screen {
 
         for (int i = 0; i < 4; i++) renderCategory(g, mx, my, i);
 
-        g.drawString(font, "ЛКМ — переключить  •  ПКМ — раскрыть настройки  •  колесо — прокрутка  •  тащи заголовок",
+        g.drawString(font, "ЛКМ — toggle  •  ПКМ — настройки  •  СКМ — bind  •  колесо — scroll  •  перетаскивай заголовок",
                 14, height - 17, 0xFFAAA0BA, false);
         super.render(g, mx, my, delta);
     }
