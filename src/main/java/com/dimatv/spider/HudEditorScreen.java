@@ -16,7 +16,7 @@ public final class HudEditorScreen extends Screen {
         g.fill(10, 8, width - 10, 31, 0xE61A1525);
         g.fill(10, 8, 13, 31, 0xFFB68CFF);
         g.drawString(font, "Banclient beta  /  HUD", 22, 16, 0xFFF3EFFF, false);
-        g.drawString(font, "Перетаскивай виджеты ЛКМ · ESC — сохранить и выйти", 120, 16, 0xFFB7AFC5, false);
+        g.drawString(font, "ЛКМ — перемещение · колесо над виджетом — размер · ESC — выход", 120, 16, 0xFFB7AFC5, false);
         HudManager.renderEditor(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, delta);
     }
@@ -31,7 +31,7 @@ public final class HudEditorScreen extends Screen {
         return true;
     }
 
-    @Override public boolean mouseReleased(MouseButtonEvent event) {
+    @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {\n        if (HudManager.resizeAt(mouseX, mouseY, verticalAmount)) return true;\n        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);\n    }\n\n    @Override public boolean mouseReleased(MouseButtonEvent event) {
         HudManager.endDrag();
         return super.mouseReleased(event);
     }
