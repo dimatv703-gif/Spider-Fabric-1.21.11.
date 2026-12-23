@@ -274,12 +274,10 @@ final class ThunderHackGuiPort {
         }
         boolean mouseClicked(double mx, double my, int button) {
             if (mx >= x && mx <= x + width && my >= y && my <= y + 24) {
-                if (button == 0) { open = !open; return true; }
+                if (button == 1) { open = !open; return true; }
+                if (button == 0) { dragging = true; dragX = (float)mx - x; dragY = (float)my - y; return true; }
             }
             if (!open) return false;
-            if (button == 0 && mx >= x && mx <= x + width && my >= y && my <= y + 24) {
-                dragging = true; dragX = (float)mx - x; dragY = (float)my - y; return true;
-            }
             for (ModuleButton module : modules) if (module.mouseClicked(mx, my, button)) return true;
             return false;
         }
@@ -290,6 +288,11 @@ final class ThunderHackGuiPort {
             if (button == 0) dragging = false;
             for (ModuleButton module : modules) module.mouseReleased(mx, my, button);
         }
+        boolean keyPressed(int keyCode) {
+            for (ModuleButton module : modules) if (module.keyPressed(keyCode)) return true;
+            return false;
+        }
+        boolean contains(double mx, double my) { return mx >= x && mx <= x + width && my >= y && my <= y + height; }
         void scroll(double amount) { scroll = Math.max(0, Math.min(Math.max(0, modules.size() - 1), scroll - (int)Math.signum(amount))); }
     }
 }
