@@ -143,8 +143,8 @@ public final class ThunderGuiScreen extends Screen {
         int x = width - w - 12, y = Math.max(34, height - h - 28);
         g.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x88000000);
         g.fill(x, y, x + w, y + h, 0xF01B1826);
-        g.fill(0, 0, width, height, 0x44000000);
-        g.fill(x, y, x + w, y + h, 0xF01B1826);
+        // Keep category windows visible while the settings inspector is open.
+        // The previous full-screen fill darkened every window on every frame.
         g.fill(x, y, x + w, y + 29, 0xFF342844);
         g.fill(x, y, x + 3, y + h, 0xFFB68CFF);
         g.fill(x + 8, y + 34, x + w - 8, y + 35, 0xFF514365);
