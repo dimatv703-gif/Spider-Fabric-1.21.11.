@@ -20,8 +20,8 @@ final class HudManager {
     private static final String[] IDS = {"watermark", "nickname", "serverip", "tps", "keybinds", "friends", "notifications"};
     private static final String[] TITLES = {"Watermark", "Nickname", "Server IP", "TPS", "Keybinds", "Friends", "Notifications"};
     private static final boolean[] ENABLED = {true, true, true, true, true, true, true};
-    private static final int[] X = {8, 92, 176, 292, 8, 8, 8};
-    private static final int[] Y = {8, 8, 8, 8, 48, 96, 154};
+    private static final int[] X = {20, 200, 320, 760, 20, 764, 20};
+    private static final int[] Y = {20, 20, 20, 20, 82, 120, 190};
     private static final float[] SCALE = {1f, 1f, 1f, 1f, 1f, 1f, 1f};
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
@@ -155,29 +155,26 @@ final class HudManager {
 
     private static int baseWidgetWidth(int id) {
         Minecraft mc = Minecraft.getInstance();
-        if (id <= 3) {
-            String text = value(id);
-            String label = TITLES[id];
-            return Math.max(mc.font.width(label), mc.font.width(text)) + 16;
-        }
-        int width = mc.font.width(TITLES[id]) + 16;
-        List<String> content = lines(id);
-        if (content.isEmpty()) {
-            String empty = id == 5 ? "No friends online" : id == 4 ? "No active binds" : "No new notifications";
-            return Math.max(width, mc.font.width(empty) + 16);
-        }
-        for (String line : content) width = Math.max(width, mc.font.width(line) + 16);
+        if (id == 0) return 142;
+        if (id == 1) return Math.max(104, mc.font.width(value(id)) + 28);
+        if (id == 2) return Math.max(132, mc.font.width(value(id)) + 28);
+        if (id == 3 || id == 5) return 130;
+        int width = Math.max(130, mc.font.width(TITLES[id]) + 24);
+        for (String line : lines(id)) width = Math.max(width, Math.min(210, mc.font.width(line) + 24));
         return width;
     }
 
     private static int baseWidgetHeight(int id) {
-        if (id <= 3) return 29;
-        return 20 + Math.max(1, lines(id).size()) * 12;
+        if (id == 0) return 60;
+        if (id == 1 || id == 2) return 46;
+        if (id == 3) return 72;
+        if (id == 5) return 38 + Math.min(4, lines(id).size()) * 24;
+        return 24 + Math.max(1, lines(id).size()) * 13;
     }
     private static int widgetWidth(int id) { return Math.round(baseWidgetWidth(id) * SCALE[id]); }
     private static int widgetHeight(int id) { return Math.round(baseWidgetHeight(id) * SCALE[id]); }
 
-    /** Transparent HUD labels: only a crisp one-pixel outline, no filled panel. */
+    /** Frosted translucent HUD cards following the supplied BanClient HTML layout. */
     private static void drawWidget(GuiGraphics g, int id, int x, int y, boolean preview) {
         Minecraft mc = Minecraft.getInstance();
         float scale = SCALE[id];
@@ -186,36 +183,74 @@ final class HudManager {
         g.pose().scale(scale, scale);
         int width = baseWidgetWidth(id);
         int height = baseWidgetHeight(id);
-        int border = preview && !ENABLED[id] ? 0xA0787888 : 0xCCB68CFF;
-        int titleColor = 0xFFE0D0FF;
-        int textColor = 0xFFF0F0F5;
-        rectOutline(g, 0, 0, width, height, border);
-        g.drawString(mc.font, TITLES[id].toUpperCase(Locale.ROOT), 7, 3, titleColor, false);
-        if (id <= 3) {
-            int color = id == 3 ? (tps >= 18 ? 0xFF9FE8C0 : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777) : textColor;
-            g.drawString(mc.font, value(id), 7, 15, color, false);
+        int stroke = preview && !ENABLED[id] ? 0x55787888 : 0x2AFFFFFF;
+        int fill = preview && !ENABLED[id] ? 0x4410101A : 0x6110101A;
+        BanGuiRender.roundedOutline(g, 0, 0, width, height, 12, stroke, fill);
+        // subtle violet/cyan edge glows, kept low-opacity so the world remains visible
+        g.fill(12, 0, width - 12, 1, 0x147A50FF);
+        if (id == 0) {
+            BanGuiRender.roundedRect(g, 12, 10, 40, 40, 11, 0xFF7950FF);
+            BanGuiRender.roundedRect(g, 14, 12, 36, 36, 9, 0xFF00A9D9);
+            g.drawCenteredString(mc.font, "B", 32, 25, 0xFFFFFFFF);
+            g.drawString(mc.font, "BanClient", 61, 17, 0xFFFFFFFF, false);
+            BanGuiRender.roundedRect(g, 119, 17, 16, 11, 3, 0x3300C8FF);
+            g.drawString(mc.font, "B", 123, 19, 0xFF00C8FF, false);
+            g.drawString(mc.font, "BETA", 62, 33, 0xFF00C8FF, false);
+            g.drawString(mc.font, "CLIENT MOD", 62, 44, 0xFF9090A8, false);
+        } else if (id == 1 || id == 2) {
+            g.drawString(mc.font, TITLES[id].toUpperCase(Locale.ROOT), 12, 9, 0xFF9090A8, false);
+            String text = value(id);
+            int maxWidth = width - 24;
+            while (mc.font.width(text) > maxWidth && text.length() > 4)
+                text = text.substring(0, text.length() - 2) + "…";
+            g.drawString(mc.font, text, 12, 27, 0xFFD8D8E8, false);
+            g.fill(12, 39, width - 12, 40, 0x18FFFFFF);
+        } else if (id == 3) {
+            g.drawString(mc.font, "TPS", 13, 10, 0xFF9090A8, false);
+            g.pose().pushMatrix();
+            g.pose().translate(13f, 22f);
+            g.pose().scale(2.0f, 2.0f);
+            int tpsColor = tps >= 18 ? 0xFF00C8FF : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777;
+            g.drawString(mc.font, String.format(Locale.ROOT, "%.1f", tps), 0, 0, tpsColor, false);
+            g.pose().popMatrix();
+            BanGuiRender.roundedRect(g, 13, 57, width - 26, 3, 2, 0x18FFFFFF);
+            BanGuiRender.roundedRect(g, 13, 57, Math.max(1, (int)((width - 26) * Math.min(1.0, tps / 20.0))), 3, 2, 0xFF00C8FF);
+        } else if (id == 5) {
+            g.drawString(mc.font, "ДРУЗЬЯ ОНЛАЙН", 12, 9, 0xFF9090A8, false);
+            List<String> friends = lines(id);
+            int row = 0;
+            for (String name : friends) {
+                if (row >= 4) break;
+                int ry = 25 + row * 24;
+                BanGuiRender.roundedRect(g, 12, ry - 2, 19, 19, 6, 0xFF7950A8);
+                g.drawCenteredString(mc.font, name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase(Locale.ROOT),
+                        21, ry + 3, 0xFFFFFFFF);
+                BanGuiRender.roundedRect(g, 26, ry + 12, 6, 6, 3, 0xFF00E08A);
+                String shown = name;
+                while (mc.font.width(shown) > width - 48 && shown.length() > 4)
+                    shown = shown.substring(0, shown.length() - 2) + "…";
+                g.drawString(mc.font, shown, 38, ry + 4, 0xFFD8D8E8, false);
+                row++;
+            }
+            if (friends.isEmpty()) g.drawString(mc.font, "Нет друзей онлайн", 12, 27, 0xFF9090A8, false);
+            String count = friends.size() + " / " + FriendsManager.all().size();
+            g.drawString(mc.font, count, 12, height - 14, 0xFF00E08A, false);
         } else {
+            g.drawString(mc.font, TITLES[id].toUpperCase(Locale.ROOT), 12, 8, 0xFF9090A8, false);
             List<String> content = lines(id);
             if (content.isEmpty()) {
-                String empty = id == 5 ? "No friends online" : id == 4 ? "No active binds" : "No new notifications";
-                g.drawString(mc.font, empty, 7, 16, 0xFF9292A0, false);
+                String empty = id == 4 ? "Нет активных биндов" : "Нет уведомлений";
+                g.drawString(mc.font, empty, 12, 22, 0xFF77778F, false);
             } else {
                 int row = 0;
                 for (String line : content) {
-                    g.drawString(mc.font, line, 7, 16 + row * 12, textColor, false);
+                    if (row >= (height - 24) / 13) break;
+                    g.drawString(mc.font, line, 12, 21 + row * 13, 0xFFD8D8E8, false);
                     row++;
                 }
             }
         }
         g.pose().popMatrix();
-    }
-
-    private static void rectOutline(GuiGraphics g, int x, int y, int width, int height, int color) {
-        if (width <= 0 || height <= 0) return;
-        g.fill(x, y, x + width, y + 1, color);
-        g.fill(x, y + height - 1, x + width, y + height, color);
-        g.fill(x, y, x + 1, y + height, color);
-        g.fill(x + width - 1, y, x + width, y + height, color);
     }
 
     static boolean beginDrag(double mx, double my) {
