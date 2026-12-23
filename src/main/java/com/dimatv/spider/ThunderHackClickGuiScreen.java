@@ -20,15 +20,21 @@ public final class ThunderHackClickGuiScreen extends Screen {
     private static final int SIDEBAR_X = 12, SIDEBAR_WIDTH = 142;
     private static final int PANEL_GAP = 10;
     private int selectedCategory;
+    private float guiScale = 1.0f;
+    private int uiWidth() { return Math.max(1, (int)(width / guiScale)); }
+    private int uiHeight() { return Math.max(1, (int)(height / guiScale)); }
+    private double uiX(double x) { return x / guiScale; }
+    private double uiY(double y) { return y / guiScale; }
 
     public ThunderHackClickGuiScreen() { super(Component.literal("Banclient beta")); }
 
     @Override protected void init() {
         categories.clear();
+        int logicalWidth = uiWidth(), logicalHeight = uiHeight();
         int panelX = SIDEBAR_X + SIDEBAR_WIDTH + PANEL_GAP;
         int panelY = 42;
-        int panelW = Math.max(180, width - panelX - 12);
-        int panelH = Math.max(120, height - 56);
+        int panelW = Math.max(120, logicalWidth - panelX - 12);
+        int panelH = Math.max(90, logicalHeight - 56);
 
         categories.add(category("MOVEMENT", panelX, panelY, panelW, panelH)
                 .add(module("Spider", "spider", SpiderClient::isEnabled, () -> SpiderClient.setEnabled(!SpiderClient.isEnabled()))
@@ -102,10 +108,10 @@ public final class ThunderHackClickGuiScreen extends Screen {
                 .add(module("Notifications widget", "hud_notifications", () -> HudManager.enabled(4), () -> HudManager.toggle(4))));
 
         selectedCategory = Math.max(0, Math.min(categories.size() - 1, selectedCategory));
-        if (width >= 820) {
+        if (logicalWidth >= 820) {
             int gap = 8;
-            int windowWidth = (width - 24 - gap * 4) / 5;
-            int windowHeight = Math.max(120, height - 58);
+            int windowWidth = (logicalWidth - 24 - gap * 4) / 5;
+            int windowHeight = Math.max(90, logicalHeight - 58);
             for (int i = 0; i < categories.size(); i++) {
                 categories.get(i).setBounds(12 + i * (windowWidth + gap), 42, windowWidth, windowHeight);
             }
@@ -154,48 +160,60 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         renderTransparentBackground(g);
-        g.fill(0, 0, width, height, 0xB0060810);
-        g.fill(10, 8, width - 10, 32, 0xF0191723);
+        g.fill(0, 0, width, height, 0x76060810);
+        g.pose().pushMatrix();
+        g.pose().scale(guiScale, guiScale);
+        int w = uiWidth(), h = uiHeight();
+        int mx = (int)uiX(mouseX), my = (int)uiY(mouseY);
+
+        g.fill(10, 8, w - 10, 32, 0xA91A1724);
         g.fill(10, 8, 13, 32, 0xFFB68CFF);
-        g.drawString(font, "Banclient beta", 22, 16, 0xFFF1E9FF, false);
+        g.drawString(font, "Banclient beta", 22, 16, 0xFFF1E9FF, true);
+        int editorX = w - 208;
+        drawPill(g, editorX, 10, editorX + 88, 29, mx >= editorX && mx <= editorX + 88 && my >= 10 && my <= 29 ? 0xC45A477A : 0x96342A45);
+        g.drawString(font, "HUD EDITOR", editorX + 8, 16, 0xFFF3E9FF, true);
+        drawPill(g, w - 108, 10, w - 80, 29, 0xA9342A45);
+        g.drawCenteredString(font, "−", w - 94, 16, 0xFFF3E9FF);
+        drawPill(g, w - 74, 10, w - 46, 29, 0xA9342A45);
+        g.drawCenteredString(font, "+", w - 60, 16, 0xFFF3E9FF);
+        g.drawString(font, Math.round(guiScale * 100) + "%", w - 42, 16, 0xFFD8CDEB, true);
 
-        int editorX = width - 116;
-        g.fill(editorX, 10, width - 16, 29, mouseX >= editorX && mouseX <= width - 16 && mouseY >= 10 && mouseY <= 29
-                ? 0xFF5A477A : 0xFF342A45);
-        g.drawString(font, "HUD EDITOR", editorX + 8, 16, 0xFFF3E9FF, false);
-
-        if (width >= 820) {
-            for (ThunderHackGuiPort.Category category : categories) category.render(g, font, mouseX, mouseY);
+        if (w >= 820) {
+            for (ThunderHackGuiPort.Category category : categories) category.render(g, font, mx, my);
         } else {
-            g.fill(SIDEBAR_X, 40, SIDEBAR_X + SIDEBAR_WIDTH, height - 12, 0xE8171522);
-            g.fill(SIDEBAR_X, 40, SIDEBAR_X + 2, height - 12, 0xFF51445F);
-            g.drawString(font, "CATEGORIES", SIDEBAR_X + 10, 49, 0xFF9D92AE, false);
+            drawPill(g, SIDEBAR_X, 40, SIDEBAR_X + SIDEBAR_WIDTH, h - 12, 0x8E171522);
+            g.fill(SIDEBAR_X, 40, SIDEBAR_X + 2, h - 12, 0xB851445F);
+            g.drawString(font, "CATEGORIES", SIDEBAR_X + 10, 49, 0xFF9D92AE, true);
             for (int i = 0; i < CATEGORY_NAMES.length; i++) {
                 int y = 66 + i * 31;
                 boolean active = i == selectedCategory;
-                boolean hover = mouseX >= SIDEBAR_X + 5 && mouseX <= SIDEBAR_X + SIDEBAR_WIDTH - 5
-                        && mouseY >= y && mouseY <= y + 25;
-                if (active || hover) g.fill(SIDEBAR_X + 5, y, SIDEBAR_X + SIDEBAR_WIDTH - 5, y + 25,
-                        active ? 0xFF3B304D : 0xFF2C2837);
-                if (active) g.fill(SIDEBAR_X + 5, y, SIDEBAR_X + 8, y + 25, 0xFFB68CFF);
-                g.drawString(font, CATEGORY_NAMES[i], SIDEBAR_X + 15, y + 9,
-                        active ? 0xFFF3E9FF : 0xFFB8B0C4, false);
+                boolean hover = mx >= SIDEBAR_X + 5 && mx <= SIDEBAR_X + SIDEBAR_WIDTH - 5 && my >= y && my <= y + 25;
+                if (active || hover) drawPill(g, SIDEBAR_X + 5, y, SIDEBAR_X + SIDEBAR_WIDTH - 5, y + 25, active ? 0xC43B304D : 0x8C2C2837);
+                if (active) g.fill(SIDEBAR_X + 5, y + 4, SIDEBAR_X + 8, y + 21, 0xFFB68CFF);
+                g.drawString(font, CATEGORY_NAMES[i], SIDEBAR_X + 15, y + 9, active ? 0xFFF3E9FF : 0xFFB8B0C4, true);
             }
-            categories.get(selectedCategory).render(g, font, mouseX, mouseY);
+            categories.get(selectedCategory).render(g, font, mx, my);
         }
-
-        g.drawString(font, "ЛКМ — toggle  •  ПКМ — settings  •  СКМ — bind  •  колесо — scroll",
-                12, height - 9, 0xFFAAA0BA, false);
+        g.drawString(font, "ЛКМ — toggle  •  ПКМ — settings  •  СКМ — bind  •  колесо — scroll", 12, h - 9, 0xFFAAA0BA, true);
+        g.pose().popMatrix();
         super.render(g, mouseX, mouseY, delta);
     }
 
+    private static void drawPill(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
+        int radius = Math.max(2, Math.min(7, (y2 - y1) / 2));
+        g.fill(x1 + radius, y1, x2 - radius, y2, color);
+        g.fill(x1, y1 + radius, x2, y2 - radius, color);
+    }
+
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        double mx = event.x(), my = event.y();
-        if (event.button() == 0 && mx >= width - 116 && mx <= width - 16 && my >= 10 && my <= 29) {
+        double mx = uiX(event.x()), my = uiY(event.y());
+        int w = uiWidth();
+        if (event.button() == 0 && mx >= w - 208 && mx <= w - 120 && my >= 10 && my <= 29) {
             net.minecraft.client.Minecraft.getInstance().setScreen(new HudEditorScreen());
             return true;
         }
-        if (width >= 820) {
+        if (event.button() == 0 && my >= 10 && my <= 29 && mx >= w - 108 && mx <= w - 46) { guiScale = Math.max(0.65f, Math.min(1.35f, guiScale + (mx < w - 80 ? -0.05f : 0.05f))); init(); return true; }
+        if (w >= 820) {
             for (int i = categories.size() - 1; i >= 0; i--) {
                 if (categories.get(i).mouseClicked(mx, my, event.button())) return true;
             }
@@ -210,18 +228,19 @@ public final class ThunderHackClickGuiScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        if (width >= 820) for (ThunderHackGuiPort.Category category : categories) category.mouseDragged(event.x(), event.y());
-        else categories.get(selectedCategory).mouseDragged(event.x(), event.y());
+        if (uiWidth() >= 820) for (ThunderHackGuiPort.Category category : categories) category.mouseDragged(uiX(event.x()), uiY(event.y()));
+        else categories.get(selectedCategory).mouseDragged(uiX(event.x()), uiY(event.y()));
         return true;
     }
 
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        for (ThunderHackGuiPort.Category category : categories) category.mouseReleased(event.x(), event.y(), event.button());
+        for (ThunderHackGuiPort.Category category : categories) category.mouseReleased(uiX(event.x()), uiY(event.y()), event.button());
         return super.mouseReleased(event);
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        if (width >= 820) {
+        mouseX = uiX(mouseX); mouseY = uiY(mouseY);
+        if (uiWidth() >= 820) {
             for (ThunderHackGuiPort.Category category : categories) {
                 if (category.contains(mouseX, mouseY)) { category.scroll(vertical); return true; }
             }
@@ -233,7 +252,9 @@ public final class ThunderHackClickGuiScreen extends Screen {
     }
 
     @Override public boolean keyPressed(KeyEvent event) {
-        if (width >= 820) {
+        if (event.key() == GLFW.GLFW_KEY_MINUS || event.key() == GLFW.GLFW_KEY_KP_SUBTRACT) { guiScale = Math.max(0.65f, guiScale - 0.05f); init(); return true; }
+        if (event.key() == GLFW.GLFW_KEY_EQUAL || event.key() == GLFW.GLFW_KEY_KP_ADD) { guiScale = Math.min(1.35f, guiScale + 0.05f); init(); return true; }
+        if (uiWidth() >= 820) {
             for (ThunderHackGuiPort.Category category : categories) if (category.keyPressed(event.key())) return true;
         } else if (categories.get(selectedCategory).keyPressed(event.key())) return true;
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
