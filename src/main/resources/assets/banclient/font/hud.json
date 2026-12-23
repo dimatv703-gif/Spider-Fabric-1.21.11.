@@ -3,12 +3,13 @@
     {
       "type": "ttf",
       "file": "banclient:font/sf_medium.ttf",
-      "shift": [
-        0,
-        0
-      ],
+      "shift": [0, 0],
       "size": 9,
       "oversample": 2
+    },
+    {
+      "type": "reference",
+      "id": "minecraft:default"
     }
   ]
 }
