@@ -222,13 +222,13 @@ public final class VisualModules {
         boolean grounded=player.onGround();
         if(jumpCircle&&wasGrounded&&!grounded&&player.getDeltaMovement().y>0.0){
             Vec3 ringCenter=new Vec3(player.getX(),player.getY()+.045,player.getZ());
-            Gizmos.circle(ringCenter,jumpRadius,GizmoStyle.stroke(jumpColor,2.2f)).persistForMillis(650).fadeOut();
-            Gizmos.circle(ringCenter,jumpRadius*1.28f,GizmoStyle.stroke(jumpColor,1.1f)).persistForMillis(480).fadeOut();
+            Gizmos.circle(ringCenter,jumpRadius,GizmoStyle.stroke(jumpColor,2.2f)).persistForMillis(900).fadeOut().setAlwaysOnTop();
+            Gizmos.circle(ringCenter,jumpRadius*1.28f,GizmoStyle.stroke(jumpColor,1.1f)).persistForMillis(700).fadeOut().setAlwaysOnTop();
             ParticleOptions p=particle(jumpParticle);
             for(int i=0;i<jumpCount;i++){
                 double a=Math.PI*2*i/jumpCount, dx=Math.cos(a), dz=Math.sin(a);
                 double x=player.getX()+dx*jumpRadius, z=player.getZ()+dz*jumpRadius;
-                level.addParticle(p,x,player.getY()+.08,z,dx*.012,.025,dz*.012);
+                level.addAlwaysVisibleParticle(p,x,player.getY()+.08,z,dx*.012,.025,dz*.012);
             }
         }
         wasGrounded=grounded;
@@ -238,7 +238,7 @@ public final class VisualModules {
                 double a=RANDOM.nextDouble()*Math.PI*2, r=RANDOM.nextDouble()*particleRadius;
                 double x=player.getX()+Math.cos(a)*r, z=player.getZ()+Math.sin(a)*r;
                 double y=player.getY()+.15+RANDOM.nextDouble()*1.8;
-                level.addParticle(p,x,y,z,(RANDOM.nextDouble()-.5)*.012,.012,(RANDOM.nextDouble()-.5)*.012);
+                level.addAlwaysVisibleParticle(p,x,y,z,(RANDOM.nextDouble()-.5)*.012,.012,(RANDOM.nextDouble()-.5)*.012);
             }
         }
         if (bedEsp && tick % 10 == 0) {
