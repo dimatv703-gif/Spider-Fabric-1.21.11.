@@ -130,11 +130,11 @@ final class HudManager {
 
     private static int widgetWidth(int id) {
         return switch (id) {
-            case 0 -> 174;
-            case 1 -> 126;
-            case 2 -> 214;
-            case 3 -> 190;
-            default -> 224;
+            case 0 -> 132;
+            case 1 -> 104;
+            case 2 -> 174;
+            case 3 -> 154;
+            default -> 190;
         };
     }
 
@@ -154,22 +154,26 @@ final class HudManager {
         List<String> lines = new ArrayList<>();
         long now = Util.getMillis();
         for (Notice notice : NOTICES) {
-            long age = now - notice.created();
-            if (age < 5000) lines.add(notice.text());
+            if (now - notice.created() < 5000) lines.add(notice.text());
         }
         if (lines.isEmpty()) lines.add("No recent notifications");
-        return lines;
+        return lines.subList(0, Math.min(5, lines.size()));
     }
 
     private static int widgetHeight(int id) {
         return switch (id) {
-            case 0, 1 -> 34;
-            case 2 -> 30 + 17 * keybindLines().size();
-            case 3 -> 30 + 17 * friendLines().size();
-            default -> 30 + 17 * noticeLines().size();
+            case 0 -> 22;
+            case 1 -> 36;
+            case 2 -> 20 + 14 * keybindLines().size();
+            case 3 -> 20 + 14 * friendLines().size();
+            default -> 20 + 14 * noticeLines().size();
         };
     }
 
+    /**
+     * Compact CatLean-inspired HUD plates: dark blue-gray surfaces, fine borders,
+     * restrained accent color and short rows instead of oversized title cards.
+     */
     private static void drawWidget(GuiGraphics g, int id, int x, int y, boolean preview) {
         List<String> lines = switch (id) {
             case 2 -> keybindLines();
@@ -179,41 +183,56 @@ final class HudManager {
         };
         int w = widgetWidth(id), h = widgetHeight(id);
         var font = Minecraft.getInstance().font;
-        int accent = ENABLED[id] ? 0xFFB68CFF : 0xFF66616F;
-        int alpha = preview && !ENABLED[id] ? 0xB00B0D14 : 0xEE0B0D14;
-        g.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x55000000);
-        g.fill(x, y, x + w, y + h, alpha);
-        g.fill(x, y, x + w, y + 22, 0xF01B1725);
-        g.fill(x, y, x + 3, y + h, accent);
-        g.fill(x + 3, y + 21, x + w, y + 22, 0xFF51445F);
-        String title = switch (id) {
-            case 0 -> "BANCLIENT BETA";
-            case 1 -> "SERVER PERFORMANCE";
-            case 2 -> "ACTIVE KEYBINDS";
-            case 3 -> "FRIENDS ONLINE";
-            default -> "NOTIFICATIONS";
-        };
-        g.drawString(font, title, x + 10, y + 7, 0xFFE8DDFB, false);
-        g.fill(x + w - 12, y + 8, x + w - 7, y + 13, accent);
+        int accent = ENABLED[id] ? 0xFF8DA8D8 : 0xFF687386;
+        int bg = preview && !ENABLED[id] ? 0xB70A101A : 0xD90A101A;
+
+        g.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x44000000);
+        g.fill(x, y, x + w, y + h, bg);
+        g.fill(x, y, x + w, y + 1, 0xFF46566D);
+        g.fill(x, y + h - 1, x + w, y + h, 0xFF273448);
+        g.fill(x, y, x + 1, y + h, 0xFF46566D);
+        g.fill(x + w - 1, y, x + w, y + h, 0xFF273448);
+        g.fill(x + 1, y + 1, x + 3, y + h - 1, accent);
+
         if (id == 0) {
-            g.drawString(font, "Minecraft 1.21.11  /  Fabric", x + 10, y + 27, 0xFFD6D0E2, false);
-        } else if (id == 1) {
+            g.drawString(font, "Banclient beta", x + 9, y + 7, 0xFFF0F3F8, false);
+            g.fill(x + w - 10, y + 8, x + w - 6, y + 12, accent);
+            return;
+        }
+
+        if (id == 1) {
+            g.drawString(font, "TPS", x + 9, y + 6, 0xFFB7C4D8, false);
             int color = tps >= 18 ? 0xFF8BE0A2 : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777;
-            g.drawString(font, String.format(Locale.ROOT, "%.1f TPS", tps), x + 10, y + 27, color, false);
-            g.drawString(font, tps >= 18 ? "STABLE" : tps >= 14 ? "WARNING" : "LOW", x + w - 58, y + 27, 0xFF9B91AE, false);
-        } else {
-            int row = 0;
-            for (String line : lines) {
-                int rowY = y + 25 + row * 17;
-                if ((row & 1) == 0) g.fill(x + 5, rowY - 2, x + w - 5, rowY + 14, 0x241F1A2A);
-                g.fill(x + 10, rowY + 3, x + 13, rowY + 6, accent);
-                String clipped = line;
-                int maxWidth = w - 28;
-                while (!clipped.isEmpty() && font.width(clipped) > maxWidth) clipped = clipped.substring(0, clipped.length() - 1);
-                if (!clipped.equals(line) && clipped.length() > 1) clipped = clipped.substring(0, clipped.length() - 1) + "…";
-                g.drawString(font, clipped, x + 19, rowY + 1, 0xFFE7E0EF, false);
-                row++;
+            g.drawString(font, String.format(Locale.ROOT, "%.1f", tps), x + 9, y + 19, color, false);
+            g.drawString(font, tps >= 18 ? "Stable" : tps >= 14 ? "Warning" : "Low",
+                    x + w - 43, y + 20, 0xFF91A0B7, false);
+            return;
+        }
+
+        String title = switch (id) {
+            case 2 -> "Keybinds";
+            case 3 -> "Friends";
+            default -> "Notifications";
+        };
+        g.fill(x + 3, y + 1, x + w - 2, y + 17, 0xB91B2738);
+        g.drawString(font, title, x + 8, y + 5, 0xFFE0E7F1, false);
+        g.fill(x + w - 10, y + 6, x + w - 6, y + 10, accent);
+
+        int row = 0;
+        for (String line : lines) {
+            int rowY = y + 19 + row * 14;
+            if ((row & 1) == 0) g.fill(x + 4, rowY, x + w - 3, rowY + 13, 0x181D2B3D);
+            g.fill(x + 8, rowY + 5, x + 10, rowY + 7, accent);
+            String clipped = line;
+            int maxWidth = w - 24;
+            while (!clipped.isEmpty() && font.width(clipped) > maxWidth) {
+                clipped = clipped.substring(0, clipped.length() - 1);
             }
+            if (!clipped.equals(line) && clipped.length() > 1) {
+                clipped = clipped.substring(0, clipped.length() - 1) + "…";
+            }
+            g.drawString(font, clipped, x + 15, rowY + 3, 0xFFD8E0EB, false);
+            row++;
         }
     }
 
