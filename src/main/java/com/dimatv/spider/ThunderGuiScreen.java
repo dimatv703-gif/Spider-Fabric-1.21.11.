@@ -3,6 +3,9 @@ package com.dimatv.spider;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.CharacterEvent;
+import org.lwjgl.glfw.GLFW;
 import net.minecraft.network.chat.Component;
 
 /**
@@ -28,6 +31,8 @@ public final class ThunderGuiScreen extends Screen {
     private boolean settingsOpen;
     private int colorPicker;
     private static final int[] PALETTE = {0xFFFF5B6E,0xFFFFB347,0xFFFFFF66,0xFF62E6A7,0xFF61C7FF,0xFFB68CFF,0xFFFFFFFF};
+    private String searchText = "";
+    private boolean searchFocused;
     private int dragging = -1;
     private int dragOffsetX, dragOffsetY;
 
@@ -63,7 +68,13 @@ public final class ThunderGuiScreen extends Screen {
         g.fill(10, 8, width - 10, 29, 0xE61A1525);
         g.fill(10, 8, 13, 29, 0xFFB68CFF);
         g.drawString(font, "THUNDER  /  BANCLIENT", 21, 15, 0xFFF1E9FF, false);
-        g.drawString(font, "1.21.11  •  DESKTOP", Math.max(120, width - 112), 15, 0xFF9B91AE, false);
+        int searchX = Math.min(205, Math.max(150, width / 4));
+        int searchW = Math.max(92, width - searchX - 132);
+        g.fill(searchX, 10, searchX + searchW, 27, searchFocused ? 0xFF39304B : 0xFF292536);
+        g.fill(searchX, 10, searchX + 2, 27, searchFocused ? 0xFFB68CFF : 0xFF655777);
+        g.drawString(font, searchText.isEmpty() ? "⌕  Поиск модулей..." : searchText,
+                searchX + 8, 15, searchText.isEmpty() ? 0xFF93899F : 0xFFF1E9FF, false);
+        g.drawString(font, "1.21.11", Math.max(searchX + searchW + 8, width - 58), 15, 0xFF9B91AE, false);
 
         for (int i = 0; i < 4; i++) renderCategory(g, mx, my, i);
         if (settingsOpen && selectedModule != null) renderSettings(g, mx, my);
@@ -84,7 +95,7 @@ public final class ThunderGuiScreen extends Screen {
         g.drawString(font, categoryName(index), x + 10, y + 9, 0xFFF3EFFF, false);
         g.drawString(font, "•••", x + winW - 25, y + 8, 0xFFBBA9D7, false);
 
-        Module[] modules = modules(index);
+        Module[] modules = filteredModules(index);
         int rowH = 25;
         int viewport = Math.max(1, (bottom - y - 34) / rowH);
         scroll[index] = Math.max(0, Math.min(scroll[index], Math.max(0, modules.length - viewport)));
@@ -248,6 +259,13 @@ public final class ThunderGuiScreen extends Screen {
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int mx=(int)event.x(), my=(int)event.y(), button=event.button();
+        int searchX = Math.min(205, Math.max(150, width / 4));
+        int searchW = Math.max(92, width - searchX - 132);
+        if (my >= 8 && my <= 29 && mx >= searchX && mx <= searchX + searchW) {
+            searchFocused = true;
+            return true;
+        }
+        searchFocused = false;
         if (settingsOpen && selectedModule != null) {
             int w=Math.min(350,width-24), h=Math.min(settingsHeight(),height-48);
             int x=width-w-12, y=Math.max(34,height-h-28);
@@ -267,7 +285,7 @@ public final class ThunderGuiScreen extends Screen {
             int x=winX[i], y=winY[i], bottom=Math.min(height-30,y+winH);
             if(mx>=x && mx<=x+winW && my>=y && my<=bottom) {
                 if(my<y+27 && button==0) { dragging=i; dragOffsetX=mx-x; dragOffsetY=my-y; return true; }
-                Module[] list=modules(i);
+                Module[] list=filteredModules(i);
                 int rowH=25, idx=scroll[i]+(my-(y+33))/rowH;
                 int rowY=y+33+(idx-scroll[i])*rowH;
                 if(my>=y+33 && idx>=scroll[i] && idx<list.length && my<rowY+22) {
@@ -356,10 +374,53 @@ public final class ThunderGuiScreen extends Screen {
     }
     @Override public boolean mouseScrolled(double mx,double my,double horizontal,double vertical) {
         for(int i=0;i<4;i++) if(mx>=winX[i]&&mx<=winX[i]+winW&&my>=winY[i]+27&&my<=winY[i]+winH) {
-            scroll[i]=Math.max(0,Math.min(Math.max(0,modules(i).length-1),scroll[i]+(vertical<0?1:-1)));return true;
+            scroll[i]=Math.max(0,Math.min(Math.max(0,filteredModules(i).length-1),scroll[i]+(vertical<0?1:-1)));return true;
         }
         return super.mouseScrolled(mx,my,horizontal,vertical);
     }
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (searchFocused) {
+            if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
+                if (!searchText.isEmpty()) searchText = searchText.substring(0, searchText.length() - 1);
+                resetScroll();
+                return true;
+            }
+            if (event.key() == GLFW.GLFW_KEY_ENTER || event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                searchFocused = false;
+                return true;
+            }
+        }
+        return super.keyPressed(event);
+    }
+
+    @Override
+    public boolean charTyped(CharacterEvent event) {
+        if (searchFocused) {
+            int cp = event.codepoint();
+            if (Character.isValidCodePoint(cp) && !Character.isISOControl(cp) && searchText.length() < 40) {
+                searchText += new String(Character.toChars(cp));
+                resetScroll();
+            }
+            return true;
+        }
+        return super.charTyped(event);
+    }
+
+    private void resetScroll() {
+        for (int i = 0; i < scroll.length; i++) scroll[i] = 0;
+    }
+
+    private Module[] filteredModules(int category) {
+        Module[] all = modules(category);
+        if (searchText.isBlank()) return all;
+        String query = searchText.toLowerCase(java.util.Locale.ROOT);
+        return java.util.Arrays.stream(all)
+                .filter(m -> moduleName(m).toLowerCase(java.util.Locale.ROOT).contains(query)
+                        || m.name().toLowerCase(java.util.Locale.ROOT).contains(query))
+                .toArray(Module[]::new);
+    }
+
     @Override public boolean isPauseScreen(){return false;}
 
     private Module[] modules(int i){return switch(CATEGORIES[i]){
