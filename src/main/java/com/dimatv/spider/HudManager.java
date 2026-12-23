@@ -42,13 +42,13 @@ final class HudManager {
             int[] defaultX;
             int[] defaultY;
             if (screenWidth >= 760) {
-                int rightX = Math.max(20, screenWidth - 150);
-                defaultX = new int[]{20, 200, 320, rightX, 20, rightX, 20};
-                defaultY = new int[]{20, 20, 20, 20, 82, 120, 190};
+                int rightX = Math.max(20, screenWidth - 250);
+                defaultX = new int[]{20, 200, 320, rightX, 20, rightX, rightX};
+                defaultY = new int[]{20, 20, 20, 20, 44, 120, 20};
             } else {
-                int rightX = Math.max(12, screenWidth - 142);
-                defaultX = new int[]{12, Math.max(150, screenWidth / 3), 12, rightX, 12, rightX, 12};
-                defaultY = new int[]{12, 12, 62, 62, 130, 130, 175};
+                int rightX = Math.max(12, screenWidth - 210);
+                defaultX = new int[]{12, Math.max(150, screenWidth / 3), 12, rightX, 12, rightX, rightX};
+                defaultY = new int[]{12, 12, 42, 42, 36, 90, 12};
             }
             System.arraycopy(defaultX, 0, X, 0, X.length);
             System.arraycopy(defaultY, 0, Y, 0, Y.length);
@@ -192,7 +192,7 @@ final class HudManager {
     }
 
     private static List<String> lines(int id) {
-        if (id == 4) return limited(SpiderClient.hudKeybindLines(), 6);
+        if (id == 4) return limited(SpiderClient.hudKeybindLines(), 3);
         if (id == 5) return limited(FriendsManager.onlineFriends(), 6);
         if (id == 6) {
             List<String> out = new ArrayList<>();
@@ -317,6 +317,7 @@ final class HudManager {
                     int tx = 0;
                     for (String line : rows) {
                         int chipW = BanGuiRender.vanillaWidth(mc.font, line) + 12;
+                        if (tx + chipW > w) break;
                         BanGuiRender.roundedRect(g, tx, 1, chipW, 17, 4, 0xB90A0C13);
                         g.fill(tx, 4, tx + 2, 15, 0xFF9A78F0);
                         BanGuiRender.drawVanillaString(g, mc.font, line, tx + 7, 6, text, false);
@@ -355,6 +356,10 @@ final class HudManager {
             default -> { // Timed toast messages: visible only while an event is recent.
                 List<String> rows = lines(id);
                 long now = Util.getMillis();
+                if (rows.isEmpty() && preview) {
+                    BanGuiRender.roundedRect(g, 0, 1, w, h, 4, 0x880A0C13);
+                    BanGuiRender.drawVanillaString(g, mc.font, "TOAST PREVIEW", 8, 6, muted, false);
+                }
                 int row = 0;
                 for (Notice notice : NOTICES) {
                     long age = now - notice.created();
