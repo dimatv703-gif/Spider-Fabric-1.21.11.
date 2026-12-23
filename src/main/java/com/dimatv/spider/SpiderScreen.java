@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 
 /** Compact, touch-friendly click-GUI with persistent module settings. */
 public final class SpiderScreen extends Screen {
-    private enum Module { SPIDER, FLY, AIRWALK, CLICKTP, THUNDER_CLICKTP, ANIMATIONS, ASPECT_RATIO, JUMP_CIRCLE, NAME_TAGS, PARTICLES, STORAGE_ESP, WORLD_TWEAKS }
+    private enum Module { SPIDER, FLY, AIRWALK, CLICKTP, THUNDER_CLICKTP, ANIMATIONS, ASPECT_RATIO, JUMP_CIRCLE, NAME_TAGS, PARTICLES, BED_ESP, WORLD_TWEAKS }
     private Module selected = Module.SPIDER;
     private enum Category { MOVEMENT, EXPLOIT, RENDER, WORLD }
     private Category category = Category.MOVEMENT;
@@ -16,7 +16,7 @@ public final class SpiderScreen extends Screen {
         return switch (category) {
             case MOVEMENT -> new Module[]{Module.SPIDER, Module.FLY, Module.AIRWALK};
             case EXPLOIT -> new Module[]{Module.CLICKTP, Module.THUNDER_CLICKTP};
-            case RENDER -> new Module[]{Module.ANIMATIONS, Module.ASPECT_RATIO, Module.JUMP_CIRCLE, Module.NAME_TAGS, Module.PARTICLES, Module.STORAGE_ESP};
+            case RENDER -> new Module[]{Module.ANIMATIONS, Module.ASPECT_RATIO, Module.JUMP_CIRCLE, Module.NAME_TAGS, Module.PARTICLES, Module.BED_ESP};
             case WORLD -> new Module[]{Module.WORLD_TWEAKS};
         };
     }
@@ -127,10 +127,10 @@ public final class SpiderScreen extends Screen {
                 g.drawString(font, "Фиолетово-белые частицы вокруг игрока.", x + 2, y + 8, 0xFFCBD5E1, false);
                 g.drawString(font, "Частота ограничена для экономии FPS.", x + 2, y + 29, 0xFF8794A9, false);
             }
-            case STORAGE_ESP -> {
-                setting(g, mx, my, x, y, w, "Радиус поиска", VisualModules.storageRadius() + " блоков", "storageRadius");
-                g.drawString(font, "Контуры сундуков, бочек, шалкеров, печей и др.", x + 2, y + 62, 0xFFCBD5E1, false);
-                g.drawString(font, "Контуры видны сквозь блоки.", x + 2, y + 81, 0xFF8794A9, false);
+            case BED_ESP -> {
+                setting(g, mx, my, x, y, w, "Радиус поиска", VisualModules.bedRadius() + " блоков", "storageRadius");
+                g.drawString(font, "Контуры обеих половин ближайших кроватей.", x + 2, y + 62, 0xFFCBD5E1, false);
+                g.drawString(font, "Подсветка видна сквозь блоки.", x + 2, y + 81, 0xFF8794A9, false);
             }
             case THUNDER_CLICKTP -> {
                 setting(g, mx, my, x, y, w, "Block offset", String.format(java.util.Locale.ROOT, "%.2f", ThunderClickTpController.getBlockOffset()), "thoffset");
@@ -175,7 +175,7 @@ public final class SpiderScreen extends Screen {
             case JUMP_CIRCLE -> VisualModules.jumpCircle();
             case NAME_TAGS -> VisualModules.nameTags();
             case PARTICLES -> VisualModules.particles();
-            case STORAGE_ESP -> VisualModules.storageEsp();
+            case BED_ESP -> VisualModules.bedEsp();
             case WORLD_TWEAKS -> VisualModules.worldTweaks();
         };
     }
@@ -191,7 +191,7 @@ public final class SpiderScreen extends Screen {
             case JUMP_CIRCLE -> VisualModules.toggle("jump");
             case NAME_TAGS -> VisualModules.toggle("nametags");
             case PARTICLES -> VisualModules.toggle("particles");
-            case STORAGE_ESP -> VisualModules.toggle("storage");
+            case BED_ESP -> VisualModules.toggle("bedesp");
             case WORLD_TWEAKS -> VisualModules.toggle("world");
         }
     }
@@ -201,7 +201,7 @@ public final class SpiderScreen extends Screen {
             case CLICKTP -> "LB ClickTP"; case THUNDER_CLICKTP -> "Thunder ClickTP";
             case ANIMATIONS -> "Animations"; case ASPECT_RATIO -> "AspectRatio";
             case JUMP_CIRCLE -> "JumpCircle"; case NAME_TAGS -> "NameTags";
-            case PARTICLES -> "Particles"; case STORAGE_ESP -> "StorageESP";
+            case PARTICLES -> "Particles"; case BED_ESP -> "BedESP";
             case WORLD_TWEAKS -> "WorldTweaks";
         };
     }
@@ -218,7 +218,7 @@ public final class SpiderScreen extends Screen {
             case JUMP_CIRCLE -> "JumpCircle";
             case NAME_TAGS -> "NameTags";
             case PARTICLES -> "Particles";
-            case STORAGE_ESP -> "StorageESP";
+            case BED_ESP -> "BedESP";
             case WORLD_TWEAKS -> "WorldTweaks";
         };
     }
@@ -234,7 +234,7 @@ public final class SpiderScreen extends Screen {
             case JUMP_CIRCLE -> "Кольцо частиц при прыжке";
             case NAME_TAGS -> "Дополнительная информация над игроками";
             case PARTICLES -> "Декоративные частицы вокруг игрока";
-            case STORAGE_ESP -> "Маркеры ближайших хранилищ";
+            case BED_ESP -> "Маркеры ближайших кроватей";
             case WORLD_TWEAKS -> "Локальное изменение времени мира";
         };
     }
@@ -301,9 +301,9 @@ public final class SpiderScreen extends Screen {
                 else if (mouseX > x + w - 30) VisualModules.changeWorldTime(1);
                 return true;
             }
-            if (selected == Module.STORAGE_ESP && inside(mouseX, mouseY, x, y, w)) {
-                if (mouseX < x + w - 132) VisualModules.changeStorageRadius(-1);
-                else if (mouseX > x + w - 30) VisualModules.changeStorageRadius(1);
+            if (selected == Module.BED_ESP && inside(mouseX, mouseY, x, y, w)) {
+                if (mouseX < x + w - 132) VisualModules.changeBedRadius(-1);
+                else if (mouseX > x + w - 30) VisualModules.changeBedRadius(1);
                 return true;
             }
             if (selected == Module.THUNDER_CLICKTP) {
