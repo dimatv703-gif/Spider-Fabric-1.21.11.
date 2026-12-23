@@ -123,7 +123,7 @@ public final class ClickTpController {
             return;
         }
 
-        Vec3 destination = new Vec3(support.getX() + 0.5, support.getY() + 1.0, support.getZ() + 0.5);
+        Vec3 destination = new Vec3(support.getX() + 0.5, support.getY() + 1.5, support.getZ() + 0.5);
         if (!player.level().noCollision(player, player.getBoundingBox().move(
             destination.x - player.getX(), destination.y - player.getY(), destination.z - player.getZ()))) {
             message(player, "ClickTP: место занято.");
@@ -162,11 +162,12 @@ public final class ClickTpController {
                 if (stageTicks >= startDelay) {
                     stage = 2;
                     stageTicks = 0;
-                    requiresCollision = true;
                 }
             }
             case 2 -> {
                 if (player.onGround()) {
+                    // Enable the temporary block-shape override immediately before each jump.
+                    requiresCollision = true;
                     player.jumpFromGround();
                     jumpsDone++;
                     stage = 3;
@@ -176,12 +177,12 @@ public final class ClickTpController {
                 }
             }
             case 3 -> {
-                if (player.onGround()) {
+                if (stageTicks >= 1 && player.onGround()) {
+                    requiresCollision = false;
                     if (jumpsDone < jumps) {
                         stage = 2;
                         stageTicks = 0;
                     } else {
-                        requiresCollision = false;
                         requiresMovement = true;
                         stage = 4;
                         stageTicks = 0;
