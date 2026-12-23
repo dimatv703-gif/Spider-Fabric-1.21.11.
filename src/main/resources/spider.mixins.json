@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "client": [
     "PolarCollisionMixin",
-    "ClientPacketListenerMixin"
+    "ConnectionMixin"
   ],
   "injectors": {
     "defaultRequire": 1
