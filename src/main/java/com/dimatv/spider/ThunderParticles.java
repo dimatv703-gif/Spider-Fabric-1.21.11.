@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
@@ -23,16 +23,16 @@ public final class ThunderParticles {
     private static final int[] PALETTE = {
             0xFFFFB8F2, 0xFFB68CFF, 0xFF8C9DFF, 0xFF74D9FF, 0xFFFFD1A8, 0xFF9FE8C0
     };
-    private static final ResourceLocation SNOWFLAKE = texture("snowflake");
-    private static final ResourceLocation STAR = texture("star");
-    private static final ResourceLocation HEART = texture("heart");
-    private static final ResourceLocation DOLLAR = texture("dollar");
-    private static final ResourceLocation FIREFLY = texture("firefly");
+    private static final Identifier SNOWFLAKE = texture("snowflake");
+    private static final Identifier STAR = texture("star");
+    private static final Identifier HEART = texture("heart");
+    private static final Identifier DOLLAR = texture("dollar");
+    private static final Identifier FIREFLY = texture("firefly");
 
     private ThunderParticles() {}
 
-    private static ResourceLocation texture(String name) {
-        return ResourceLocation.fromNamespaceAndPath("banclient", "textures/particles/" + name + ".png");
+    private static Identifier texture(String name) {
+        return Identifier.fromNamespaceAndPath("banclient", "textures/particles/" + name + ".png");
     }
 
     public static void clear() {
@@ -81,7 +81,7 @@ public final class ThunderParticles {
         int screenWidth = mc.getWindow().getGuiScaledWidth();
         int screenHeight = mc.getWindow().getGuiScaledHeight();
         float sizeSetting = Math.max(.25f, Math.min(4f, VisualModules.particleRadius()));
-        ResourceLocation sprite = switch (VisualModules.particleType()) {
+        Identifier sprite = switch (VisualModules.particleType()) {
             case 1 -> STAR;
             case 2 -> HEART;
             case 3 -> DOLLAR;
@@ -122,7 +122,7 @@ public final class ThunderParticles {
                 && Double.isFinite(p.x) && Double.isFinite(p.y);
     }
 
-    private static void drawSprite(GuiGraphics graphics, ResourceLocation texture,
+    private static void drawSprite(GuiGraphics graphics, Identifier texture,
                                    float centerX, float centerY, int size, int tint, int textureSize) {
         int x = Math.round(centerX - size * .5f);
         int y = Math.round(centerY - size * .5f);
