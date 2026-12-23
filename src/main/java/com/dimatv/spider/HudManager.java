@@ -299,6 +299,18 @@ final class HudManager {
         Y[dragging] = Math.max(0, Math.min(screenHeight - h, (int)my - dragOffsetY));
     }
 
+    static boolean resizeAt(double mx, double my, double amount) {
+        for (int i = IDS.length - 1; i >= 0; i--) {
+            int w = widgetWidth(i), h = widgetHeight(i);
+            if (mx >= X[i] && mx <= X[i] + w && my >= Y[i] && my <= Y[i] + h) {
+                SCALE[i] = Math.max(.65f, Math.min(1.8f, SCALE[i] + (amount > 0 ? .1f : -.1f)));
+                SpiderClient.saveSettingsFromController();
+                return true;
+            }
+        }
+        return false;
+    }
+
     static void endDrag() {
         if (dragging >= 0) SpiderClient.saveSettingsFromController();
         dragging = -1;
