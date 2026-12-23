@@ -375,12 +375,16 @@ final class ThunderHackGuiPort {
                 if (button == 1) { open = !open; return true; }
                 if (button == 0) { dragging = true; dragX = (float)mx - x; dragY = (float)my - y; return true; }
             }
-            if (!open) return false;
+            if (!open || mx < x + 3 || mx > x + width - 3 || my < y + 25 || my > y + height - 2) return false;
             for (ModuleButton module : modules) if (module.mouseClicked(mx, my, button)) return true;
             return false;
         }
         void mouseDragged(double mx, double my) {
             if (dragging) { x = (float)mx - dragX; y = (float)my - dragY; }
+        }
+        void constrain(int screenWidth, int screenHeight) {
+            x = Math.max(0, Math.min(Math.max(0, screenWidth - width), x));
+            y = Math.max(0, Math.min(Math.max(0, screenHeight - 24), y));
         }
         void mouseReleased(double mx, double my, int button) {
             if (button == 0) dragging = false;
