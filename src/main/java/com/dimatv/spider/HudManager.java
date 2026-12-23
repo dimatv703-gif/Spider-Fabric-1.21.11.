@@ -212,9 +212,9 @@ final class HudManager {
         if (id == 0) {
             String player = value(1);
             String address = value(2);
-            int width = 24 + BanGuiRender.vanillaWidth(mc.font, "BanClient") + 30
-                    + BanGuiRender.vanillaWidth(mc.font, player) + 24
-                    + BanGuiRender.vanillaWidth(mc.font, address);
+            int width = 24 + BanGuiRender.hudWidth(mc.font, "BanClient") + 30
+                    + BanGuiRender.hudWidth(mc.font, player) + 24
+                    + BanGuiRender.hudWidth(mc.font, address);
             return Math.max(150, Math.min(390, width));
         }
         if (id == 1) return 0;
@@ -261,21 +261,21 @@ final class HudManager {
                 g.fill(0, 4, 2, h - 3, 0xFF9A78F0);
                 String playerName = value(1);
                 String address = value(2);
-                int maxAddress = Math.max(30, w - 34 - BanGuiRender.vanillaWidth(mc.font, "BanClient")
-                        - BanGuiRender.vanillaWidth(mc.font, "beta") - BanGuiRender.vanillaWidth(mc.font, playerName) - 25);
-                while (BanGuiRender.vanillaWidth(mc.font, address) > maxAddress && address.length() > 6)
+                int maxAddress = Math.max(30, w - 34 - BanGuiRender.hudWidth(mc.font, "BanClient")
+                        - BanGuiRender.hudWidth(mc.font, "beta") - BanGuiRender.hudWidth(mc.font, playerName) - 25);
+                while (BanGuiRender.hudWidth(mc.font, address) > maxAddress && address.length() > 6)
                     address = address.substring(0, address.length() - 2) + "...";
                 int tx = 9;
-                BanGuiRender.drawVanillaString(g, mc.font, "BanClient", tx, 6, 0xFFF3F0FA, false);
-                tx += BanGuiRender.vanillaWidth(mc.font, "BanClient") + 5;
+                BanGuiRender.drawString(g, mc.font, "BanClient", tx, 6, 0xFFF3F0FA, false);
+                tx += BanGuiRender.hudWidth(mc.font, "BanClient") + 5;
                 BanGuiRender.roundedRect(g, tx, 4, 25, 12, 3, 0xFF302442);
-                BanGuiRender.drawVanillaCenteredString(g, mc.font, "beta", tx + 12, 6, 0xFFCAB1FF);
+                BanGuiRender.drawCenteredString(g, mc.font, "beta", tx + 12, 6, 0xFFCAB1FF);
                 tx += 31;
-                BanGuiRender.drawVanillaString(g, mc.font, playerName, tx, 6, 0xFFE0DCEB, false);
-                tx += BanGuiRender.vanillaWidth(mc.font, playerName) + 8;
+                BanGuiRender.drawString(g, mc.font, playerName, tx, 6, 0xFFE0DCEB, false);
+                tx += BanGuiRender.hudWidth(mc.font, playerName) + 8;
                 g.fill(tx, 5, tx + 1, 15, 0x665D6272);
                 tx += 7;
-                BanGuiRender.drawVanillaString(g, mc.font, address, tx, 6, 0xFF9FA9BC, false);
+                BanGuiRender.drawString(g, mc.font, address, tx, 6, 0xFF9FA9BC, false);
             }
             case 1 -> { /* Legacy nickname slot: identity is now part of the watermark. */ }
             case 2 -> { // Server — network status pill.
