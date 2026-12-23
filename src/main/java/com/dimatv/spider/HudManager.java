@@ -141,7 +141,7 @@ final class HudManager {
             int w = widgetWidth(i), h = widgetHeight(i);
             boolean hover = mouseX >= X[i] && mouseX <= X[i] + w && mouseY >= Y[i] && mouseY <= Y[i] + h;
             int outline = dragging == i ? 0xFFFFD66B : hover ? 0xFFFFFFFF : ENABLED[i] ? 0xFFB68CFF : 0xFF66616F;
-            rectOutline(g, X[i] - 2, Y[i] - 2, w + 4, h + 4, outline);
+            BanGuiRender.roundedOutline(g, X[i] - 2, Y[i] - 2, w + 4, h + 4, 8, outline, 0x00000000);
             if (!ENABLED[i]) g.drawString(Minecraft.getInstance().font, "OFF", X[i] + w - 24, Y[i] + 4, 0xFFFF7777, false);
         }
     }
