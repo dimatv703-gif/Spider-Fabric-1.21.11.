@@ -14,7 +14,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -48,7 +47,6 @@ public final class SpiderClient implements ClientModInitializer {
     private static final Path CONFIG = FabricLoader.getInstance().getConfigDir().resolve("spider.json");
     private static boolean loadingConfig;
     private static boolean spiderEnabled, flyEnabled, airWalkEnabled, clickTpEnabled;
-    private static int clickTpStage, clickTpTicks;
     private static FlyMode flyMode = FlyMode.VANILLA;
     private static int flyTicks;
     private static boolean savedMayfly, savedFlying, abilitySnapshot;
@@ -84,9 +82,10 @@ public final class SpiderClient implements ClientModInitializer {
             while (spiderKey.consumeClick()) setEnabled(!spiderEnabled);
             while (flyKey.consumeClick()) setFlyEnabled(!flyEnabled);
             while (airWalkKey.consumeClick()) setAirWalkEnabled(!airWalkEnabled);
-            while (clickTpKey.consumeClick()) { if (clickTpEnabled && client.player != null && clickTpStage == 0) startClickTp(client.player); }
+            while (clickTpKey.consumeClick()) { if (clickTpEnabled && client.player != null) ClickTpController.start(client.player); }
 
             LocalPlayer player = client.player;
+            if (player != null) ClickTpController.tick(player);
             if (player == null || client.level == null || client.screen != null) return;
             if (spiderEnabled) {
                 switch (mode) {
@@ -136,6 +135,7 @@ public final class SpiderClient implements ClientModInitializer {
                     jumpHeight = (float) clamp(number(j, "jumpHeight", 0.55), .42, .6);
                     flySpeed = clamp(number(j, "flySpeed", 0.42), .1, 2.0);
                     verticalSpeed = clamp(number(j, "verticalSpeed", 0.42), .1, 2.0);
+                    ClickTpController.loadSettings(j);
                 }
             }
         } catch (Exception e) {
@@ -168,6 +168,7 @@ public final class SpiderClient implements ClientModInitializer {
             j.addProperty("jumpHeight", jumpHeight);
             j.addProperty("flySpeed", flySpeed);
             j.addProperty("verticalSpeed", verticalSpeed);
+            ClickTpController.saveSettings(j);
             Files.createDirectories(CONFIG.getParent());
             Files.writeString(CONFIG, GSON.toJson(j));
         } catch (Exception e) {
@@ -196,37 +197,6 @@ public final class SpiderClient implements ClientModInitializer {
             p.setDeltaMovement(0,9.6599696,0); vulcanStage=2; vulcanTicks=2;
         } else {
             p.setDeltaMovement(0,0.0001,0); vulcanStage=0;
-        }
-    }
-
-    /** Experimental ClickTP. This is not a full Blink/FakeLag implementation. */
-    private static void startClickTp(LocalPlayer p) {
-        HitResult hit = p.pick(60.0, 1.0f, false);
-        if (!(hit instanceof BlockHitResult blockHit)) return;
-        BlockPos bp = blockHit.getBlockPos();
-        if (p.level().getBlockState(bp).getCollisionShape(p.level(), bp).isEmpty()) return;
-        BlockPos feet = bp.above(), head = feet.above();
-        if (!p.level().getBlockState(feet).getCollisionShape(p.level(), feet).isEmpty()
-            || !p.level().getBlockState(head).getCollisionShape(p.level(), head).isEmpty()) return;
-        double x = bp.getX() + 0.5, y = bp.getY() + 1.0, z = bp.getZ() + 0.5;
-        p.setPos(x, y, z);
-        p.connection.send(new ServerboundMovePlayerPacket.Pos(x, y, z, true, false));
-        clickTpStage = 1; clickTpTicks = 0;
-    }
-
-    private static void tickClickTp(LocalPlayer p) {
-        if (clickTpStage == 0) return;
-        clickTpTicks++;
-        if (clickTpStage == 1 && clickTpTicks >= 2) {
-            p.setDeltaMovement(p.getDeltaMovement().x, 0.42, p.getDeltaMovement().z);
-            p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true, false));
-            clickTpStage = 2; clickTpTicks = 0;
-        } else if (clickTpStage == 2 && (p.getDeltaMovement().y < -0.2 || clickTpTicks >= 20)) {
-            p.setDeltaMovement(p.getDeltaMovement().x, 0.42, p.getDeltaMovement().z);
-            p.connection.send(new ServerboundMovePlayerPacket.Pos(p.getX(), p.getY(), p.getZ(), true, false));
-            clickTpStage = 3; clickTpTicks = 0;
-        } else if (clickTpStage == 3 && (p.onGround() || clickTpTicks >= 40)) {
-            clickTpStage = 0;
         }
     }
 
@@ -268,7 +238,7 @@ public final class SpiderClient implements ClientModInitializer {
     }
 
     public static boolean isClickTpEnabled(){return clickTpEnabled;}
-    public static void setClickTpEnabled(boolean v){clickTpEnabled=v; if(!v) clickTpStage=0; saveConfig();}
+    public static void setClickTpEnabled(boolean v){clickTpEnabled=v; if(!v) ClickTpController.abort(Minecraft.getInstance().player, true); saveConfig();}
     public static boolean isEnabled(){return spiderEnabled;}
     public static void setEnabled(boolean v){spiderEnabled=v; saveConfig();}
     public static Mode getMode(){return mode;}
