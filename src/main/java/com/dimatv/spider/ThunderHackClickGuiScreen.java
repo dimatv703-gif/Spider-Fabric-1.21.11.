@@ -88,7 +88,9 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(mode("Weather", () -> weatherName(VisualModules.worldWeather()), VisualModules::cycleWorldWeather))
                         .add(toggle("Gamma override", VisualModules::gammaOverride, VisualModules::toggleGammaOverride))
                         .add(slider("Gamma", VisualModules::worldGamma, v -> VisualModules.changeWorldGamma(v - VisualModules.worldGamma()), .5, 1))
-                        .add(toggle("Fog tint", VisualModules::worldTintEnabled, VisualModules::toggleWorldTint))
+                        .add(toggle("Sky / fog color", VisualModules::worldTintEnabled, VisualModules::toggleWorldTint))
+                        .add(toggle("Fog density", VisualModules::fogEnabled, VisualModules::toggleFog))
+                        .add(slider("Density", VisualModules::fogDensity, v -> VisualModules.changeFogDensity((float)(v - VisualModules.fogDensity())), .05, .9))
                         .add(color("Tint color", VisualModules::worldTint, VisualModules::setWorldTint))
                         .add(slider("Tint strength", VisualModules::worldTintStrength, v -> VisualModules.changeWorldTintStrength((float)(v - VisualModules.worldTintStrength())), 0, 1))));
 
