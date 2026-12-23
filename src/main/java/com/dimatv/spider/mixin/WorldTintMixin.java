@@ -26,9 +26,9 @@ public abstract class WorldTintMixin {
         float blue = (color & 255) / 255.0f;
         Vector4f tinted = new Vector4f(original);
         tinted.set(
-            original.x + (red - original.x) * strength,
-            original.y + (green - original.y) * strength,
-            original.z + (blue - original.z) * strength,
+            original.x() + (red - original.x()) * strength,
+            original.y() + (green - original.y()) * strength,
+            original.z() + (blue - original.z()) * strength,
             original.w
         );
         cir.setReturnValue(tinted);
