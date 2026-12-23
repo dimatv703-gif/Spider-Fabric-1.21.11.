@@ -280,7 +280,7 @@ final class ThunderHackGuiPort {
     static final class ModuleButton {
         private final ModuleAccess module;
         private final List<AbstractElement> elements = new ArrayList<>();
-        private boolean open, binding;
+        private boolean open, binding, visibleOnScreen;
         private float x, y, width, rowHeight = 19;
 
         ModuleButton(ModuleAccess module) { this.module = Objects.requireNonNull(module); }
@@ -293,7 +293,7 @@ final class ThunderHackGuiPort {
         }
 
         void render(GuiGraphics g, Font font, int mx, int my, float x, float y, float width) {
-            this.x=x; this.y=y; this.width=width;
+            this.x=x; this.y=y; this.width=width; this.visibleOnScreen = true;
             boolean hover = mx >= x && mx <= x + width && my >= y && my <= y + rowHeight;
             g.fill((int)x, (int)y, (int)(x + width), (int)(y + rowHeight),
                     open ? 0xFF39304D : hover ? 0xFF302B3D : 0xFF211F2C);
@@ -315,6 +315,7 @@ final class ThunderHackGuiPort {
         }
 
         boolean mouseClicked(double mx, double my, int button) {
+            if (!visibleOnScreen) return false;
             if (mx >= x && mx <= x + width && my >= y && my <= y + rowHeight) {
                 if (button == 0) module.toggle();
                 else if (button == 1) open = !open;
@@ -352,6 +353,7 @@ final class ThunderHackGuiPort {
         }
         Category add(ModuleButton module) { modules.add(module); return this; }
         void render(GuiGraphics g, Font font, int mx, int my) {
+            for (ModuleButton module : modules) module.visibleOnScreen = false;
             int bottom = (int)(y + (open ? height : 24));
             g.fill((int)x + 3, (int)y + 3, (int)(x + width + 3), bottom + 3, 0x55000000);
             g.fill((int)x, (int)y, (int)(x + width), bottom, 0xF0181722);
