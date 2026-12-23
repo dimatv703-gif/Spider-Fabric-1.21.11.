@@ -354,6 +354,17 @@ final class HudManager {
         g.pose().popMatrix();
     }
 
+    static boolean toggleAt(double mx, double my) {
+        for (int i = IDS.length - 1; i >= 0; i--) {
+            int w = widgetWidth(i), h = widgetHeight(i);
+            if (mx >= X[i] && mx <= X[i] + w && my >= Y[i] && my <= Y[i] + h) {
+                toggle(i);
+                return true;
+            }
+        }
+        return false;
+    }
+
     static boolean beginDrag(double mx, double my) {
         for (int i = IDS.length - 1; i >= 0; i--) {
             int w = widgetWidth(i), h = widgetHeight(i);
