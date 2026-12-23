@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -73,10 +72,6 @@ public final class SpiderClient implements ClientModInitializer {
         clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.banclient.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
         thunderClickTpKey = register("key.banclient.thunder_clicktp", GLFW.GLFW_KEY_V);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { ClickTpController.abort(client.player, true); saveConfig(); });
-        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
-            VisualModules.render();
-            ThunderClickTpController.renderTarget(Minecraft.getInstance().player);
-        });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClickTpController.abort(null, false));
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
@@ -99,7 +94,11 @@ public final class SpiderClient implements ClientModInitializer {
 
             LocalPlayer player = client.player;
             if (player != null) ClickTpController.tick(player);
-            VisualModules.tick(player);
+            try (var gizmoScope = client.collectPerTickGizmos()) {
+                VisualModules.tick(player);
+                VisualModules.render();
+                ThunderClickTpController.renderTarget(player);
+            }
             if (player == null || client.level == null || client.screen != null) return;
             if (spiderEnabled) {
                 switch (mode) {
