@@ -125,7 +125,7 @@ public final class ThunderGuiScreen extends Screen {
             case NAME_TAGS -> 6;
             case JUMP_CIRCLE -> 4;
             case PARTICLES -> 3;
-            case STORAGE_ESP -> 2;
+            case STORAGE_ESP -> 6;
             case WORLD_TWEAKS -> 7;
             case ASPECT_RATIO -> 1;
             default -> 1;
@@ -184,6 +184,10 @@ public final class ThunderGuiScreen extends Screen {
             setting(g,x,sy,w,"Radius",fmt(VisualModules.particleRadius()));
         } else if (selectedModule == Module.STORAGE_ESP) {
             setting(g,x,sy,w,"Search radius",VisualModules.storageRadius()+" blocks"); sy+=29;
+            setting(g,x,sy,w,"Chests / Ender",VisualModules.storageChests()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Barrels",VisualModules.storageBarrels()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Shulker boxes",VisualModules.storageShulkers()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Utility blocks",VisualModules.storageUtility()?"ON":"OFF"); sy+=29;
             setting(g,x,sy,w,"ESP color",colorName(VisualModules.storageColor()));
         } else if (selectedModule == Module.WORLD_TWEAKS) {
             setting(g,x,sy,w,"Time",String.format(java.util.Locale.ROOT,"%02d:00",VisualModules.worldTime())); sy+=29;
@@ -346,6 +350,10 @@ public final class ThunderGuiScreen extends Screen {
             if(row(mx,my,x,sy,w)) VisualModules.changeParticleRadius(d==0?.1f:d*.1f);
         } else if(selectedModule==Module.STORAGE_ESP) {
             if(row(mx,my,x,sy,w)){VisualModules.changeStorageRadius(d==0?1:d);return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.toggleStorageChests();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.toggleStorageBarrels();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.toggleStorageShulkers();return;} sy+=29;
+            if(row(mx,my,x,sy,w)){VisualModules.toggleStorageUtility();return;} sy+=29;
             if(row(mx,my,x,sy,w)) colorPicker=4;
         } else if(selectedModule==Module.WORLD_TWEAKS) {
             if(row(mx,my,x,sy,w)){VisualModules.changeWorldTime(d==0?1:d);return;} sy+=29;
