@@ -12,6 +12,9 @@ public final class BanGuiRender {
     private BanGuiRender() {}
 
     private static Component hudText(String value) {
+        // SF is used for its Latin glyphs; Minecraft's full fallback font handles Cyrillic,
+        // symbols and player/server text so missing glyph boxes can never leak into the HUD.
+        if (value.codePoints().anyMatch(codePoint -> codePoint > 0x7F)) return Component.literal(value);
         return Component.literal(value).withStyle(style -> style.withFont(new FontDescription.Resource(HUD_FONT)));
     }
 
