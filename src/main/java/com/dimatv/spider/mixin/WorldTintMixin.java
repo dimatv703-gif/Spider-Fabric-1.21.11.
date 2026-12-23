@@ -8,6 +8,8 @@ import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FogRenderer.class)
@@ -33,4 +35,20 @@ public abstract class WorldTintMixin {
         );
         cir.setReturnValue(tinted);
     }
+    @ModifyArgs(
+        method = "setupFog",
+        at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;updateBuffer(Ljava/nio/ByteBuffer;ILorg/joml/Vector4f;FFFFFF)V")
+    )
+    private void banclient$adjustFogDensity(Args args) {
+        if (!VisualModules.worldTweaks() || !VisualModules.fogEnabled()) return;
+        float density = VisualModules.fogDensity();
+        float start = args.get(5);
+        float end = args.get(6);
+        float span = Math.max(4.0f, end - start);
+        float adjustedEnd = Math.max(8.0f, end * (1.0f - density * 0.82f));
+        float adjustedStart = Math.max(0.0f, adjustedEnd - span * (1.0f - density * 0.35f));
+        args.set(5, adjustedStart);
+        args.set(6, adjustedEnd);
+    }
+
 }
