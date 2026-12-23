@@ -61,11 +61,10 @@ final class ThunderHackGuiPort {
             hovered = setting.visible() && mouseX >= x && mouseX <= x + width
                     && mouseY >= y && mouseY <= y + height;
             if (setting.visible()) {
-                BanGuiRender.roundedRect(g, (int)x, (int)y, (int)width, (int)height, 3,
-                        hovered ? 0xB8283346 : 0x94171D29);
-                BanGuiRender.roundedRect(g, (int)x + 2, (int)y + (int)height - 2,
-                        (int)width - 4, 1, 1, 0xA8303C50);
-                BanGuiRender.drawString(g, font, setting.name(), (int)x + 7, (int)y + 4, 0xFFE0E7F1, false);
+                BanGuiRender.roundedRect(g, (int)x, (int)y, (int)width, (int)height, 5,
+                        hovered ? 0xFF252A39 : 0xFF1B1F2B);
+                BanGuiRender.drawString(g, font, setting.name(), (int)x + 9, (int)y + 4,
+                        0xFFE1E4EE, false);
             }
         }
 
