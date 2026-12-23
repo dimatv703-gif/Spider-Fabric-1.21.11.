@@ -111,7 +111,6 @@ public final class SpiderClient implements ClientModInitializer {
                 abilitySnapshot = false;
                 flyTicks = 0;
             }
-            tickClickTp(player);
             if (airWalkEnabled && !player.isFallFlying() && !player.getAbilities().flying) {
                 Vec3 v = player.getDeltaMovement();
                 if (player.input.keyPresses.jump()) player.setDeltaMovement(v.x, Math.max(0, v.y), v.z);
