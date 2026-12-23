@@ -23,6 +23,7 @@ public final class VisualModules {
     private static float ratio = 1.78f;
     private static int worldTime = 21, storageRadius = 8, tick;
     private static boolean nameHealth = true, nameDistance = true, nameBackground = true;
+    private static boolean namePing, nameGamemode;
     private static float nameScale = 0.85f;
     private static int nameRange = 64, nameColor = 0xFFE7D7FF, nameInfoColor = 0xFF9FE8C0;
     private static int jumpParticle = 0, jumpCount = 40;
@@ -60,6 +61,7 @@ public final class VisualModules {
         storageRadius=(int)clamp(number(j,"visualStorageRadius",8),4,16);
         nameHealth=bool(j,"nameHealth",true); nameDistance=bool(j,"nameDistance",true);
         nameBackground=bool(j,"nameBackground",true);
+        namePing=bool(j,"namePing",false); nameGamemode=bool(j,"nameGamemode",false);
         nameScale=(float)clamp(number(j,"nameScale",.85),.5,1.5);
         nameRange=(int)clamp(number(j,"nameRange",64),8,256);
         nameColor=(int)number(j,"nameColor",0xFFE7D7FF);
@@ -93,7 +95,8 @@ public final class VisualModules {
         j.addProperty("animationOffHand",animationOffHand);
         j.addProperty("visualWorldTime",worldTime); j.addProperty("visualStorageRadius",storageRadius);
         j.addProperty("nameHealth",nameHealth); j.addProperty("nameDistance",nameDistance);
-        j.addProperty("nameBackground",nameBackground); j.addProperty("nameScale",nameScale);
+        j.addProperty("nameBackground",nameBackground); j.addProperty("namePing",namePing);
+        j.addProperty("nameGamemode",nameGamemode); j.addProperty("nameScale",nameScale);
         j.addProperty("nameRange",nameRange); j.addProperty("nameColor",nameColor);
         j.addProperty("nameInfoColor",nameInfoColor); j.addProperty("jumpParticle",jumpParticle);
         j.addProperty("jumpCount",jumpCount); j.addProperty("jumpRadius",jumpRadius); j.addProperty("jumpColor",jumpColor);
@@ -124,7 +127,9 @@ public final class VisualModules {
     public static boolean worldTweaks(){return worldTweaks;} public static float ratio(){return ratio;}
     public static int worldTime(){return worldTime;} public static int storageRadius(){return storageRadius;}
     public static boolean nameHealth(){return nameHealth;} public static boolean nameDistance(){return nameDistance;}
-    public static boolean nameBackground(){return nameBackground;} public static float nameScale(){return nameScale;}
+    public static boolean nameBackground(){return nameBackground;}
+    public static boolean namePing(){return namePing;} public static boolean nameGamemode(){return nameGamemode;}
+    public static float nameScale(){return nameScale;}
     public static int nameRange(){return nameRange;} public static int nameColor(){return nameColor;}
     public static int nameInfoColor(){return nameInfoColor;} public static int jumpCount(){return jumpCount;}
     public static float jumpRadius(){return jumpRadius;} public static int jumpParticle(){return jumpParticle;} public static int jumpColor(){return jumpColor;}
@@ -154,6 +159,8 @@ public final class VisualModules {
     public static void toggleNameHealth(){nameHealth=!nameHealth;changed();}
     public static void toggleNameDistance(){nameDistance=!nameDistance;changed();}
     public static void toggleNameBackground(){nameBackground=!nameBackground;changed();}
+    public static void toggleNamePing(){namePing=!namePing;changed();}
+    public static void toggleNameGamemode(){nameGamemode=!nameGamemode;changed();}
     public static void changeNameScale(float d){nameScale=(float)clamp(nameScale+d,.5,1.5);changed();}
     public static void changeNameRange(int d){nameRange=clampInt(nameRange+d,8,256);changed();}
     public static void cycleNameColor(){nameColor=nextColor(nameColor);changed();} public static void setNameColor(int c){nameColor=c;changed();}
@@ -255,11 +262,21 @@ public final class VisualModules {
                 if(target==player||!target.isAlive()||player.distanceTo(target)>nameRange)continue;
                 int line=0;
                 Gizmos.billboardTextOverMob(target,line++,target.getName().getString(),nameColor,nameScale);
-                if(nameHealth||nameDistance){
+                if(nameHealth||nameDistance||namePing||nameGamemode){
                     StringBuilder info=new StringBuilder();
                     if(nameHealth)info.append(String.format(java.util.Locale.ROOT,"%.1f HP",target.getHealth()));
                     if(nameHealth&&nameDistance)info.append("  |  ");
                     if(nameDistance)info.append(String.format(java.util.Locale.ROOT,"%.0fm",player.distanceTo(target)));
+                    net.minecraft.client.multiplayer.PlayerInfo playerInfo =
+                        mc.getConnection() == null ? null : mc.getConnection().getPlayerInfo(target.getUUID());
+                    if(namePing && playerInfo != null) {
+                        if(info.length()>0) info.append("  |  ");
+                        info.append(playerInfo.getLatency()).append("ms");
+                    }
+                    if(nameGamemode && playerInfo != null && playerInfo.getGameMode() != null) {
+                        if(info.length()>0) info.append("  |  ");
+                        info.append(playerInfo.getGameMode().getName());
+                    }
                     Gizmos.billboardTextOverMob(target,line,info.toString(),nameInfoColor,nameScale*.78f);
                 }
             }
