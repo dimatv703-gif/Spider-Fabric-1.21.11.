@@ -140,8 +140,17 @@ final class HudManager {
             drawWidget(g, i, X[i], Y[i], true);
             int w = widgetWidth(i), h = widgetHeight(i);
             boolean hover = mouseX >= X[i] && mouseX <= X[i] + w && mouseY >= Y[i] && mouseY <= Y[i] + h;
-            int outline = dragging == i ? 0xFFFFD66B : hover ? 0xFFFFFFFF : ENABLED[i] ? 0xFFB68CFF : 0xFF66616F;
-            BanGuiRender.roundedOutline(g, X[i] - 2, Y[i] - 2, w + 4, h + 4, 8, outline, 0x00000000);
+            int marker = dragging == i ? 0xFFFFD66B : hover ? 0xFFE8E4FF : ENABLED[i] ? 0xFF9B7BFF : 0xFF77717F;
+            // Four small corner marks replace the heavy full-card outline.
+            int arm = Math.max(5, Math.min(9, w / 18));
+            g.fill(X[i] - 1, Y[i] - 1, X[i] - 1 + arm, Y[i] + 1, marker);
+            g.fill(X[i] - 1, Y[i] - 1, X[i] + 1, Y[i] - 1 + arm, marker);
+            g.fill(X[i] + w - arm + 1, Y[i] - 1, X[i] + w + 1, Y[i] + 1, marker);
+            g.fill(X[i] + w - 1, Y[i] - 1, X[i] + w + 1, Y[i] - 1 + arm, marker);
+            g.fill(X[i] - 1, Y[i] + h - 1, X[i] - 1 + arm, Y[i] + h + 1, marker);
+            g.fill(X[i] - 1, Y[i] + h - arm + 1, X[i] + 1, Y[i] + h + 1, marker);
+            g.fill(X[i] + w - arm + 1, Y[i] + h - 1, X[i] + w + 1, Y[i] + h + 1, marker);
+            g.fill(X[i] + w - 1, Y[i] + h - arm + 1, X[i] + w + 1, Y[i] + h + 1, marker);
             if (!ENABLED[i]) BanGuiRender.drawString(g, Minecraft.getInstance().font, "OFF", X[i] + w - 24, Y[i] + 4, 0xFFFF7777, false);
         }
     }
@@ -179,8 +188,8 @@ final class HudManager {
         if (id == 1) return Math.max(148, Math.min(196, BanGuiRender.hudWidth(mc.font, value(id)) + 48));
         if (id == 2) return Math.max(156, Math.min(238, BanGuiRender.hudWidth(mc.font, value(id)) + 48));
         if (id == 3 || id == 5) return 130;
-        int width = Math.max(130, mc.font.width(TITLES[id]) + 24);
-        for (String line : lines(id)) width = Math.max(width, Math.min(210, mc.font.width(line) + 24));
+        int width = Math.max(130, BanGuiRender.hudWidth(mc.font, TITLES[id]) + 24);
+        for (String line : lines(id)) width = Math.max(width, Math.min(210, BanGuiRender.hudWidth(mc.font, line) + 24));
         return width;
     }
 
@@ -203,9 +212,19 @@ final class HudManager {
         g.pose().scale(scale, scale);
         int width = baseWidgetWidth(id);
         int height = baseWidgetHeight(id);
-        int frame = preview && !ENABLED[id] ? 0x77787888 : 0x667F86A5;
-        int fill = preview && !ENABLED[id] ? 0xAA0D1019 : 0xC910121D;
-        BanGuiRender.roundedOutline(g, 0, 0, width, height, 7, frame, fill);
+        // Flat translucent surface, soft shadow and one restrained accent: no thick outline.
+        int fill = preview && !ENABLED[id] ? 0xA90A0C12 : 0xE20B0E16;
+        BanGuiRender.roundedRect(g, 0, 2, width, height, 7, 0x35000000);
+        BanGuiRender.roundedRect(g, 0, 0, width, height, 7, fill);
+        int accent = switch (id) {
+            case 0, 1 -> 0xFF9B7BFF;
+            case 2 -> 0xFF55D9E8;
+            case 3 -> 0xFF62D6B0;
+            case 4 -> 0xFFB28CFF;
+            case 5 -> 0xFF62D6B0;
+            default -> 0xFFFFB86B;
+        };
+        BanGuiRender.roundedRect(g, 10, 0, Math.min(width - 20, 26), 2, 1, accent);
 
         if (id == 0) {
             // Watermark: compact brand plaque, deliberately unlike the two data widgets.
