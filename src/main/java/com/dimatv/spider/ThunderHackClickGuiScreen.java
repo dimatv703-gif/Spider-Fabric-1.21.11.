@@ -78,13 +78,9 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(mode("Type", () -> particleName(VisualModules.particleType()), VisualModules::cycleParticleType))
                         .add(slider("Density", () -> VisualModules.particleDensity(), v -> VisualModules.changeParticleDensity((int)Math.round(v) - VisualModules.particleDensity()), 1, 12))
                         .add(slider("Radius", VisualModules::particleRadius, v -> VisualModules.changeParticleRadius((float)(v - VisualModules.particleRadius())), .25, 4)))
-                .add(module("StorageESP", "storage_esp", VisualModules::storageEsp, () -> VisualModules.toggle("storage"))
-                        .add(slider("Radius", () -> VisualModules.storageRadius(), v -> VisualModules.changeStorageRadius((int)Math.round(v) - VisualModules.storageRadius()), 4, 16))
-                        .add(toggle("Chests", VisualModules::storageChests, VisualModules::toggleStorageChests))
-                        .add(toggle("Barrels", VisualModules::storageBarrels, VisualModules::toggleStorageBarrels))
-                        .add(toggle("Shulkers", VisualModules::storageShulkers, VisualModules::toggleStorageShulkers))
-                        .add(toggle("Utility", VisualModules::storageUtility, VisualModules::toggleStorageUtility))
-                        .add(color("ESP color", VisualModules::storageColor, VisualModules::setStorageColor))));
+                .add(module("BedESP", "bed_esp", VisualModules::bedEsp, () -> VisualModules.toggle("bedesp"))
+                        .add(slider("Range", () -> VisualModules.bedRadius(), v -> VisualModules.changeBedRadius((int)Math.round(v) - VisualModules.bedRadius()), 4, 32))
+                        .add(color("ESP color", VisualModules::bedColor, VisualModules::setBedColor))));
 
         categories.add(category("WORLD", panelX, panelY, panelW, panelH)
                 .add(module("WorldTweaks", "world_tweaks", VisualModules::worldTweaks, () -> VisualModules.toggle("world"))
