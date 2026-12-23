@@ -54,7 +54,7 @@ final class ThunderHackGuiPort {
             this.width = width;
         }
 
-        final float height() { return setting.visible() ? height : 0; }
+        float height() { return setting.visible() ? height : 0; }
 
         void render(GuiGraphics g, Font font, int mouseX, int mouseY) {
             hovered = setting.visible() && mouseX >= x && mouseX <= x + width
