@@ -260,7 +260,7 @@ public final class VisualModules {
                 double azimuth=RANDOM.nextDouble()*Math.PI*2.0;
                 double elevation=.10+RANDOM.nextDouble()*.88;
                 double horizontal=Math.sqrt(1.0-elevation*elevation);
-                double distance=30.0+RANDOM.nextDouble()*24.0;
+                double distance=18.0+particleRadius*8.0+RANDOM.nextDouble()*particleRadius*6.0;
                 double x=camera.x+Math.cos(azimuth)*horizontal*distance;
                 double y=camera.y+elevation*distance;
                 double z=camera.z+Math.sin(azimuth)*horizontal*distance;
