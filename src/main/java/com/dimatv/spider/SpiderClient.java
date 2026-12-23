@@ -237,6 +237,7 @@ public final class SpiderClient implements ClientModInitializer {
         p.fallDistance = 0;
     }
 
+    public static void saveSettingsFromController(){saveConfig();}
     public static boolean isClickTpEnabled(){return clickTpEnabled;}
     public static void setClickTpEnabled(boolean v){clickTpEnabled=v; if(!v) ClickTpController.abort(Minecraft.getInstance().player, true); saveConfig();}
     public static boolean isEnabled(){return spiderEnabled;}
