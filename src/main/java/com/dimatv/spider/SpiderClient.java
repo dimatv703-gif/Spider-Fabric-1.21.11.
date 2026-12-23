@@ -26,6 +26,8 @@ import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /** BanClient client. Movement logic adapted from LiquidBounce (GPL-3.0-or-later). */
 public final class SpiderClient implements ClientModInitializer {
@@ -63,6 +65,9 @@ public final class SpiderClient implements ClientModInitializer {
     private static int vulcanTicks, vulcanStage;
     private static boolean requiresStop;
     private static boolean thunderClickTpEnabled;
+    private static final String[] BINDABLE_MODULES = {"spider","fly","airwalk","clicktp","thunder_clicktp","animations","aspect_ratio","jump_circle","name_tags","particles","storage_esp","world_tweaks"};
+    private static final Map<String,Integer> MODULE_BIND_CODES = new LinkedHashMap<>();
+    private static final Map<String,KeyMapping> MODULE_BINDINGS = new LinkedHashMap<>();
 
     @Override
     public void onInitializeClient() {
@@ -73,6 +78,7 @@ public final class SpiderClient implements ClientModInitializer {
         airWalkKey = register("key.banclient.airwalk", GLFW.GLFW_KEY_H);
         clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.banclient.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
         thunderClickTpKey = register("key.banclient.thunder_clicktp", GLFW.GLFW_KEY_V);
+        registerModuleBindings();
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { ClickTpController.abort(client.player, true); saveConfig(); });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClickTpController.abort(null, false));
 
@@ -103,6 +109,9 @@ public final class SpiderClient implements ClientModInitializer {
             while (airWalkKey.consumeClick()) setAirWalkEnabled(!airWalkEnabled);
             while (clickTpKey.consumeClick()) { if (clickTpEnabled && client.player != null) ClickTpController.start(client.player); }
             while (thunderClickTpKey.consumeClick()) { if (isThunderClickTpEnabled()) ThunderClickTpController.teleport(client.player); }
+            for (Map.Entry<String,KeyMapping> entry : MODULE_BINDINGS.entrySet()) {
+                while (entry.getValue().consumeClick()) toggleBoundModule(entry.getKey());
+            }
             ThunderClickTpController.tick();
 
 
@@ -164,6 +173,13 @@ public final class SpiderClient implements ClientModInitializer {
                     ClickTpController.loadSettings(j);
                     ThunderClickTpController.loadSettings(j);
                     VisualModules.load(j);
+                    MODULE_BIND_CODES.clear();
+                    if (j.has("moduleBinds") && j.get("moduleBinds").isJsonObject()) {
+                        for (var entry : j.getAsJsonObject("moduleBinds").entrySet()) {
+                            try { MODULE_BIND_CODES.put(entry.getKey(), entry.getValue().getAsInt()); }
+                            catch (Exception ignored) { }
+                        }
+                    }
                 }
             }
         } catch (Exception e) {
@@ -211,10 +227,52 @@ public final class SpiderClient implements ClientModInitializer {
             ClickTpController.saveSettings(j);
             ThunderClickTpController.saveSettings(j);
             VisualModules.save(j);
+            JsonObject binds = new JsonObject();
+            for (String id : BINDABLE_MODULES) binds.addProperty(id, MODULE_BIND_CODES.getOrDefault(id, GLFW.GLFW_KEY_UNKNOWN));
+            j.add("moduleBinds", binds);
             Files.createDirectories(CONFIG.getParent());
             Files.writeString(CONFIG, GSON.toJson(j));
         } catch (Exception e) {
             System.err.println("[BanClient] Could not save config: " + e.getMessage());
+        }
+    }
+
+    private static void registerModuleBindings() {
+        for (String id : BINDABLE_MODULES) {
+            int key = MODULE_BIND_CODES.getOrDefault(id, GLFW.GLFW_KEY_UNKNOWN);
+            KeyMapping mapping = KeyBindingHelper.registerKeyBinding(
+                new KeyMapping("key.banclient.bind." + id, InputConstants.Type.KEYSYM, key, CATEGORY));
+            MODULE_BINDINGS.put(id, mapping);
+        }
+    }
+
+    public static void setModuleBind(String id, int key) {
+        if (!MODULE_BINDINGS.containsKey(id)) return;
+        MODULE_BIND_CODES.put(id, key);
+        MODULE_BINDINGS.get(id).setKey(InputConstants.Type.KEYSYM.getOrCreate(key));
+        KeyMapping.resetMapping();
+        saveConfig();
+    }
+
+    public static String moduleBindName(String id) {
+        KeyMapping mapping = MODULE_BINDINGS.get(id);
+        return mapping == null ? "—" : mapping.getTranslatedKeyMessage().getString();
+    }
+
+    private static void toggleBoundModule(String id) {
+        switch (id) {
+            case "spider" -> setEnabled(!spiderEnabled);
+            case "fly" -> setFlyEnabled(!flyEnabled);
+            case "airwalk" -> setAirWalkEnabled(!airWalkEnabled);
+            case "clicktp" -> setClickTpEnabled(!clickTpEnabled);
+            case "thunder_clicktp" -> setThunderClickTpEnabled(!thunderClickTpEnabled);
+            case "animations" -> VisualModules.toggle("animations");
+            case "aspect_ratio" -> VisualModules.toggle("aspect");
+            case "jump_circle" -> VisualModules.toggle("jump");
+            case "name_tags" -> VisualModules.toggle("nametags");
+            case "particles" -> VisualModules.toggle("particles");
+            case "storage_esp" -> VisualModules.toggle("storage");
+            case "world_tweaks" -> VisualModules.toggle("world");
         }
     }
 
