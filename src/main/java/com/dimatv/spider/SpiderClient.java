@@ -104,13 +104,21 @@ public final class SpiderClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (menuKey.consumeClick()) if (client.screen == null) client.setScreen(new ThunderGuiScreen());
-            while (spiderKey.consumeClick()) setEnabled(!spiderEnabled);
-            while (flyKey.consumeClick()) setFlyEnabled(!flyEnabled);
-            while (airWalkKey.consumeClick()) setAirWalkEnabled(!airWalkEnabled);
-            while (clickTpKey.consumeClick()) { if (clickTpEnabled && client.player != null) ClickTpController.start(client.player); }
-            while (thunderClickTpKey.consumeClick()) { if (isThunderClickTpEnabled()) ThunderClickTpController.teleport(client.player); }
-            for (Map.Entry<String,KeyMapping> entry : MODULE_BINDINGS.entrySet()) {
-                while (entry.getValue().consumeClick()) toggleBoundModule(entry.getKey());
+            if (client.screen == null) {
+                while (spiderKey.consumeClick()) setEnabled(!spiderEnabled);
+                while (flyKey.consumeClick()) setFlyEnabled(!flyEnabled);
+                while (airWalkKey.consumeClick()) setAirWalkEnabled(!airWalkEnabled);
+                while (clickTpKey.consumeClick()) { if (clickTpEnabled && client.player != null) ClickTpController.start(client.player); }
+                while (thunderClickTpKey.consumeClick()) { if (isThunderClickTpEnabled()) ThunderClickTpController.teleport(client.player); }
+                for (Map.Entry<String,KeyMapping> entry : MODULE_BINDINGS.entrySet()) {
+                    while (entry.getValue().consumeClick()) toggleBoundModule(entry.getKey());
+                }
+            } else {
+                // Consume gameplay bindings while a screen is open so key assignment is not
+                // intercepted by the default Spider/Fly/ClickTP shortcuts.
+                spiderKey.consumeClick(); flyKey.consumeClick(); airWalkKey.consumeClick();
+                clickTpKey.consumeClick(); thunderClickTpKey.consumeClick();
+                for (KeyMapping mapping : MODULE_BINDINGS.values()) mapping.consumeClick();
             }
             ThunderClickTpController.tick();
 
