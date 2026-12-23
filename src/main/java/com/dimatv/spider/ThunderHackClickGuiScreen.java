@@ -13,33 +13,24 @@ import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
-/**
- * BanClient ClickGUI using the ThunderHack Recode component hierarchy,
- * adapted to Minecraft 1.21.11 Mojang mappings.
- */
+/** ThunderHack-style category navigation and module/setting component model for BanClient. */
 public final class ThunderHackClickGuiScreen extends Screen {
     private final List<ThunderHackGuiPort.Category> categories = new ArrayList<>();
-    private static final float[] SAVED_X = new float[4], SAVED_Y = new float[4];
-    private static final int[] SAVED_SCROLL = new int[4];
-    private static final boolean[] SAVED_OPEN = {true, true, true, true}, HAS_SAVED_STATE = new boolean[4];
+    private static final String[] CATEGORY_NAMES = {"MOVEMENT", "EXPLOIT", "RENDER", "WORLD", "HUD"};
+    private static final int SIDEBAR_X = 12, SIDEBAR_WIDTH = 142;
+    private static final int PANEL_GAP = 10;
+    private int selectedCategory;
 
-    public ThunderHackClickGuiScreen() {
-        super(Component.literal("ThunderHack / BanClient"));
-    }
+    public ThunderHackClickGuiScreen() { super(Component.literal("ThunderHack / BanClient")); }
 
     @Override protected void init() {
         categories.clear();
-        boolean compact = width < 760;
-        int columns = compact ? 2 : 4;
-        int gap = 8;
-        int categoryWidth = compact
-                ? Math.max(170, (width - gap * 3) / 2)
-                : Math.max(170, (width - gap * 5) / 4);
-        int categoryHeight = compact ? Math.max(150, (height - 90) / 2) : Math.max(170, height - 76);
-        int startX = Math.max(5, (width - (columns * categoryWidth + (columns - 1) * gap)) / 2);
-        int startY = compact ? 34 : 40;
+        int panelX = SIDEBAR_X + SIDEBAR_WIDTH + PANEL_GAP;
+        int panelY = 42;
+        int panelW = Math.max(180, width - panelX - 12);
+        int panelH = Math.max(120, height - 56);
 
-        categories.add(category("MOVEMENT", startX, startY, categoryWidth, categoryHeight)
+        categories.add(category("MOVEMENT", panelX, panelY, panelW, panelH)
                 .add(module("Spider", "spider", SpiderClient::isEnabled, () -> SpiderClient.setEnabled(!SpiderClient.isEnabled()))
                         .add(mode("Mode", () -> SpiderClient.getMode().displayName(), SpiderClient::cycleMode))
                         .add(slider("Motion", SpiderClient::getMotion, v -> SpiderClient.changeMotion((float)(v - SpiderClient.getMotion())), .05, .8))
@@ -50,7 +41,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(slider("Vertical", SpiderClient::getVerticalSpeed, v -> SpiderClient.changeVerticalSpeed(v - SpiderClient.getVerticalSpeed()), .1, 2)))
                 .add(module("AirWalk", "airwalk", SpiderClient::isAirWalkEnabled, () -> SpiderClient.setAirWalkEnabled(!SpiderClient.isAirWalkEnabled()))));
 
-        categories.add(category("EXPLOIT", startX + (categoryWidth + gap), startY, categoryWidth, categoryHeight)
+        categories.add(category("EXPLOIT", panelX, panelY, panelW, panelH)
                 .add(module("ClickTP", "clicktp", SpiderClient::isClickTpEnabled, () -> SpiderClient.setClickTpEnabled(!SpiderClient.isClickTpEnabled()))
                         .add(slider("Range", ClickTpController::getRange, ClickTpController::setRange, 10, 500))
                         .add(slider("Cooldown", () -> ClickTpController.getCooldown(), v -> ClickTpController.setCooldown((int)Math.round(v)), 0, 120))
@@ -62,7 +53,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(slider("Spoof packets", () -> ThunderClickTpController.getSpoofs(), v -> ThunderClickTpController.changeSpoofs((int)Math.round(v) - ThunderClickTpController.getSpoofs()), 0, 40))
                         .add(toggle("Ground flag", ThunderClickTpController::isGround, ThunderClickTpController::toggleGround))));
 
-        categories.add(category("RENDER", compact ? startX : startX + 2 * (categoryWidth + gap), compact ? startY + categoryHeight + gap : startY, categoryWidth, categoryHeight)
+        categories.add(category("RENDER", panelX, panelY, panelW, panelH)
                 .add(module("Animations", "animations", VisualModules::animations, () -> VisualModules.toggle("animations"))
                         .add(toggle("Main hand", VisualModules::animationMainHand, VisualModules::toggleAnimationMainHand))
                         .add(toggle("Off hand", VisualModules::animationOffHand, VisualModules::toggleAnimationOffHand)))
@@ -95,7 +86,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(toggle("Utility", VisualModules::storageUtility, VisualModules::toggleStorageUtility))
                         .add(color("ESP color", VisualModules::storageColor, VisualModules::setStorageColor))));
 
-        categories.add(category("WORLD", compact ? startX + categoryWidth + gap : startX + 3 * (categoryWidth + gap), compact ? startY + categoryHeight + gap : startY, categoryWidth, categoryHeight)
+        categories.add(category("WORLD", panelX, panelY, panelW, panelH)
                 .add(module("WorldTweaks", "world_tweaks", VisualModules::worldTweaks, () -> VisualModules.toggle("world"))
                         .add(slider("Time", () -> VisualModules.worldTime(), v -> VisualModules.changeWorldTime((int)Math.round(v) - VisualModules.worldTime()), 0, 23))
                         .add(mode("Weather", () -> weatherName(VisualModules.worldWeather()), VisualModules::cycleWorldWeather))
@@ -105,29 +96,19 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(color("Tint color", VisualModules::worldTint, VisualModules::setWorldTint))
                         .add(slider("Tint strength", VisualModules::worldTintStrength, v -> VisualModules.changeWorldTintStrength((float)(v - VisualModules.worldTintStrength())), 0, 1))));
 
-        // Four category windows are kept independently draggable. On narrow screens
-        // the windows wrap into two columns without changing the module hierarchy.
-        for (int i = 0; i < categories.size(); i++) {
-            ThunderHackGuiPort.Category category = categories.get(i);
-            if (HAS_SAVED_STATE[i]) category.restoreState(SAVED_X[i], SAVED_Y[i], SAVED_SCROLL[i], SAVED_OPEN[i]);
-            category.constrain(width, height);
-        }
+        categories.add(category("HUD", panelX, panelY, panelW, panelH)
+                .add(module("Watermark widget", "hud_watermark", () -> HudManager.enabled(0), () -> HudManager.toggle(0)))
+                .add(module("TPS widget", "hud_tps", () -> HudManager.enabled(1), () -> HudManager.toggle(1)))
+                .add(module("Keybinds widget", "hud_keybinds", () -> HudManager.enabled(2), () -> HudManager.toggle(2)))
+                .add(module("Friends widget", "hud_friends", () -> HudManager.enabled(3), () -> HudManager.toggle(3)))
+                .add(module("Notifications widget", "hud_notifications", () -> HudManager.enabled(4), () -> HudManager.toggle(4)))
+                .add(module("HUD Editor", "hud_editor", () -> false, () -> net.minecraft.client.Minecraft.getInstance().setScreen(new HudEditorScreen()))));
+
+        selectedCategory = Math.max(0, Math.min(categories.size() - 1, selectedCategory));
     }
 
     private ThunderHackGuiPort.Category category(String name, int x, int y, int w, int h) {
         return new ThunderHackGuiPort.Category(name, x, y, w, h);
-    }
-
-    @Override public void removed() {
-        for (int i = 0; i < categories.size() && i < 4; i++) {
-            ThunderHackGuiPort.Category category = categories.get(i);
-            SAVED_X[i] = category.x();
-            SAVED_Y[i] = category.y();
-            SAVED_SCROLL[i] = category.scrollPosition();
-            SAVED_OPEN[i] = category.isOpen();
-            HAS_SAVED_STATE[i] = true;
-        }
-        super.removed();
     }
 
     private ThunderHackGuiPort.ModuleButton module(String name, String id,
@@ -136,8 +117,8 @@ public final class ThunderHackClickGuiScreen extends Screen {
             @Override public String name() { return name; }
             @Override public boolean enabled() { return enabled.getAsBoolean(); }
             @Override public void toggle() { toggle.run(); }
-            @Override public String bindName() { return SpiderClient.moduleBindName(id); }
-            @Override public void bind(int keyCode) { SpiderClient.setModuleBind(id, keyCode); }
+            @Override public String bindName() { return id.startsWith("hud_") ? "HUD" : SpiderClient.moduleBindName(id); }
+            @Override public void bind(int keyCode) { if (!id.startsWith("hud_")) SpiderClient.setModuleBind(id, keyCode); }
         });
     }
 
@@ -168,48 +149,72 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         renderTransparentBackground(g);
-        g.fill(0, 0, width, height, 0x66060910);
-        g.fill(10, 8, width - 10, 29, 0xE61A1525);
-        g.fill(10, 8, 13, 29, 0xFFB68CFF);
-        g.drawString(font, "THUNDERHACK RECODE  /  BANCLIENT", 21, 15, 0xFFF1E9FF, false);
-        g.drawString(font, "1.21.11", Math.max(20, width - 62), 15, 0xFF9B91AE, false);
-        for (ThunderHackGuiPort.Category category : categories) category.render(g, font, mouseX, mouseY);
-        g.drawString(font, "ЛКМ — toggle / перетаскивание  •  ПКМ — настройки / свернуть  •  СКМ — bind  •  колесо — прокрутка",
-                12, height - 16, 0xFFAAA0BA, false);
+        g.fill(0, 0, width, height, 0xB0060810);
+        g.fill(10, 8, width - 10, 32, 0xF0191723);
+        g.fill(10, 8, 13, 32, 0xFFB68CFF);
+        g.drawString(font, "THUNDERHACK RECODE  /  BANCLIENT", 22, 16, 0xFFF1E9FF, false);
+        g.drawString(font, "1.21.11", width - 68, 16, 0xFF9B91AE, false);
+
+        g.fill(SIDEBAR_X, 40, SIDEBAR_X + SIDEBAR_WIDTH, height - 12, 0xE8171522);
+        g.fill(SIDEBAR_X, 40, SIDEBAR_X + 2, height - 12, 0xFF51445F);
+        g.drawString(font, "CATEGORIES", SIDEBAR_X + 10, 49, 0xFF9D92AE, false);
+        for (int i = 0; i < CATEGORY_NAMES.length; i++) {
+            int y = 66 + i * 31;
+            boolean active = i == selectedCategory;
+            boolean hover = mouseX >= SIDEBAR_X + 5 && mouseX <= SIDEBAR_X + SIDEBAR_WIDTH - 5
+                    && mouseY >= y && mouseY <= y + 25;
+            if (active || hover) g.fill(SIDEBAR_X + 5, y, SIDEBAR_X + SIDEBAR_WIDTH - 5, y + 25,
+                    active ? 0xFF3B304D : 0xFF2C2837);
+            if (active) g.fill(SIDEBAR_X + 5, y, SIDEBAR_X + 8, y + 25, 0xFFB68CFF);
+            g.drawString(font, CATEGORY_NAMES[i], SIDEBAR_X + 15, y + 9,
+                    active ? 0xFFF3E9FF : 0xFFB8B0C4, false);
+        }
+
+        int editorX = width - 116;
+        g.fill(editorX, 10, width - 16, 29, mouseX >= editorX && mouseX <= width - 16 && mouseY >= 10 && mouseY <= 29
+                ? 0xFF5A477A : 0xFF342A45);
+        g.drawString(font, "HUD EDITOR", editorX + 8, 16, 0xFFF3E9FF, false);
+        categories.get(selectedCategory).render(g, font, mouseX, mouseY);
+
+        g.drawString(font, "ЛКМ — toggle  •  ПКМ — settings  •  СКМ — bind  •  колесо — scroll",
+                12, height - 9, 0xFFAAA0BA, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
-        for (ThunderHackGuiPort.Category category : categories)
-            if (category.mouseClicked(mx, my, event.button())) return true;
-        return super.mouseClicked(event, doubleClick);
+        if (event.button() == 0 && mx >= width - 116 && mx <= width - 16 && my >= 10 && my <= 29) {
+            net.minecraft.client.Minecraft.getInstance().setScreen(new HudEditorScreen());
+            return true;
+        }
+        if (event.button() == 0 && mx >= SIDEBAR_X && mx <= SIDEBAR_X + SIDEBAR_WIDTH && my >= 66 && my < 66 + CATEGORY_NAMES.length * 31) {
+            int index = (int)((my - 66) / 31);
+            if (index >= 0 && index < categories.size()) { selectedCategory = index; return true; }
+        }
+        return categories.get(selectedCategory).mouseClicked(mx, my, event.button())
+                || super.mouseClicked(event, doubleClick);
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        for (ThunderHackGuiPort.Category category : categories) {
-            category.mouseDragged(event.x(), event.y());
-            category.constrain(width, height);
-        }
+        categories.get(selectedCategory).mouseDragged(event.x(), event.y());
         return true;
     }
 
     @Override public boolean mouseReleased(MouseButtonEvent event) {
-        for (ThunderHackGuiPort.Category category : categories)
-            category.mouseReleased(event.x(), event.y(), event.button());
+        categories.get(selectedCategory).mouseReleased(event.x(), event.y(), event.button());
         return super.mouseReleased(event);
     }
 
     @Override public boolean mouseScrolled(double mouseX, double mouseY, double horizontal, double vertical) {
-        for (ThunderHackGuiPort.Category category : categories) {
-            if (category.contains(mouseX, mouseY)) { category.scroll(vertical); return true; }
+        if (categories.get(selectedCategory).contains(mouseX, mouseY)) {
+            categories.get(selectedCategory).scroll(vertical);
+            return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontal, vertical);
     }
 
     @Override public boolean keyPressed(KeyEvent event) {
-        for (ThunderHackGuiPort.Category category : categories)
-            if (category.keyPressed(event.key())) return true;
+        if (categories.get(selectedCategory).keyPressed(event.key())) return true;
         if (event.key() == GLFW.GLFW_KEY_ESCAPE) { onClose(); return true; }
         return super.keyPressed(event);
     }
