@@ -37,6 +37,8 @@ public final class VisualModules {
     private static boolean worldTintEnabled;
     private static boolean gammaOverride;
     private static double oldGamma = -1;
+    private static long oldDayTime = Long.MIN_VALUE;
+    private static ClientLevel snapshotLevel;
     private static float oldRain = -1, oldThunder = -1;
     private static final List<BlockPos> STORAGE_CACHE = new ArrayList<>();
     private static boolean wasGrounded;
@@ -152,10 +154,24 @@ public final class VisualModules {
 
     public static void tick(LocalPlayer player){
         Minecraft mc=Minecraft.getInstance();
-        if(player==null||player.level()==null){wasGrounded=false;STORAGE_CACHE.clear();restoreGamma(mc);oldRain=-1;oldThunder=-1;return;}
-        ClientLevel level=(ClientLevel)player.level(); tick++;
+        if(player==null||player.level()==null){
+            wasGrounded=false;
+            STORAGE_CACHE.clear();
+            restoreGamma(mc);
+            oldRain=-1; oldThunder=-1; oldDayTime=Long.MIN_VALUE; snapshotLevel=null;
+            return;
+        }
+        ClientLevel level=(ClientLevel)player.level();
+        if (snapshotLevel != level) {
+            // A dimension/world change invalidates snapshots from the previous client level.
+            oldRain=-1; oldThunder=-1; oldDayTime=Long.MIN_VALUE;
+            snapshotLevel=level;
+        }
+        tick++;
         if(worldTweaks){
-            level.setTimeFromServer(level.getGameTime(),worldTime*1000L,false);
+            if (oldDayTime == Long.MIN_VALUE) oldDayTime = level.getDayTime();
+            long targetDayTime = Math.floorMod(worldTime - 6, 24) * 1000L;
+            level.setTimeFromServer(level.getGameTime(),targetDayTime,false);
             if(worldWeather!=0){
                 if(oldRain<0){oldRain=level.getRainLevel(1.0f);oldThunder=level.getThunderLevel(1.0f);}
                 boolean rain=worldWeather>=2, thunder=worldWeather==3;
@@ -166,7 +182,11 @@ public final class VisualModules {
                 if(oldGamma<0)oldGamma=mc.options.gamma().get();
                 mc.options.gamma().set(worldGamma);
             } else restoreGamma(mc);
-        } else { restoreGamma(mc); restoreWeather(level); }
+        } else {
+            restoreGamma(mc);
+            restoreWeather(level);
+            restoreTime(level);
+        }
 
         boolean grounded=player.onGround();
         if(jumpCircle&&wasGrounded&&!grounded&&player.getDeltaMovement().y>0.0){
@@ -204,7 +224,7 @@ public final class VisualModules {
         if(player==null||mc.level==null)return;
         if(storageEsp)for(BlockPos pos:STORAGE_CACHE){
             Gizmos.cuboid(pos,GizmoStyle.stroke(storageColor,2.0f)).setAlwaysOnTop();
-            Gizmos.billboardTextOverBlock("CHEST",pos,0,storageColor,.75f);
+            Gizmos.billboardTextOverBlock(storageLabel(mc.level.getBlockEntity(pos)),pos,0,storageColor,.75f);
         }
         if(nameTags){
             for(Player target:mc.level.players()){
@@ -223,7 +243,28 @@ public final class VisualModules {
     }
 
     private static void restoreWeather(ClientLevel level){
-        if(oldRain>=0){level.setRainLevel(oldRain);level.setThunderLevel(oldThunder);oldRain=-1;oldThunder=-1;}
+        if(oldRain>=0){
+            level.setRainLevel(oldRain);
+            level.setThunderLevel(oldThunder);
+            oldRain=-1; oldThunder=-1;
+        }
+    }
+    private static void restoreTime(ClientLevel level) {
+        if (oldDayTime != Long.MIN_VALUE) {
+            level.setTimeFromServer(level.getGameTime(), oldDayTime, false);
+            oldDayTime = Long.MIN_VALUE;
+        }
+    }
+    private static String storageLabel(BlockEntity entity) {
+        if (entity instanceof TrappedChestBlockEntity) return "TRAPPED CHEST";
+        if (entity instanceof ChestBlockEntity) return "CHEST";
+        if (entity instanceof BarrelBlockEntity) return "BARREL";
+        if (entity instanceof ShulkerBoxBlockEntity) return "SHULKER";
+        if (entity instanceof EnderChestBlockEntity) return "ENDER CHEST";
+        if (entity instanceof HopperBlockEntity) return "HOPPER";
+        if (entity instanceof DispenserBlockEntity) return "DISPENSER";
+        if (entity instanceof AbstractFurnaceBlockEntity) return "FURNACE";
+        return "STORAGE";
     }
     private static void restoreGamma(Minecraft mc){
         if(oldGamma>=0){mc.options.gamma().set(oldGamma);oldGamma=-1;}
