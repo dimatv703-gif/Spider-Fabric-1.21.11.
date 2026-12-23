@@ -360,6 +360,9 @@ final class ThunderHackGuiPort {
             this.name = name; this.x = x; this.y = y; this.width = width; this.height = height;
         }
         Category add(ModuleButton module) { modules.add(module); return this; }
+        void setBounds(float x, float y, float width, float height) {
+            this.x = x; this.y = y; this.width = width; this.height = height;
+        }
 
         void render(GuiGraphics g, Font font, int mx, int my) {
             g.fill((int)x + 3, (int)y + 3, (int)(x + width + 3), (int)(y + height + 3), 0x66000000);
