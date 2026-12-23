@@ -96,59 +96,106 @@ public final class ThunderGuiScreen extends Screen {
         }
     }
 
-    private void renderSettings(GuiGraphics g, int mx, int my) {
-        int w = Math.min(340, width - 24);
-        int x = width - w - 12;
-        int y = Math.max(38, height - 178);
-        g.fill(x + 3, y + 3, x + w + 3, height - 29, 0x88000000);
-        g.fill(x, y, x + w, height - 32, 0xF01B1826);
-        g.fill(x, y, x + w, y + 27, 0xFF342844);
-        g.fill(x, y, x + 3, height - 32, 0xFFB68CFF);
-        g.drawString(font, moduleName(selectedModule) + "  /  SETTINGS", x + 10, y + 9, 0xFFF4ECFF, false);
-        g.drawString(font, "×", x + w - 18, y + 8, 0xFFFFFFFF, false);
-        int sy = y + 36;
-        if (selectedModule == Module.SPIDER) {
-            setting(g,x,sy,w,"Mode",SpiderClient.getMode().displayName(),"mode"); sy+=29;
-            setting(g,x,sy,w,"Motion",fmt(SpiderClient.getMotion()),"motion"); sy+=29;
-            setting(g,x,sy,w,"Jump height",fmt(SpiderClient.getJumpHeight()),"jump");
-        } else if (selectedModule == Module.FLY) {
-            setting(g,x,sy,w,"Fly mode",SpiderClient.getFlyMode().label(),"flymode"); sy+=29;
-            setting(g,x,sy,w,"Horizontal",fmt(SpiderClient.getFlySpeed()),"flyspeed"); sy+=29;
-            setting(g,x,sy,w,"Vertical",fmt(SpiderClient.getVerticalSpeed()),"vertical");
-        } else if (selectedModule == Module.CLICKTP) {
-            setting(g,x,sy,w,"Range",String.valueOf((int)ClickTpController.getRange()),"range"); sy+=27;
-            setting(g,x,sy,w,"Cooldown",ClickTpController.getCooldown()+" ticks","cooldown"); sy+=27;
-            setting(g,x,sy,w,"Blink",ClickTpController.getLagAfter()+" ticks","lag"); sy+=27;
-            setting(g,x,sy,w,"Jumps",String.valueOf(ClickTpController.getJumps()),"jumps"); sy+=27;
-            setting(g,x,sy,w,"Start delay",ClickTpController.getStartDelay()+" ticks","delay");
-        } else if (selectedModule == Module.THUNDER_CLICKTP) {
-            setting(g,x,sy,w,"Block offset",fmt(ThunderClickTpController.getBlockOffset()),"offset"); sy+=29;
-            setting(g,x,sy,w,"Spoof packets",String.valueOf(ThunderClickTpController.getSpoofs()),"spoofs"); sy+=29;
-            setting(g,x,sy,w,"Ground flag",ThunderClickTpController.isGround()?"ON":"OFF","ground");
-            g.drawString(font,"V — телепорт к выбранному блоку",x+8,y+129,0xFFBDB2D0,false);
-        } else if (selectedModule == Module.ASPECT_RATIO) {
-            setting(g,x,sy,w,"Ratio",fmt(VisualModules.ratio()),"ratio");
-        } else if (selectedModule == Module.STORAGE_ESP) {
-            setting(g,x,sy,w,"Search radius",VisualModules.storageRadius()+" blocks","radius");
-        } else if (selectedModule == Module.WORLD_TWEAKS) {
-            setting(g,x,sy,w,"World time",VisualModules.worldTime()+":00","time");
-        } else {
-            g.drawString(font, description(selectedModule),x+9,sy+5,0xFFD0C7DB,false);
-            g.drawString(font,"Для этого модуля нет дополнительных параметров.",x+9,sy+25,0xFF93899F,false);
-        }
-        g.drawString(font,"Нажми − / + для изменения значения",x+9,height-46,0xFF93899F,false);
+    private int settingsRows() {
+        return switch (selectedModule) {
+            case SPIDER, FLY -> 3;
+            case CLICKTP -> 5;
+            case THUNDER_CLICKTP -> 3;
+            case NAME_TAGS -> 7;
+            case JUMP_CIRCLE -> 3;
+            case PARTICLES -> 3;
+            case STORAGE_ESP -> 2;
+            case WORLD_TWEAKS -> 4;
+            case ASPECT_RATIO -> 1;
+            default -> 1;
+        };
     }
 
-    private void setting(GuiGraphics g,int x,int y,int w,String name,String value,String key) {
-        int h = selectedModule == Module.CLICKTP ? 24 : 26;
-        g.fill(x+7,y,x+w-7,y+h,0xFF292536);
-        g.drawString(font,name,x+13,y+8,0xFFD8D0E2,false);
-        g.fill(x+w-91,y+3,x+w-69,y+h-3,0xFF493A5F);
-        g.fill(x+w-39,y+3,x+w-17,y+h-3,0xFF493A5F);
-        g.drawCenteredString(font,"−",x+w-80,y+6,0xFFFFFFFF);
-        g.drawCenteredString(font,"+",x+w-28,y+6,0xFFFFFFFF);
-        g.drawString(font,value,x+w-155,y+8,0xFFE9DFFF,false);
+    private int settingsHeight() { return 48 + settingsRows() * 29 + 24; }
+
+    private void renderSettings(GuiGraphics g, int mx, int my) {
+        int w = Math.min(350, width - 24);
+        int h = Math.min(settingsHeight(), height - 48);
+        int x = width - w - 12, y = Math.max(34, height - h - 28);
+        g.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x88000000);
+        g.fill(x, y, x + w, y + h, 0xF01B1826);
+        g.fill(x, y, x + w, y + 29, 0xFF342844);
+        g.fill(x, y, x + 3, y + h, 0xFFB68CFF);
+        g.drawString(font, moduleName(selectedModule) + "  /  SETTINGS", x + 10, y + 10, 0xFFF4ECFF, false);
+        g.drawString(font, "×", x + w - 18, y + 9, 0xFFFFFFFF, false);
+        int sy = y + 36;
+        if (selectedModule == Module.SPIDER) {
+            setting(g,x,sy,w,"Mode",SpiderClient.getMode().displayName()); sy+=29;
+            setting(g,x,sy,w,"Motion",fmt(SpiderClient.getMotion())); sy+=29;
+            setting(g,x,sy,w,"Jump height",fmt(SpiderClient.getJumpHeight()));
+        } else if (selectedModule == Module.FLY) {
+            setting(g,x,sy,w,"Fly mode",SpiderClient.getFlyMode().label()); sy+=29;
+            setting(g,x,sy,w,"Horizontal",fmt(SpiderClient.getFlySpeed())); sy+=29;
+            setting(g,x,sy,w,"Vertical",fmt(SpiderClient.getVerticalSpeed()));
+        } else if (selectedModule == Module.CLICKTP) {
+            setting(g,x,sy,w,"Range",String.valueOf((int)ClickTpController.getRange())); sy+=29;
+            setting(g,x,sy,w,"Cooldown",ClickTpController.getCooldown()+" ticks"); sy+=29;
+            setting(g,x,sy,w,"Blink",ClickTpController.getLagAfter()+" ticks"); sy+=29;
+            setting(g,x,sy,w,"Jumps",String.valueOf(ClickTpController.getJumps())); sy+=29;
+            setting(g,x,sy,w,"Start delay",ClickTpController.getStartDelay()+" ticks");
+        } else if (selectedModule == Module.THUNDER_CLICKTP) {
+            setting(g,x,sy,w,"Block offset",fmt(ThunderClickTpController.getBlockOffset())); sy+=29;
+            setting(g,x,sy,w,"Spoof packets",String.valueOf(ThunderClickTpController.getSpoofs())); sy+=29;
+            setting(g,x,sy,w,"Ground flag",ThunderClickTpController.isGround()?"ON":"OFF");
+        } else if (selectedModule == Module.NAME_TAGS) {
+            setting(g,x,sy,w,"Show health",VisualModules.nameHealth()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Show distance",VisualModules.nameDistance()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Background",VisualModules.nameBackground()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Text scale",fmt(VisualModules.nameScale())); sy+=29;
+            setting(g,x,sy,w,"Max distance",VisualModules.nameRange()+" blocks"); sy+=29;
+            setting(g,x,sy,w,"Name color",colorName(VisualModules.nameColor())); sy+=29;
+            setting(g,x,sy,w,"Info color",colorName(VisualModules.nameInfoColor()));
+        } else if (selectedModule == Module.JUMP_CIRCLE) {
+            setting(g,x,sy,w,"Particle",particleName(VisualModules.jumpParticle())); sy+=29;
+            setting(g,x,sy,w,"Ring particles",String.valueOf(VisualModules.jumpCount())); sy+=29;
+            setting(g,x,sy,w,"Ring radius",fmt(VisualModules.jumpRadius()));
+        } else if (selectedModule == Module.PARTICLES) {
+            setting(g,x,sy,w,"Particle type",particleName(VisualModules.particleType())); sy+=29;
+            setting(g,x,sy,w,"Density",String.valueOf(VisualModules.particleDensity())); sy+=29;
+            setting(g,x,sy,w,"Radius",fmt(VisualModules.particleRadius()));
+        } else if (selectedModule == Module.STORAGE_ESP) {
+            setting(g,x,sy,w,"Search radius",VisualModules.storageRadius()+" blocks"); sy+=29;
+            setting(g,x,sy,w,"ESP color",colorName(VisualModules.storageColor()));
+        } else if (selectedModule == Module.WORLD_TWEAKS) {
+            setting(g,x,sy,w,"Time",String.format(java.util.Locale.ROOT,"%02d:00",VisualModules.worldTime())); sy+=29;
+            setting(g,x,sy,w,"Weather",weatherName(VisualModules.worldWeather())); sy+=29;
+            setting(g,x,sy,w,"Gamma override",VisualModules.gammaOverride()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Gamma",fmt(VisualModules.worldGamma()));
+        } else if (selectedModule == Module.ASPECT_RATIO) {
+            setting(g,x,sy,w,"Ratio",fmt(VisualModules.ratio()));
+        } else {
+            g.drawString(font, description(selectedModule),x+9,sy+5,0xFFD0C7DB,false);
+        }
+        g.drawString(font,"− / +  •  нажми по строке для переключения",x+9,y+h-15,0xFF93899F,false);
     }
+
+    private void setting(GuiGraphics g,int x,int y,int w,String name,String value) {
+        g.fill(x+7,y,x+w-7,y+25,0xFF292536);
+        g.drawString(font,name,x+13,y+8,0xFFD8D0E2,false);
+        g.fill(x+w-91,y+3,x+w-69,y+22,0xFF493A5F);
+        g.fill(x+w-39,y+3,x+w-17,y+22,0xFF493A5F);
+        g.drawCenteredString(font,"−",x+w-80,y+7,0xFFFFFFFF);
+        g.drawCenteredString(font,"+",x+w-28,y+7,0xFFFFFFFF);
+        g.drawString(font,value,x+w-158,y+8,0xFFE9DFFF,false);
+    }
+
+    private String particleName(int id) { return switch(id) {
+        case 1 -> "Flame"; case 2 -> "Soul"; case 3 -> "Portal";
+        case 4 -> "Heart"; case 5 -> "Enchant"; default -> "End Rod";
+    }; }
+    private String colorName(int color) { return switch(color) {
+        case 0xFFFF5B6E -> "Red"; case 0xFFFFB347 -> "Orange"; case 0xFFFFFF66 -> "Yellow";
+        case 0xFF62E6A7 -> "Green"; case 0xFF61C7FF -> "Blue"; case 0xFFB68CFF -> "Purple";
+        default -> "White";
+    }; }
+    private String weatherName(int id) { return switch(id) {
+        case 1 -> "Clear"; case 2 -> "Rain"; case 3 -> "Thunder"; default -> "Server";
+    }; }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         int mx=(int)event.x(), my=(int)event.y(), button=event.button();
