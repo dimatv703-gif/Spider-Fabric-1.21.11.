@@ -129,9 +129,42 @@ public final class ThunderGuiScreen extends Screen {
         g.disableScissor();
     }
 
-    private java.util.List<GuiSetting> visualSettings(Module module) {
+    private java.util.List<GuiSetting> moduleSettings(Module module) {
         java.util.ArrayList<GuiSetting> out = new java.util.ArrayList<>();
         switch (module) {
+            case SPIDER -> {
+                out.add(modeSetting("Mode",SpiderClient.getMode().displayName(),SpiderClient::cycleMode));
+                out.add(sliderSetting("Motion",fmt(SpiderClient.getMotion()),SpiderClient.getMotion(),.05,.8,
+                        v -> SpiderClient.changeMotion((float)(v-SpiderClient.getMotion()))));
+                out.add(sliderSetting("Jump height",fmt(SpiderClient.getJumpHeight()),SpiderClient.getJumpHeight(),.42,.6,
+                        v -> SpiderClient.changeJumpHeight((float)(v-SpiderClient.getJumpHeight()))));
+            }
+            case FLY -> {
+                out.add(modeSetting("Mode",SpiderClient.getFlyMode().label(),SpiderClient::cycleFlyMode));
+                out.add(sliderSetting("Horizontal",fmt(SpiderClient.getFlySpeed()),SpiderClient.getFlySpeed(),.1,2,
+                        v -> SpiderClient.changeFlySpeed(v-SpiderClient.getFlySpeed())));
+                out.add(sliderSetting("Vertical",fmt(SpiderClient.getVerticalSpeed()),SpiderClient.getVerticalSpeed(),.1,2,
+                        v -> SpiderClient.changeVerticalSpeed(v-SpiderClient.getVerticalSpeed())));
+            }
+            case CLICKTP -> {
+                out.add(sliderSetting("Range",String.valueOf((int)ClickTpController.getRange()),ClickTpController.getRange(),10,500,
+                        v -> ClickTpController.setRange(v)));
+                out.add(sliderSetting("Cooldown",ClickTpController.getCooldown()+"t",ClickTpController.getCooldown(),0,120,
+                        v -> ClickTpController.setCooldown((int)Math.round(v))));
+                out.add(sliderSetting("Blink",ClickTpController.getLagAfter()+"t",ClickTpController.getLagAfter(),0,120,
+                        v -> ClickTpController.setLagAfter((int)Math.round(v))));
+                out.add(sliderSetting("Jumps",String.valueOf(ClickTpController.getJumps()),ClickTpController.getJumps(),1,10,
+                        v -> ClickTpController.setJumps((int)Math.round(v))));
+                out.add(sliderSetting("Start delay",ClickTpController.getStartDelay()+"t",ClickTpController.getStartDelay(),0,20,
+                        v -> ClickTpController.setStartDelay((int)Math.round(v))));
+            }
+            case THUNDER_CLICKTP -> {
+                out.add(sliderSetting("Block offset",fmt(ThunderClickTpController.getBlockOffset()),ThunderClickTpController.getBlockOffset(),-1,1,
+                        v -> ThunderClickTpController.changeBlockOffset((float)(v-ThunderClickTpController.getBlockOffset()))));
+                out.add(sliderSetting("Spoof packets",String.valueOf(ThunderClickTpController.getSpoofs()),ThunderClickTpController.getSpoofs(),0,40,
+                        v -> ThunderClickTpController.changeSpoofs((int)Math.round(v)-ThunderClickTpController.getSpoofs())));
+                out.add(toggleSetting("Ground flag",ThunderClickTpController.isGround(),ThunderClickTpController::toggleGround));
+            }
             case NAME_TAGS -> {
                 out.add(toggleSetting("Health", VisualModules.nameHealth(), VisualModules::toggleNameHealth));
                 out.add(toggleSetting("Distance", VisualModules.nameDistance(), VisualModules::toggleNameDistance));
@@ -276,6 +309,13 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     private double[] visualSliderRange(Module module, int index) {
+        if (module == Module.SPIDER) return index==1?new double[]{.05,.8}:new double[]{.42,.6};
+        if (module == Module.FLY) return new double[]{.1,2};
+        if (module == Module.CLICKTP) return switch(index) {
+            case 0 -> new double[]{10,500}; case 1,2 -> new double[]{0,120};
+            case 3 -> new double[]{1,10}; default -> new double[]{0,20};
+        };
+        if (module == Module.THUNDER_CLICKTP) return index==0?new double[]{-1,1}:new double[]{0,40};
         if (module == Module.NAME_TAGS) return index==4?new double[]{.5,1.5}:new double[]{8,256};
         if (module == Module.JUMP_CIRCLE) return index==1?new double[]{12,96}:new double[]{.25,2.5};
         if (module == Module.PARTICLES) return index==1?new double[]{1,12}:new double[]{.25,4};
