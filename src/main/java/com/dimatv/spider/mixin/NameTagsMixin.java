@@ -12,10 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EntityRenderer.class)
 public abstract class NameTagsMixin {
     @Inject(method = "shouldShowName", at = @At("HEAD"), cancellable = true)
-    private void banclient$showPlayerNames(Entity entity, double distanceSquared,
-                                           CallbackInfoReturnable<Boolean> cir) {
-        if (VisualModules.nameTags() && entity instanceof Player) {
-            cir.setReturnValue(true);
-        }
+    private void banclient$hideVanillaPlayerNames(Entity entity, double distanceSquared,
+                                                  CallbackInfoReturnable<Boolean> cir) {
+        // BanClient renders its configurable tags in AFTER_ENTITIES. Hide vanilla
+        // player labels while our module is enabled to avoid duplicate nameplates.
+        if (VisualModules.nameTags() && entity instanceof Player) cir.setReturnValue(false);
     }
 }
