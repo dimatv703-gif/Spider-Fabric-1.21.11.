@@ -63,7 +63,7 @@ public final class VisualModules {
         animationOffHand = bool(j,"animationOffHand",true);
         ratio=(float)clamp(number(j,"visualRatio",1.78),.5,3);
         worldTime=(int)clamp(number(j,"visualWorldTime",21),0,23);
-        bedRadius=(int)clamp(number(j,"visualBedRadius",8),4,32);
+        bedRadius=(int)clamp(number(j,"visualBedRadius",8),4,16);
         nameHealth=bool(j,"nameHealth",true); nameDistance=bool(j,"nameDistance",true);
         nameBackground=bool(j,"nameBackground",true);
         namePing=bool(j,"namePing",false); nameGamemode=bool(j,"nameGamemode",false);
@@ -160,7 +160,7 @@ public final class VisualModules {
 
     public static void changeRatio(float d){ratio=(float)clamp(ratio+d,.5,3);changed();}
     public static void changeWorldTime(int d){worldTime=clampInt(worldTime+d,0,23);changed();}
-    public static void changeBedRadius(int d){bedRadius=clampInt(bedRadius+d,4,32);BED_CACHE.clear();changed();}
+    public static void changeBedRadius(int d){bedRadius=clampInt(bedRadius+d,4,16);BED_CACHE.clear();changed();}
     public static void toggleNameHealth(){nameHealth=!nameHealth;changed();}
     public static void toggleNameDistance(){nameDistance=!nameDistance;changed();}
     public static void toggleNameBackground(){nameBackground=!nameBackground;changed();}
