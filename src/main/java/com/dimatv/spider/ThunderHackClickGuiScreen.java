@@ -166,43 +166,41 @@ public final class ThunderHackClickGuiScreen extends Screen {
         int w = uiWidth(), h = uiHeight();
         int mx = (int)uiX(mouseX), my = (int)uiY(mouseY);
 
-        g.fill(10, 8, w - 10, 32, 0xA91A1724);
+        BanGuiRender.roundedOutline(g, 10, 8, w - 20, 24, 7, 0xA95A526C, 0xA91A1724);
         g.fill(10, 8, 13, 32, 0xFFB68CFF);
-        g.drawString(font, "Banclient beta", 22, 16, 0xFFF1E9FF, true);
+        BanGuiRender.drawString(g, font, "Banclient beta", 22, 16, 0xFFF1E9FF, true);
         int editorX = w - 208;
-        drawPill(g, editorX, 10, editorX + 88, 29, mx >= editorX && mx <= editorX + 88 && my >= 10 && my <= 29 ? 0xC45A477A : 0x96342A45);
-        g.drawString(font, "HUD EDITOR", editorX + 8, 16, 0xFFF3E9FF, true);
-        drawPill(g, w - 108, 10, w - 80, 29, 0xA9342A45);
-        g.drawCenteredString(font, "−", w - 94, 16, 0xFFF3E9FF);
-        drawPill(g, w - 74, 10, w - 46, 29, 0xA9342A45);
-        g.drawCenteredString(font, "+", w - 60, 16, 0xFFF3E9FF);
-        g.drawString(font, Math.round(guiScale * 100) + "%", w - 42, 16, 0xFFD8CDEB, true);
+        drawRounded(g, editorX, 10, editorX + 88, 29, mx >= editorX && mx <= editorX + 88 && my >= 10 && my <= 29 ? 0xC45A477A : 0x96342A45);
+        BanGuiRender.drawString(g, font, "HUD EDITOR", editorX + 8, 16, 0xFFF3E9FF, true);
+        drawRounded(g, w - 108, 10, w - 80, 29, 0xA9342A45);
+        BanGuiRender.drawCenteredString(g, font, "−", w - 94, 16, 0xFFF3E9FF);
+        drawRounded(g, w - 74, 10, w - 46, 29, 0xA9342A45);
+        BanGuiRender.drawCenteredString(g, font, "+", w - 60, 16, 0xFFF3E9FF);
+        BanGuiRender.drawString(g, font, Math.round(guiScale * 100) + "%", w - 42, 16, 0xFFD8CDEB, true);
 
         if (w >= 820) {
             for (ThunderHackGuiPort.Category category : categories) category.render(g, font, mx, my);
         } else {
-            drawPill(g, SIDEBAR_X, 40, SIDEBAR_X + SIDEBAR_WIDTH, h - 12, 0x8E171522);
+            drawRounded(g, SIDEBAR_X, 40, SIDEBAR_X + SIDEBAR_WIDTH, h - 12, 0x8E171522);
             g.fill(SIDEBAR_X, 40, SIDEBAR_X + 2, h - 12, 0xB851445F);
-            g.drawString(font, "CATEGORIES", SIDEBAR_X + 10, 49, 0xFF9D92AE, true);
+            BanGuiRender.drawString(g, font, "CATEGORIES", SIDEBAR_X + 10, 49, 0xFF9D92AE, true);
             for (int i = 0; i < CATEGORY_NAMES.length; i++) {
                 int y = 66 + i * 31;
                 boolean active = i == selectedCategory;
                 boolean hover = mx >= SIDEBAR_X + 5 && mx <= SIDEBAR_X + SIDEBAR_WIDTH - 5 && my >= y && my <= y + 25;
-                if (active || hover) drawPill(g, SIDEBAR_X + 5, y, SIDEBAR_X + SIDEBAR_WIDTH - 5, y + 25, active ? 0xC43B304D : 0x8C2C2837);
+                if (active || hover) drawRounded(g, SIDEBAR_X + 5, y, SIDEBAR_X + SIDEBAR_WIDTH - 5, y + 25, active ? 0xC43B304D : 0x8C2C2837);
                 if (active) g.fill(SIDEBAR_X + 5, y + 4, SIDEBAR_X + 8, y + 21, 0xFFB68CFF);
-                g.drawString(font, CATEGORY_NAMES[i], SIDEBAR_X + 15, y + 9, active ? 0xFFF3E9FF : 0xFFB8B0C4, true);
+                BanGuiRender.drawString(g, font, CATEGORY_NAMES[i], SIDEBAR_X + 15, y + 9, active ? 0xFFF3E9FF : 0xFFB8B0C4, true);
             }
             categories.get(selectedCategory).render(g, font, mx, my);
         }
-        g.drawString(font, "ЛКМ — toggle  •  ПКМ — settings  •  СКМ — bind  •  колесо — scroll", 12, h - 9, 0xFFAAA0BA, true);
+        BanGuiRender.drawString(g, font, "ЛКМ — toggle  •  ПКМ — settings  •  СКМ — bind  •  колесо — scroll", 12, h - 9, 0xFFAAA0BA, true);
         g.pose().popMatrix();
         super.render(g, mouseX, mouseY, delta);
     }
 
-    private static void drawPill(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
-        int radius = Math.max(2, Math.min(7, (y2 - y1) / 2));
-        g.fill(x1 + radius, y1, x2 - radius, y2, color);
-        g.fill(x1, y1 + radius, x2, y2 - radius, color);
+    private static void drawRounded(GuiGraphics g, int x1, int y1, int x2, int y2, int color) {
+        BanGuiRender.roundedRect(g, x1, y1, x2 - x1, y2 - y1, 5, color);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
