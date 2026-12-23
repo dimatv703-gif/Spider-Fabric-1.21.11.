@@ -19,13 +19,14 @@ public final class HudEditorScreen extends Screen {
                 0x337A50FF, 0x9910101A);
         BanGuiRender.roundedRect(g, 22, 18, 7, 18, 3, 0xFF00C8FF);
         g.drawString(font, "BanClient  /  HUD EDITOR", 38, 22, 0xFFFFFFFF, false);
-        g.drawString(font, "ЛКМ — перемещение   •   Колесо — размер   •   ESC — выход",
+        g.drawString(font, "ЛКМ — двигать   •   ПКМ — вкл/выкл   •   Колесо — размер   •   ESC — выход",
                 Math.max(220, width - 350), 22, 0xFF9090A8, false);
         HudManager.renderEditor(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, delta);
     }
 
     @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (event.button() == 1 && HudManager.toggleAt(event.x(), event.y())) return true;
         if (event.button() == 0 && HudManager.beginDrag(event.x(), event.y())) return true;
         return super.mouseClicked(event, doubleClick);
     }
