@@ -93,6 +93,7 @@ public final class SpiderClient implements ClientModInitializer {
 
             LocalPlayer player = client.player;
             if (player != null) ClickTpController.tick(player);
+            VisualModules.tick(player);
             if (player == null || client.level == null || client.screen != null) return;
             if (spiderEnabled) {
                 switch (mode) {
@@ -145,6 +146,7 @@ public final class SpiderClient implements ClientModInitializer {
                     verticalSpeed = clamp(number(j, "verticalSpeed", 0.42), .1, 2.0);
                     ClickTpController.loadSettings(j);
                     ThunderClickTpController.loadSettings(j);
+                    VisualModules.load(j);
                 }
             }
         } catch (Exception e) {
@@ -180,6 +182,7 @@ public final class SpiderClient implements ClientModInitializer {
             j.addProperty("verticalSpeed", verticalSpeed);
             ClickTpController.saveSettings(j);
             ThunderClickTpController.saveSettings(j);
+            VisualModules.save(j);
             Files.createDirectories(CONFIG.getParent());
             Files.writeString(CONFIG, GSON.toJson(j));
         } catch (Exception e) {
