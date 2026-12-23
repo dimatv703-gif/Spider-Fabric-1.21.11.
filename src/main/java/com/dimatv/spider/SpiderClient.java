@@ -65,7 +65,7 @@ public final class SpiderClient implements ClientModInitializer {
     private static int vulcanTicks, vulcanStage;
     private static boolean requiresStop;
     private static boolean thunderClickTpEnabled;
-    private static final String[] BINDABLE_MODULES = {"spider","fly","airwalk","clicktp","thunder_clicktp","animations","aspect_ratio","jump_circle","name_tags","particles","storage_esp","world_tweaks"};
+    private static final String[] BINDABLE_MODULES = {"spider","fly","airwalk","clicktp","thunder_clicktp","animations","aspect_ratio","jump_circle","name_tags","particles","bed_esp","world_tweaks"};
     private static final Map<String,Integer> MODULE_BIND_CODES = new LinkedHashMap<>();
     private static final Map<String,KeyMapping> MODULE_BINDINGS = new LinkedHashMap<>();
 
@@ -279,7 +279,7 @@ public final class SpiderClient implements ClientModInitializer {
             case "jump_circle" -> VisualModules.toggle("jump");
             case "name_tags" -> VisualModules.toggle("nametags");
             case "particles" -> VisualModules.toggle("particles");
-            case "storage_esp" -> VisualModules.toggle("storage");
+            case "bed_esp" -> VisualModules.toggle("bedesp");
             case "world_tweaks" -> VisualModules.toggle("world");
         }
     }
