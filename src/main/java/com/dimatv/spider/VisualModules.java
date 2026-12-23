@@ -184,7 +184,7 @@ public final class VisualModules {
         if (snapshotLevel != level) {
             // A dimension/world change invalidates snapshots and cached block positions.
             oldRain=-1; oldThunder=-1; oldDayTime=Long.MIN_VALUE;
-            STORAGE_CACHE.clear();
+            BED_CACHE.clear();
             wasGrounded = false;
             snapshotLevel=level;
         }
