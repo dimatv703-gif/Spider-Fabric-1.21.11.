@@ -19,6 +19,10 @@ public final class ThunderGuiScreen extends Screen {
         SPIDER, FLY, AIRWALK, CLICKTP, THUNDER_CLICKTP,
         ANIMATIONS, ASPECT_RATIO, JUMP_CIRCLE, NAME_TAGS, PARTICLES, STORAGE_ESP, WORLD_TWEAKS
     }
+    private enum SettingKind { TOGGLE, SLIDER, MODE, COLOR }
+    private record GuiSetting(String name, String value, SettingKind kind, double progress,
+                              int picker, Runnable action, java.util.function.DoubleConsumer update) {}
+
     private static final Category[] CATEGORIES = Category.values();
     private static final int[] ACCENTS = {0xFFB68CFF, 0xFF9D83E8, 0xFF83B7FF, 0xFFB18AE6};
     private static final int[] scroll = new int[4];
@@ -124,9 +128,175 @@ public final class ThunderGuiScreen extends Screen {
         g.disableScissor();
     }
 
+    private java.util.List<GuiSetting> visualSettings(Module module) {
+        java.util.ArrayList<GuiSetting> out = new java.util.ArrayList<>();
+        switch (module) {
+            case NAME_TAGS -> {
+                out.add(toggleSetting("Health", VisualModules.nameHealth(), VisualModules::toggleNameHealth));
+                out.add(toggleSetting("Distance", VisualModules.nameDistance(), VisualModules::toggleNameDistance));
+                out.add(toggleSetting("Background", VisualModules.nameBackground(), VisualModules::toggleNameBackground));
+                out.add(sliderSetting("Scale", fmt(VisualModules.nameScale()), VisualModules.nameScale(), .5, 1.5,
+                        v -> VisualModules.changeNameScale((float)(v-VisualModules.nameScale()))));
+                out.add(sliderSetting("Range", VisualModules.nameRange()+"b", VisualModules.nameRange(), 8, 256,
+                        v -> VisualModules.changeNameRange((int)Math.round(v)-VisualModules.nameRange())));
+                out.add(colorSetting("Name color", colorName(VisualModules.nameColor()), 1));
+                out.add(colorSetting("Info color", colorName(VisualModules.nameInfoColor()), 2));
+            }
+            case JUMP_CIRCLE -> {
+                out.add(modeSetting("Particle", particleName(VisualModules.jumpParticle()), VisualModules::cycleJumpParticle));
+                out.add(sliderSetting("Count", String.valueOf(VisualModules.jumpCount()), VisualModules.jumpCount(), 12, 96,
+                        v -> VisualModules.changeJumpCount((int)Math.round(v)-VisualModules.jumpCount())));
+                out.add(sliderSetting("Radius", fmt(VisualModules.jumpRadius()), VisualModules.jumpRadius(), .25, 2.5,
+                        v -> VisualModules.changeJumpRadius((float)(v-VisualModules.jumpRadius()))));
+                out.add(colorSetting("Ring color", colorName(VisualModules.jumpColor()), 3));
+            }
+            case PARTICLES -> {
+                out.add(modeSetting("Type", particleName(VisualModules.particleType()), VisualModules::cycleParticleType));
+                out.add(sliderSetting("Density", String.valueOf(VisualModules.particleDensity()), VisualModules.particleDensity(), 1, 12,
+                        v -> VisualModules.changeParticleDensity((int)Math.round(v)-VisualModules.particleDensity())));
+                out.add(sliderSetting("Radius", fmt(VisualModules.particleRadius()), VisualModules.particleRadius(), .25, 4,
+                        v -> VisualModules.changeParticleRadius((float)(v-VisualModules.particleRadius()))));
+            }
+            case STORAGE_ESP -> {
+                out.add(sliderSetting("Radius", VisualModules.storageRadius()+"b", VisualModules.storageRadius(), 4, 16,
+                        v -> VisualModules.changeStorageRadius((int)Math.round(v)-VisualModules.storageRadius())));
+                out.add(toggleSetting("Chests", VisualModules.storageChests(), VisualModules::toggleStorageChests));
+                out.add(toggleSetting("Barrels", VisualModules.storageBarrels(), VisualModules::toggleStorageBarrels));
+                out.add(toggleSetting("Shulkers", VisualModules.storageShulkers(), VisualModules::toggleStorageShulkers));
+                out.add(toggleSetting("Utility", VisualModules.storageUtility(), VisualModules::toggleStorageUtility));
+                out.add(colorSetting("ESP color", colorName(VisualModules.storageColor()), 4));
+            }
+            case WORLD_TWEAKS -> {
+                out.add(sliderSetting("Time", String.format(java.util.Locale.ROOT,"%02d:00",VisualModules.worldTime()),
+                        VisualModules.worldTime(), 0, 23,
+                        v -> VisualModules.changeWorldTime((int)Math.round(v)-VisualModules.worldTime())));
+                out.add(modeSetting("Weather", weatherName(VisualModules.worldWeather()), VisualModules::cycleWorldWeather));
+                out.add(toggleSetting("Gamma", VisualModules.gammaOverride(), VisualModules::toggleGammaOverride));
+                out.add(sliderSetting("Gamma level", fmt(VisualModules.worldGamma()), VisualModules.worldGamma(), .5, 1,
+                        v -> VisualModules.changeWorldGamma(v-VisualModules.worldGamma())));
+                out.add(toggleSetting("Fog tint", VisualModules.worldTintEnabled(), VisualModules::toggleWorldTint));
+                out.add(colorSetting("Tint color", colorName(VisualModules.worldTint()), 5));
+                out.add(sliderSetting("Strength", fmt(VisualModules.worldTintStrength()), VisualModules.worldTintStrength(), 0, 1,
+                        v -> VisualModules.changeWorldTintStrength((float)(v-VisualModules.worldTintStrength()))));
+            }
+            case ANIMATIONS -> {
+                out.add(toggleSetting("Main hand", VisualModules.animationMainHand(), VisualModules::toggleAnimationMainHand));
+                out.add(toggleSetting("Off hand", VisualModules.animationOffHand(), VisualModules::toggleAnimationOffHand));
+            }
+            case ASPECT_RATIO -> out.add(sliderSetting("Ratio", fmt(VisualModules.ratio()), VisualModules.ratio(), .5, 3,
+                    v -> VisualModules.changeRatio((float)(v-VisualModules.ratio()))));
+            default -> { }
+        }
+        return out;
+    }
+
+    private GuiSetting toggleSetting(String name, boolean value, Runnable action) {
+        return new GuiSetting(name, value ? "ON" : "OFF", SettingKind.TOGGLE, value ? 1 : 0, 0, action, null);
+    }
+    private GuiSetting modeSetting(String name, String value, Runnable action) {
+        return new GuiSetting(name, value, SettingKind.MODE, 0, 0, action, null);
+    }
+    private GuiSetting colorSetting(String name, String value, int picker) {
+        return new GuiSetting(name, value, SettingKind.COLOR, 0, picker, null, null);
+    }
+    private GuiSetting sliderSetting(String name, String value, double current, double min, double max,
+                                     java.util.function.DoubleConsumer update) {
+        return new GuiSetting(name, value, SettingKind.SLIDER,
+                Math.max(0, Math.min(1, (current-min)/(max-min))), 0, null, update);
+    }
+
+    private void renderVisualSetting(GuiGraphics g, int x, int y, int w, GuiSetting setting) {
+        g.fill(x+9,y,x+w-9,y+25,0xFF252230);
+        g.drawString(font,setting.name(),x+14,y+8,0xFFD8D0E2,false);
+        switch (setting.kind()) {
+            case TOGGLE -> {
+                int sx=x+w-43, sy=y+5;
+                g.fill(sx,sy,sx+28,sy+15,setting.progress()>0?0xFF7659A0:0xFF514D5A);
+                g.fill(sx+(setting.progress()>0?15:2),sy+2,sx+(setting.progress()>0?26:13),sy+13,0xFFF3EFFF);
+            }
+            case MODE -> {
+                g.drawString(font,setting.value(),x+w-88,y+8,0xFFE9DFFF,false);
+                g.drawString(font,"›",x+w-20,y+7,0xFFBBA9D7,false);
+            }
+            case SLIDER -> {
+                g.drawString(font,setting.value(),x+w-83,y+3,0xFFE9DFFF,false);
+                int left=x+w-82, right=x+w-12, trackY=y+19;
+                g.fill(left,trackY,right,trackY+3,0xFF514D5A);
+                int knob=left+(int)Math.round((right-left)*setting.progress());
+                g.fill(left,trackY,knob,trackY+3,0xFFB68CFF);
+                g.fill(knob-3,trackY-2,knob+3,trackY+5,0xFFEAD9FF);
+            }
+            case COLOR -> {
+                g.drawString(font,setting.value(),x+w-84,y+8,0xFFE9DFFF,false);
+                g.fill(x+w-24,y+5,x+w-12,y+18,currentPickerColorFor(setting.picker()));
+            }
+        }
+    }
+
+    private int currentPickerColorFor(int picker) {
+        return switch(picker) {
+            case 1 -> VisualModules.nameColor(); case 2 -> VisualModules.nameInfoColor();
+            case 3 -> VisualModules.jumpColor(); case 4 -> VisualModules.storageColor();
+            case 5 -> VisualModules.worldTint(); default -> 0xFFFFFFFF;
+        };
+    }
+
+    private boolean handleVisualSettingClick(int mx, int my, int x, int top, int w, boolean draggingSlider) {
+        java.util.List<GuiSetting> defs = visualSettings(selectedModule);
+        int index = (my - (top + 3)) / 29;
+        if (index < 0 || index >= defs.size()) return false;
+        GuiSetting setting = defs.get(index);
+        if (setting.kind() == SettingKind.COLOR) {
+            if (!draggingSlider) colorPicker = setting.picker();
+            return true;
+        }
+        if (setting.kind() == SettingKind.TOGGLE || setting.kind() == SettingKind.MODE) {
+            if (!draggingSlider && setting.action() != null) setting.action().run();
+            return true;
+        }
+        if (setting.kind() == SettingKind.SLIDER && setting.update() != null) {
+            int left=x+w-82, right=x+w-12;
+            double progress=Math.max(0,Math.min(1,(double)(mx-left)/(right-left)));
+            double minMax[] = visualSliderRange(selectedModule,index);
+            setting.update().accept(minMax[0]+progress*(minMax[1]-minMax[0]));
+            return true;
+        }
+        return false;
+    }
+
+    private double[] visualSliderRange(Module module, int index) {
+        if (module == Module.NAME_TAGS) return index==3?new double[]{.5,1.5}:new double[]{8,256};
+        if (module == Module.JUMP_CIRCLE) return index==1?new double[]{12,96}:new double[]{.25,2.5};
+        if (module == Module.PARTICLES) return index==1?new double[]{1,12}:new double[]{.25,4};
+        if (module == Module.STORAGE_ESP) return new double[]{4,16};
+        if (module == Module.WORLD_TWEAKS) return switch(index) {
+            case 0 -> new double[]{0,23}; case 3 -> new double[]{.5,1}; default -> new double[]{0,1};
+        };
+        if (module == Module.ASPECT_RATIO) return new double[]{.5,3};
+        return new double[]{0,1};
+    }
+
     private int renderInlineSettings(GuiGraphics g, int mx, int my, int x, int top, int w, int clipBottom, Module module) {
+        java.util.List<GuiSetting> visual = visualSettings(module);
+        if (!visual.isEmpty()) {
+            int rows = visual.size();
+            int panelBottom = Math.min(clipBottom - 3, top + rows * 29 + (colorPicker == 0 ? 5 : 29));
+            g.fill(x + 6, top, x + w - 6, panelBottom, 0xFF191622);
+            g.fill(x + 6, top, x + 8, panelBottom, 0xFF8F70C4);
+            for (int i=0;i<visual.size();i++) renderVisualSetting(g,x,top+3+i*29,w,visual.get(i));
+            if (colorPicker != 0) {
+                int py = top + rows * 29 + 5;
+                for (int i=0;i<PALETTE.length;i++) {
+                    int px=x+10+i*22;
+                    if (px+18>x+w-8) break;
+                    g.fill(px,py,px+18,py+18,PALETTE[i]);
+                    if (PALETTE[i]==currentPickerColor()) g.fill(px-1,py-1,px+19,py,0xFFFFFFFF);
+                }
+            }
+            return top + rows * 29 + (colorPicker == 0 ? 5 : 29);
+        }
         int rows = settingsRows(module);
-        int panelBottom = Math.min(clipBottom - 3, top + rows * 29 + (colorPicker == 0 ? 5 : 55));
+        int panelBottom = Math.min(clipBottom - 3, top + rows * 29 + 5);
         g.fill(x + 6, top, x + w - 6, panelBottom, 0xFF191622);
         g.fill(x + 6, top, x + 8, panelBottom, 0xFF8F70C4);
         int sy = top + 3;
@@ -372,7 +542,11 @@ public final class ThunderGuiScreen extends Screen {
                     if (index >= 0 && index < PALETTE.length) applyPickerColor(PALETTE[index]);
                     return true;
                 }
-                handleSettingClick(mx, my, bounds[0], bounds[1] - 36, bounds[2]);
+                if (!visualSettings(selectedModule).isEmpty()) {
+                    handleVisualSettingClick(mx,my,bounds[0],bounds[1],bounds[2],false);
+                } else {
+                    handleSettingClick(mx, my, bounds[0], bounds[1] - 36, bounds[2]);
+                }
                 return true;
             }
         }
