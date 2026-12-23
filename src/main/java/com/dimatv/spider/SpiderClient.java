@@ -52,7 +52,7 @@ public final class SpiderClient implements ClientModInitializer {
     private static FlyMode flyMode = FlyMode.VANILLA;
     private static int flyTicks;
     private static boolean savedMayfly, savedFlying, abilitySnapshot;
-    private static KeyMapping clickTpKey;
+    private static KeyMapping clickTpKey, thunderClickTpKey;
     private static Mode mode = Mode.VANILLA;
     private static float motion = 0.3f, jumpHeight = 0.55f;
     private static double flySpeed = 0.42, verticalSpeed = 0.42;
@@ -60,6 +60,7 @@ public final class SpiderClient implements ClientModInitializer {
     private static KeyMapping menuKey, spiderKey, flyKey, airWalkKey;
     private static int vulcanTicks, vulcanStage;
     private static boolean requiresStop;
+    private static boolean thunderClickTpEnabled;
 
     @Override
     public void onInitializeClient() {
@@ -69,6 +70,7 @@ public final class SpiderClient implements ClientModInitializer {
         flyKey = register("key.banclient.fly", GLFW.GLFW_KEY_F);
         airWalkKey = register("key.banclient.airwalk", GLFW.GLFW_KEY_H);
         clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.banclient.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
+        thunderClickTpKey = register("key.banclient.thunder_clicktp", GLFW.GLFW_KEY_V);
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { ClickTpController.abort(client.player, true); saveConfig(); });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClickTpController.abort(null, false));
 
@@ -86,6 +88,8 @@ public final class SpiderClient implements ClientModInitializer {
             while (flyKey.consumeClick()) setFlyEnabled(!flyEnabled);
             while (airWalkKey.consumeClick()) setAirWalkEnabled(!airWalkEnabled);
             while (clickTpKey.consumeClick()) { if (clickTpEnabled && client.player != null) ClickTpController.start(client.player); }
+            while (thunderClickTpKey.consumeClick()) { if (ThunderClickTpController.isEnabled()) ThunderClickTpController.teleport(client.player); }
+            ThunderClickTpController.tick();
 
             LocalPlayer player = client.player;
             if (player != null) ClickTpController.tick(player);
@@ -132,6 +136,7 @@ public final class SpiderClient implements ClientModInitializer {
                     flyEnabled = bool(j, "flyEnabled", false);
                     airWalkEnabled = bool(j, "airWalkEnabled", false);
                     clickTpEnabled = bool(j, "clickTpEnabled", false);
+                    thunderClickTpEnabled = bool(j, "thunderClickTpEnabled", false);
                     mode = enumValue(Mode.class, str(j, "spiderMode", "VANILLA"), Mode.VANILLA);
                     flyMode = enumValue(FlyMode.class, str(j, "flyMode", "VANILLA"), FlyMode.VANILLA);
                     motion = (float) clamp(number(j, "motion", 0.3), .05, .8);
@@ -139,6 +144,7 @@ public final class SpiderClient implements ClientModInitializer {
                     flySpeed = clamp(number(j, "flySpeed", 0.42), .1, 2.0);
                     verticalSpeed = clamp(number(j, "verticalSpeed", 0.42), .1, 2.0);
                     ClickTpController.loadSettings(j);
+                    ThunderClickTpController.loadSettings(j);
                 }
             }
         } catch (Exception e) {
@@ -165,6 +171,7 @@ public final class SpiderClient implements ClientModInitializer {
             j.addProperty("flyEnabled", flyEnabled);
             j.addProperty("airWalkEnabled", airWalkEnabled);
             j.addProperty("clickTpEnabled", clickTpEnabled);
+            j.addProperty("thunderClickTpEnabled", thunderClickTpEnabled);
             j.addProperty("spiderMode", mode.name());
             j.addProperty("flyMode", flyMode.name());
             j.addProperty("motion", motion);
@@ -172,6 +179,7 @@ public final class SpiderClient implements ClientModInitializer {
             j.addProperty("flySpeed", flySpeed);
             j.addProperty("verticalSpeed", verticalSpeed);
             ClickTpController.saveSettings(j);
+            ThunderClickTpController.saveSettings(j);
             Files.createDirectories(CONFIG.getParent());
             Files.writeString(CONFIG, GSON.toJson(j));
         } catch (Exception e) {
@@ -242,6 +250,8 @@ public final class SpiderClient implements ClientModInitializer {
 
     public static void saveSettingsFromController(){saveConfig();}
     public static boolean isClickTpEnabled(){return clickTpEnabled;}
+    public static boolean isThunderClickTpEnabled(){return thunderClickTpEnabled;}
+    public static void setThunderClickTpEnabled(boolean value){thunderClickTpEnabled=value; saveConfig();}
     public static void setClickTpEnabled(boolean v){clickTpEnabled=v; if(!v) ClickTpController.abort(Minecraft.getInstance().player, true); saveConfig();}
     public static boolean isEnabled(){return spiderEnabled;}
     public static void setEnabled(boolean v){spiderEnabled=v; saveConfig();}
