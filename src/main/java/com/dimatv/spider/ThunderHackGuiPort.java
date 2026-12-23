@@ -164,17 +164,51 @@ final class ThunderHackGuiPort {
             super(setting); this.getter = getter; this.setter = setter;
         }
 
+        private static float[] rgbToHsv(int color) {
+            float r = ((color >> 16) & 255) / 255f;
+            float g = ((color >> 8) & 255) / 255f;
+            float b = (color & 255) / 255f;
+            float max = Math.max(r, Math.max(g, b));
+            float min = Math.min(r, Math.min(g, b));
+            float delta = max - min;
+            float h = 0f;
+            if (delta != 0f) {
+                if (max == r) h = ((g - b) / delta) % 6f;
+                else if (max == g) h = (b - r) / delta + 2f;
+                else h = (r - g) / delta + 4f;
+                h /= 6f;
+                if (h < 0f) h += 1f;
+            }
+            return new float[]{h, max == 0f ? 0f : delta / max, max};
+        }
+
+        private static int hsvToRgb(float h, float s, float v) {
+            float scaled = (h - (float)Math.floor(h)) * 6f;
+            int sector = (int)scaled;
+            float f = scaled - sector;
+            float p = v * (1f - s), q = v * (1f - f * s), t = v * (1f - (1f - f) * s);
+            float r, g, b;
+            switch (sector % 6) {
+                case 0 -> { r = v; g = t; b = p; }
+                case 1 -> { r = q; g = v; b = p; }
+                case 2 -> { r = p; g = v; b = t; }
+                case 3 -> { r = p; g = q; b = v; }
+                case 4 -> { r = t; g = p; b = v; }
+                default -> { r = v; g = p; b = q; }
+            }
+            return 0xFF000000 | ((int)(r * 255f) << 16) | ((int)(g * 255f) << 8) | (int)(b * 255f);
+        }
+
         @Override float height() { return setting.visible() ? (open ? 72 : 16) : 0; }
 
         private void syncFromColor() {
             int color = getter.get();
-            float[] hsb = java.awt.Color.RGBtoHSB((color >> 16) & 255, (color >> 8) & 255, color & 255, null);
+            float[] hsb = rgbToHsv(color);
             hue = hsb[0]; saturation = hsb[1]; brightness = hsb[2];
         }
 
         private void applyColor() {
-            int rgb = java.awt.Color.HSBtoRGB(hue, saturation, brightness) | 0xFF000000;
-            setter.accept(rgb);
+            setter.accept(hsvToRgb(hue, saturation, brightness) | 0xFF000000);
         }
 
         private void updatePicker(double mx, double my) {
@@ -208,14 +242,14 @@ final class ThunderHackGuiPort {
                 for (int iy = 0; iy < 44; iy += 3) {
                     float bri = 1f - iy / 44f;
                     g.fill(sx + ix, sy + iy, Math.min(right, sx + ix + 3), Math.min(bottom, sy + iy + 3),
-                            java.awt.Color.HSBtoRGB(hue, sat, bri) | 0xFF000000);
+                            hsvToRgb(hue, sat, bri) | 0xFF000000);
                 }
             }
             int hx = (int)(x + width - 22);
             for (int iy = 0; iy < 44; iy += 2) {
                 float h = 1f - iy / 44f;
                 g.fill(hx, sy + iy, hx + 12, Math.min(bottom, sy + iy + 2),
-                        java.awt.Color.HSBtoRGB(h, 1f, 1f) | 0xFF000000);
+                        hsvToRgb(h, 1f, 1f) | 0xFF000000);
             }
             int markerX = sx + Math.round(saturation * (right - sx));
             int markerY = sy + Math.round((1f - brightness) * 44);
