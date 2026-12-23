@@ -19,6 +19,9 @@ import java.util.function.Supplier;
  */
 public final class ThunderHackClickGuiScreen extends Screen {
     private final List<ThunderHackGuiPort.Category> categories = new ArrayList<>();
+    private static final float[] SAVED_X = new float[4], SAVED_Y = new float[4];
+    private static final int[] SAVED_SCROLL = new int[4];
+    private static final boolean[] SAVED_OPEN = {true, true, true, true}, HAS_SAVED_STATE = new boolean[4];
 
     public ThunderHackClickGuiScreen() {
         super(Component.literal("ThunderHack / BanClient"));
@@ -104,15 +107,27 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
         // Four category windows are kept independently draggable. On narrow screens
         // the windows wrap into two columns without changing the module hierarchy.
-        if (compact) {
-            for (int i = 0; i < categories.size(); i++) {
-                // Initial positions are handled by each category's own stored coordinates.
-            }
+        for (int i = 0; i < categories.size(); i++) {
+            ThunderHackGuiPort.Category category = categories.get(i);
+            if (HAS_SAVED_STATE[i]) category.restoreState(SAVED_X[i], SAVED_Y[i], SAVED_SCROLL[i], SAVED_OPEN[i]);
+            category.constrain(width, height);
         }
     }
 
     private ThunderHackGuiPort.Category category(String name, int x, int y, int w, int h) {
         return new ThunderHackGuiPort.Category(name, x, y, w, h);
+    }
+
+    @Override public void removed() {
+        for (int i = 0; i < categories.size() && i < 4; i++) {
+            ThunderHackGuiPort.Category category = categories.get(i);
+            SAVED_X[i] = category.x();
+            SAVED_Y[i] = category.y();
+            SAVED_SCROLL[i] = category.scrollPosition();
+            SAVED_OPEN[i] = category.isOpen();
+            HAS_SAVED_STATE[i] = true;
+        }
+        super.removed();
     }
 
     private ThunderHackGuiPort.ModuleButton module(String name, String id,
