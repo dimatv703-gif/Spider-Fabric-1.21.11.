@@ -283,7 +283,7 @@ final class ThunderHackGuiPort {
         private final ModuleAccess module;
         private final List<AbstractElement> elements = new ArrayList<>();
         private boolean open, binding, visibleOnScreen;
-        private float x, y, width, rowHeight = 44;
+        private float x, y, width, rowHeight = 31;
 
         ModuleButton(ModuleAccess module) { this.module = Objects.requireNonNull(module); }
         boolean matches(String query) { return module.name().toLowerCase(java.util.Locale.ROOT).contains(query); }
@@ -299,26 +299,19 @@ final class ThunderHackGuiPort {
             this.x=x; this.y=y; this.width=width; this.visibleOnScreen = true;
             boolean hover = mx >= x && mx <= x + width && my >= y && my <= y + rowHeight;
             boolean active = module.enabled();
-            // Flat, quiet module rows: state is communicated by a slim accent and switch,
-            // not by nested outlines or glowing 2010s-style cards.
+            // Compact module rows with a single quiet hover surface and a tiny state marker.
             int ix = (int)x, iy = (int)y, iw = (int)width;
-            BanGuiRender.roundedRect(g, ix, iy, iw, (int)rowHeight, 9,
-                    active ? 0xE51A1C2A : hover ? 0xC9161924 : 0xA910121B);
-            if (active) BanGuiRender.roundedRect(g, ix, iy + 8, 2, (int)rowHeight - 16, 1, 0xFF9B7BFF);
-            BanGuiRender.drawString(g, font, module.name(), ix + 13, iy + 8,
-                    active ? 0xFFF7F4FF : 0xFFE0E2EC, false);
-            String desc = module.description();
-            int maxDesc = Math.max(12, iw - 78);
-            while (font.width(desc) > maxDesc && desc.length() > 5) desc = desc.substring(0, desc.length() - 2) + "...";
-            BanGuiRender.drawString(g, font, desc, ix + 13, iy + 23, 0xFF858DA2, false);
+            if (hover || open)
+                BanGuiRender.roundedRect(g, ix, iy, iw, (int)rowHeight, 4,
+                        active ? 0xCC252333 : 0x99212634);
+            BanGuiRender.drawString(g, font, module.name(), ix + 9, iy + 7,
+                    active ? 0xFFF7F4FF : 0xFFD4D8E4, false);
             String bind = binding ? "PRESS KEY" : module.bindName();
             if (!bind.isBlank() && !"-".equals(bind))
-                BanGuiRender.drawString(g, font, bind, ix + 13, iy + 35, 0xFF777F94, false);
-
-            int sx = ix + iw - 43, sy = iy + 12;
-            BanGuiRender.roundedRect(g, sx, sy, 32, 18, 9, active ? 0xFF8C6AE8 : 0xFF343846);
-            BanGuiRender.roundedRect(g, sx + (active ? 17 : 3), sy + 3, 12, 12, 6,
-                    active ? 0xFFFFFFFF : 0xFF9AA1B2);
+                BanGuiRender.drawString(g, font, bind, ix + Math.max(12, iw - font.width(bind) - 25), iy + 8,
+                        0xFF777F94, false);
+            BanGuiRender.roundedRect(g, ix + iw - 12, iy + 11, 5, 5, 3,
+                    active ? 0xFFAA8BFF : 0xFF454B5B);
 
             if (open) {
                 float ey = y + rowHeight + 5;
@@ -399,7 +392,7 @@ final class ThunderHackGuiPort {
                 float rowHeight = 0;
                 for (int col=0; col<columns && i+col<visible.size(); col++)
                     rowHeight = Math.max(rowHeight, visible.get(i+col).height());
-                contentHeight += rowHeight + 10;
+                contentHeight += rowHeight + 5;
             }
             if (visible.isEmpty()) contentHeight = 0;
             scroll = Math.max(0, Math.min(Math.max(0, contentHeight - viewHeight), scroll));
@@ -414,7 +407,7 @@ final class ThunderHackGuiPort {
                     float cx = x + col*(cardWidth+gap);
                     module.render(g, font, mx, my, cx, cy, cardWidth);
                 }
-                cy += rowHeight + 10;
+                cy += rowHeight + 5;
             }
             g.disableScissor();
             if (visible.isEmpty()) {
