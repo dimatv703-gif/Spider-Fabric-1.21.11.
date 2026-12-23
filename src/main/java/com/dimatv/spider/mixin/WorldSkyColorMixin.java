@@ -32,6 +32,6 @@ public abstract class WorldSkyColorMixin {
         int blue = (int)((original & 255) * (1.0f - strength)
                 + (tint & 255) * strength);
 
-        state.skyColor = (red << 16) | (green << 8) | blue;
+        state.skyColor = (original & 0xFF000000) | (red << 16) | (green << 8) | blue;
     }
 }
