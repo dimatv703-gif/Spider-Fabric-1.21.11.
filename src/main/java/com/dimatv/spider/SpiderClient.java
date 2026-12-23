@@ -257,7 +257,7 @@ public final class SpiderClient implements ClientModInitializer {
         p.fallDistance = 0;
     }
 
-    public static void loadGuiState(int[] x, int[] y, int[] scroll) {
+    public static void loadGuiState(int[] x, int[] y, int[] scroll, boolean[] collapsed) {
         try {
             if (!Files.exists(CONFIG)) return;
             JsonObject j = GSON.fromJson(Files.readString(CONFIG), JsonObject.class);
@@ -265,6 +265,7 @@ public final class SpiderClient implements ClientModInitializer {
             readGuiArray(j, "guiWindowX", x);
             readGuiArray(j, "guiWindowY", y);
             readGuiArray(j, "guiScroll", scroll);
+            readGuiBooleanArray(j, "guiCollapsed", collapsed);
         } catch (Exception e) {
             System.err.println("[BanClient] Could not load GUI layout: " + e.getMessage());
         }
@@ -278,13 +279,14 @@ public final class SpiderClient implements ClientModInitializer {
         }
     }
 
-    public static void saveGuiState(int[] x, int[] y, int[] scroll) {
+    public static void saveGuiState(int[] x, int[] y, int[] scroll, boolean[] collapsed) {
         try {
             JsonObject j = Files.exists(CONFIG) ? GSON.fromJson(Files.readString(CONFIG), JsonObject.class) : new JsonObject();
             if (j == null) j = new JsonObject();
             j.add("guiWindowX", toJsonArray(x));
             j.add("guiWindowY", toJsonArray(y));
             j.add("guiScroll", toJsonArray(scroll));
+            j.add("guiCollapsed", toJsonArray(collapsed));
             Files.createDirectories(CONFIG.getParent());
             Files.writeString(CONFIG, GSON.toJson(j));
         } catch (Exception e) {
@@ -292,9 +294,22 @@ public final class SpiderClient implements ClientModInitializer {
         }
     }
 
+    private static void readGuiBooleanArray(JsonObject json, String key, boolean[] target) {
+        if (!json.has(key) || !json.get(key).isJsonArray()) return;
+        JsonArray values = json.getAsJsonArray(key);
+        for (int i = 0; i < Math.min(target.length, values.size()); i++) {
+            if (values.get(i).isJsonPrimitive()) target[i] = values.get(i).getAsBoolean();
+        }
+    }
+
     private static JsonArray toJsonArray(int[] values) {
         JsonArray array = new JsonArray();
         for (int value : values) array.add(value);
+        return array;
+    }
+    private static JsonArray toJsonArray(boolean[] values) {
+        JsonArray array = new JsonArray();
+        for (boolean value : values) array.add(value);
         return array;
     }
 
