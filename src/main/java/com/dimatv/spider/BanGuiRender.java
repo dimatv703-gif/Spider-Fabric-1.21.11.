@@ -29,6 +29,21 @@ public final class BanGuiRender {
         graphics.drawCenteredString(fallback, hudText(value), centerX, y, color);
     }
 
+    /** Uses Minecraft's complete fallback font for player names, server addresses and Cyrillic. */
+    public static int vanillaWidth(Font font, String value) {
+        return font.width(value == null ? "" : value);
+    }
+
+    public static void drawVanillaString(GuiGraphics graphics, Font font, String value,
+                                         int x, int y, int color, boolean shadow) {
+        graphics.drawString(font, value == null ? "" : value, x, y, color, shadow);
+    }
+
+    public static void drawVanillaCenteredString(GuiGraphics graphics, Font font, String value,
+                                                  int centerX, int y, int color) {
+        graphics.drawCenteredString(font, value == null ? "" : value, centerX, y, color);
+    }
+
     public static void roundedRect(GuiGraphics graphics, int x, int y, int width, int height,
                                    int radius, int color) {
         if (width <= 0 || height <= 0) return;
