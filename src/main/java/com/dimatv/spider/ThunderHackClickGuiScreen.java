@@ -21,7 +21,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
     private static final int PANEL_GAP = 10;
     private int selectedCategory;
 
-    public ThunderHackClickGuiScreen() { super(Component.literal("ThunderHack / BanClient")); }
+    public ThunderHackClickGuiScreen() { super(Component.literal("BanClient beta")); }
 
     @Override protected void init() {
         categories.clear();
@@ -152,7 +152,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
         g.fill(0, 0, width, height, 0xB0060810);
         g.fill(10, 8, width - 10, 32, 0xF0191723);
         g.fill(10, 8, 13, 32, 0xFFB68CFF);
-        g.drawString(font, "THUNDERHACK RECODE  /  BANCLIENT", 22, 16, 0xFFF1E9FF, false);
+        g.drawString(font, "BANCLIENT BETA  /  THUNDERHACK STYLE", 22, 16, 0xFFF1E9FF, false);
         g.drawString(font, "1.21.11", width - 68, 16, 0xFF9B91AE, false);
 
         g.fill(SIDEBAR_X, 40, SIDEBAR_X + SIDEBAR_WIDTH, height - 12, 0xE8171522);
