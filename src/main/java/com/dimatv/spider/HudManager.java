@@ -20,7 +20,7 @@ final class HudManager {
     private static final String[] TITLES = {"Watermark", "TPS", "Keybinds", "Friends", "Notifications"};
     private static final boolean[] ENABLED = {true, true, true, true, true};
     private static final int[] X = {8, 8, 8, 8, 8};
-    private static final int[] Y = {8, 92, 148, 204, 260};
+    private static final int[] Y = {8, 29, 48, 67, 86};
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
     private static double tps = 20.0;
@@ -130,11 +130,11 @@ final class HudManager {
 
     private static int widgetWidth(int id) {
         return switch (id) {
-            case 0 -> 430;
-            case 1 -> 252;
-            case 2 -> 244;
-            case 3 -> 300;
-            default -> 330;
+            case 0 -> 286;
+            case 1 -> 154;
+            case 2 -> 174;
+            case 3 -> 154;
+            default -> 190;
         };
     }
 
@@ -162,17 +162,17 @@ final class HudManager {
 
     private static int widgetHeight(int id) {
         return switch (id) {
-            case 0 -> 72;
-            case 1 -> 42;
-            case 2 -> 20 + 14 * keybindLines().size();
-            case 3 -> 20 + 14 * friendLines().size();
-            default -> 20 + 14 * noticeLines().size();
+            case 0 -> 18;
+            case 1 -> 15;
+            case 2 -> 17 + 12 * keybindLines().size();
+            case 3 -> 17 + 12 * friendLines().size();
+            default -> 17 + 12 * noticeLines().size();
         };
     }
 
     /**
-     * CatLean-style HUD plates: near-black violet surfaces, vivid cyan labels,
-     * horizontal information capsules and compact server-style TPS indicator.
+     * ThunderHack small HUD proportions: 10-15px tall, rounded translucent plates,
+     * no portrait/avatar and no oversized decorative blocks.
      */
     private static void drawWidget(GuiGraphics g, int id, int x, int y, boolean preview) {
         List<String> lines = switch (id) {
@@ -184,41 +184,35 @@ final class HudManager {
         int w = widgetWidth(id), h = widgetHeight(id);
         var font = Minecraft.getInstance().font;
         Minecraft mc = Minecraft.getInstance();
-        int accent = ENABLED[id] ? 0xFF42DCEB : 0xFF687386;
-        int bg = preview && !ENABLED[id] ? 0xD20A0B16 : 0xE80A0B16;
-
-        g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x55000000);
-        g.fill(x, y, x + w, y + h, bg);
-        g.fill(x, y, x + w, y + 1, 0xFF34334E);
-        g.fill(x, y + h - 1, x + w, y + h, 0xFF242338);
-        g.fill(x, y, x + 1, y + h, 0xFF34334E);
-        g.fill(x + w - 1, y, x + w, y + h, 0xFF242338);
-        g.fill(x + 2, y + 2, x + 4, y + h - 2, accent);
+        int accent = ENABLED[id] ? 0xFF42DCEB : 0xFF89909E;
+        int plate = preview && !ENABLED[id] ? 0x70404050 : 0x9E171923;
+        int chip = 0x78232634;
+        drawRound(g, x, y, w, h, 3, 0x48000000);
+        drawRound(g, x, y, w, h, 3, plate);
 
         if (id == 0) {
-            g.fill(x + 12, y + 10, x + 64, y + 62, 0xFF24243A);
-            g.drawCenteredString(font, "B", x + 38, y + 27, 0xFFF4F4FF);
-            g.fill(x + 74, y + 7, x + 292, y + 34, 0xFF171725);
-            g.drawString(font, "Banclient", x + 84, y + 13, 0xFF42E6F5, false);
-            g.drawString(font, "beta", x + 164, y + 13, 0xFFF4F2FA, false);
             String playerName = mc.player == null ? "Player" : mc.player.getName().getString();
-            String serverName = mc.getCurrentServer() == null ? "Singleplayer" : mc.getCurrentServer().ip;
-            g.fill(x + 74, y + 39, x + 224, y + 66, 0xFF171725);
-            g.fill(x + 230, y + 39, x + 390, y + 66, 0xFF171725);
-            g.drawString(font, trim(playerName, 18), x + 84, y + 48, 0xFFF4F2FA, false);
-            g.drawString(font, trim(serverName, 21), x + 240, y + 48, 0xFFF4F2FA, false);
-            g.drawString(font, "FPS:" + mc.getFps(), x + 330, y + 14, 0xFFF4F2FA, false);
+            String serverName = mc.getCurrentServer() == null ? "SinglePlayer" : mc.getCurrentServer().ip;
+            drawRound(g, x + 2, y + 2, 70, 14, 3, chip);
+            drawRound(g, x + 75, y + 2, 86, 14, 3, chip);
+            drawRound(g, x + 166, y + 2, 116, 14, 3, chip);
+            g.drawString(font, "Banclient", x + 7, y + 5, 0xFF42DCEB, false);
+            g.drawString(font, "beta", x + 48, y + 5, 0xFFF4F2FA, false);
+            g.drawString(font, trim(playerName, 13), x + 81, y + 5, 0xFFF4F2FA, false);
+            g.drawString(font, trim(serverName, 18), x + 172, y + 5, 0xFFF4F2FA, false);
+            g.drawString(font, "FPS:" + mc.getFps(), x + w - 39, y + 5, 0xFFB9C4D8, false);
             return;
         }
 
         if (id == 1) {
-            g.fill(x + 10, y + 9, x + 45, y + 19, 0xFF171725);
-            g.fill(x + 10, y + 23, x + 45, y + 33, 0xFF171725);
-            g.fill(x + 15, y + 13, x + 19, y + 15, 0xFFB7C7E8);
-            g.fill(x + 15, y + 27, x + 19, y + 29, 0xFFB7C7E8);
-            g.fill(x + 53, y + 7, x + 54, y + h - 7, 0xFF6B637C);
+            // Small server-stack glyph and separator, matching ThunderHack TPS counter proportions.
+            drawRound(g, x + 3, y + 2, 12, 4, 1, 0xFFD8DCE8);
+            drawRound(g, x + 3, y + 8, 12, 4, 1, 0xFFD8DCE8);
+            g.fill(x + 6, y + 4, x + 8, y + 5, 0xFF50566A);
+            g.fill(x + 6, y + 10, x + 8, y + 11, 0xFF50566A);
+            g.fill(x + 19, y + 2, x + 20, y + 13, 0x668F91A7);
             int color = tps >= 18 ? 0xFFF4F2FA : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777;
-            g.drawString(font, String.format(Locale.ROOT, "%.2f (20.0) t/s", tps), x + 65, y + 14, color, false);
+            g.drawString(font, String.format(Locale.ROOT, "%.2f (20.0) t/s", tps), x + 25, y + 4, color, false);
             return;
         }
 
@@ -227,22 +221,35 @@ final class HudManager {
             case 3 -> "Friends";
             default -> "Notifications";
         };
-        g.fill(x + 7, y + 5, x + w - 7, y + 22, 0xFF171725);
-        g.drawString(font, title, x + 14, y + 10, 0xFF42DCEB, false);
-        g.fill(x + w - 17, y + 11, x + w - 12, y + 16, accent);
-
+        drawRound(g, x + 3, y + 2, w - 6, 13, 3, chip);
+        g.drawString(font, title, x + 8, y + 5, accent, false);
         int row = 0;
         for (String line : lines) {
-            int rowY = y + 25 + row * 14;
-            g.fill(x + 8, rowY, x + w - 8, rowY + 13, 0xFF171725);
+            int rowY = y + 17 + row * 12;
+            drawRound(g, x + 3, rowY, w - 6, 11, 2, chip);
             if (id == 3) {
-                g.drawString(font, trim(line, Math.max(8, (w - 42) / 6)), x + 16, rowY + 3, 0xFFF1EFF8, false);
-                g.fill(x + w - 20, rowY + 4, x + w - 13, rowY + 11, 0xFF42E879);
+                g.drawString(font, trim(line, Math.max(8, (w - 30) / 6)), x + 8, rowY + 2, 0xFFF1EFF8, false);
+                g.fill(x + w - 12, rowY + 4, x + w - 8, rowY + 8, 0xFF42E879);
             } else {
-                g.fill(x + 13, rowY + 5, x + 16, rowY + 8, accent);
-                g.drawString(font, trim(line, Math.max(8, (w - 36) / 6)), x + 22, rowY + 3, 0xFFF1EFF8, false);
+                g.fill(x + 8, rowY + 4, x + 10, rowY + 6, accent);
+                g.drawString(font, trim(line, Math.max(8, (w - 24) / 6)), x + 14, rowY + 2, 0xFFF1EFF8, false);
             }
             row++;
+        }
+    }
+
+    private static void drawRound(GuiGraphics g, int x, int y, int w, int h, int radius, int color) {
+        int r = Math.min(radius, Math.min(w / 2, h / 2));
+        for (int row = 0; row < h; row++) {
+            int inset = 0;
+            if (row < r) {
+                double dy = r - row - 0.5;
+                inset = r - (int)Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+            } else if (row >= h - r) {
+                double dy = row - (h - r) + 0.5;
+                inset = r - (int)Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
+            }
+            g.fill(x + inset, y + row, x + w - inset, y + row + 1, color);
         }
     }
 
