@@ -7,6 +7,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.entity.player.Player;
@@ -151,7 +152,15 @@ public final class VisualModules {
         case "animations"->animations=!animations; case "aspect"->aspectRatio=!aspectRatio;
         case "jump"->jumpCircle=!jumpCircle; case "nametags"->nameTags=!nameTags;
         case "particles"->particles=!particles; case "storage"->storageEsp=!storageEsp;
-        case "world"->worldTweaks=!worldTweaks;} changed();}
+        case "world"->worldTweaks=!worldTweaks;}
+        boolean enabled = switch(id) {
+            case "animations" -> animations; case "aspect" -> aspectRatio; case "jump" -> jumpCircle;
+            case "nametags" -> nameTags; case "particles" -> particles; case "storage" -> storageEsp;
+            case "world" -> worldTweaks; default -> false;
+        };
+        HudManager.notify(id + (enabled ? " enabled" : " disabled"));
+        changed();
+    }
 
     public static void changeRatio(float d){ratio=(float)clamp(ratio+d,.5,3);changed();}
     public static void changeWorldTime(int d){worldTime=clampInt(worldTime+d,0,23);changed();}
@@ -220,25 +229,39 @@ public final class VisualModules {
         }
 
         boolean grounded=player.onGround();
-        if(jumpCircle&&wasGrounded&&!grounded&&player.getDeltaMovement().y>0.0){
-            Vec3 ringCenter=new Vec3(player.getX(),player.getY()+.045,player.getZ());
-            Gizmos.circle(ringCenter,jumpRadius,GizmoStyle.stroke(jumpColor,2.2f)).persistForMillis(650).fadeOut();
-            Gizmos.circle(ringCenter,jumpRadius*1.28f,GizmoStyle.stroke(jumpColor,1.1f)).persistForMillis(480).fadeOut();
-            ParticleOptions p=particle(jumpParticle);
-            for(int i=0;i<jumpCount;i++){
-                double a=Math.PI*2*i/jumpCount, dx=Math.cos(a), dz=Math.sin(a);
+        if(jumpCircle&&wasGrounded&&!grounded&&player.getDeltaMovement().y>0.02){
+            double baseY = player.getY() + .055;
+            DustParticleOptions ring = new DustParticleOptions(jumpColor, 1.15f);
+            int points = Math.max(24, jumpCount);
+            for(int i=0;i<points;i++){
+                double a=Math.PI*2*i/points, dx=Math.cos(a), dz=Math.sin(a);
                 double x=player.getX()+dx*jumpRadius, z=player.getZ()+dz*jumpRadius;
-                level.addParticle(p,x,player.getY()+.08,z,dx*.012,.025,dz*.012);
+                level.addParticle(ring,x,baseY,z,dx*.018,.012,dz*.018);
+                if ((i & 1) == 0) {
+                    double outer = jumpRadius * 1.32;
+                    level.addParticle(ring,player.getX()+dx*outer,baseY+.008,player.getZ()+dz*outer,
+                            dx*.026,.008,dz*.026);
+                }
+            }
+            ParticleOptions burst = particle(jumpParticle);
+            for(int i=0;i<Math.max(8,points/3);i++){
+                double a=Math.PI*2*i/Math.max(8,points/3), dx=Math.cos(a), dz=Math.sin(a);
+                level.addParticle(burst,player.getX()+dx*.22,baseY+.025,player.getZ()+dz*.22,
+                        dx*.035,.045,dz*.035);
             }
         }
         wasGrounded=grounded;
         if(particles&&tick%2==0){
             ParticleOptions p=particle(particleType);
+            double phase = tick * .19;
             for(int i=0;i<particleDensity;i++){
-                double a=RANDOM.nextDouble()*Math.PI*2, r=RANDOM.nextDouble()*particleRadius;
+                double a=phase + Math.PI*2*i/Math.max(1,particleDensity) + RANDOM.nextDouble()*.35;
+                double r=.35+RANDOM.nextDouble()*particleRadius;
                 double x=player.getX()+Math.cos(a)*r, z=player.getZ()+Math.sin(a)*r;
-                double y=player.getY()+.15+RANDOM.nextDouble()*1.8;
-                level.addParticle(p,x,y,z,(RANDOM.nextDouble()-.5)*.012,.012,(RANDOM.nextDouble()-.5)*.012);
+                double y=player.getY()+.18+RANDOM.nextDouble()*1.55;
+                double vx=Math.cos(a)*(.012+RANDOM.nextDouble()*.012);
+                double vz=Math.sin(a)*(.012+RANDOM.nextDouble()*.012);
+                level.addParticle(p,x,y,z,vx,.018+RANDOM.nextDouble()*.018,vz);
             }
         }
         if(storageEsp&&tick%10==0){
