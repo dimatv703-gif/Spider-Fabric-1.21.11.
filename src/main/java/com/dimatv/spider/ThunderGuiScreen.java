@@ -60,7 +60,7 @@ public final class ThunderGuiScreen extends Screen {
 
         for (int i = 0; i < 4; i++) renderCategory(g, mx, my, i);
         if (settingsOpen && selectedModule != null) renderSettings(g, mx, my);
-        g.drawString(font, "Нажатие — вкл.  •  долгое/ПКМ — настройки  •  тащи заголовок",
+        g.drawString(font, "Нажатие — вкл.  •  ⚙ — настройки  •  тащи заголовок",
                 14, height - 17, 0xFFAAA0BA, false);
         super.render(g, mx, my, delta);
     }
@@ -89,10 +89,12 @@ public final class ThunderGuiScreen extends Screen {
             boolean hover = mx >= x + 5 && mx <= x + winW - 5 && my >= ry && my < ry + 22;
             g.fill(x + 5, ry, x + winW - 5, ry + 22,
                     selected ? 0xFF3A304D : hover ? 0xFF302B3D : 0xFF211F2C);
+            if (selected) g.fill(x + 5, ry, x + 7, ry + 22, accent);
             g.fill(x + 9, ry + 7, x + 12, ry + 15, active ? accent : 0xFF5D5968);
             g.drawString(font, moduleName(m), x + 18, ry + 7, active ? 0xFFF0E9FF : 0xFFB7B1C2, false);
-            g.fill(x + winW - 24, ry + 6, x + winW - 10, ry + 17, active ? 0xFF594477 : 0xFF3B3943);
-            g.drawCenteredString(font, active ? "✓" : "·", x + winW - 17, ry + 7, active ? 0xFFFFFFFF : 0xFF85808D);
+            g.fill(x + winW - 43, ry + 5, x + winW - 27, ry + 18, active ? 0xFF7659A0 : 0xFF393642);
+            g.drawCenteredString(font, active ? "ON" : "OFF", x + winW - 35, ry + 8, active ? 0xFFFFFFFF : 0xFF9993A1);
+            g.drawCenteredString(font, "⚙", x + winW - 16, ry + 7, selected ? 0xFFEAD9FF : 0xFFAAA1B7);
         }
     }
 
@@ -119,8 +121,11 @@ public final class ThunderGuiScreen extends Screen {
         int x = width - w - 12, y = Math.max(34, height - h - 28);
         g.fill(x + 3, y + 3, x + w + 3, y + h + 3, 0x88000000);
         g.fill(x, y, x + w, y + h, 0xF01B1826);
+        g.fill(0, 0, width, height, 0x44000000);
+        g.fill(x, y, x + w, y + h, 0xF01B1826);
         g.fill(x, y, x + w, y + 29, 0xFF342844);
         g.fill(x, y, x + 3, y + h, 0xFFB68CFF);
+        g.fill(x + 8, y + 34, x + w - 8, y + 35, 0xFF514365);
         g.drawString(font, moduleName(selectedModule) + "  /  SETTINGS", x + 10, y + 10, 0xFFF4ECFF, false);
         g.drawString(font, "×", x + w - 18, y + 9, 0xFFFFFFFF, false);
         int sy = y + 36;
@@ -179,12 +184,16 @@ public final class ThunderGuiScreen extends Screen {
 
     private void setting(GuiGraphics g,int x,int y,int w,String name,String value) {
         g.fill(x+7,y,x+w-7,y+25,0xFF292536);
+        int controlLeft = x + w - 48;
+        int valueRight = controlLeft - 7;
+        int valueWidth = Math.max(34, Math.min(92, w - 150));
+        int valueX = Math.max(x + 82, valueRight - valueWidth);
         g.drawString(font,name,x+13,y+8,0xFFD8D0E2,false);
-        g.fill(x+w-91,y+3,x+w-69,y+22,0xFF493A5F);
-        g.fill(x+w-39,y+3,x+w-17,y+22,0xFF493A5F);
-        g.drawCenteredString(font,"−",x+w-80,y+7,0xFFFFFFFF);
-        g.drawCenteredString(font,"+",x+w-28,y+7,0xFFFFFFFF);
-        g.drawString(font,value,x+w-158,y+8,0xFFE9DFFF,false);
+        g.drawString(font,value,valueX,y+8,0xFFE9DFFF,false);
+        g.fill(x+w-46,y+3,x+w-27,y+22,0xFF493A5F);
+        g.fill(x+w-24,y+3,x+w-5,y+22,0xFF493A5F);
+        g.drawCenteredString(font,"−",x+w-36,y+7,0xFFFFFFFF);
+        g.drawCenteredString(font,"+",x+w-14,y+7,0xFFFFFFFF);
     }
 
     private String particleName(int id) { return switch(id) {
@@ -219,7 +228,8 @@ public final class ThunderGuiScreen extends Screen {
                 int rowY=y+33+(idx-scroll[i])*rowH;
                 if(my>=y+33 && idx>=scroll[i] && idx<list.length && my<rowY+22) {
                     selectedModule=list[idx]; selectedCategory=i;
-                    if(button==1 || mx >= x + winW - 29) settingsOpen=true; else toggle(selectedModule);
+                    if(button==1 || mx >= x + winW - 24) settingsOpen=true;
+                    else toggle(selectedModule);
                     return true;
                 }
                 return true;
@@ -281,7 +291,11 @@ public final class ThunderGuiScreen extends Screen {
         }
     }
     private boolean row(int mx,int my,int x,int y,int w){return mx>=x+7&&mx<=x+w-7&&my>=y&&my<y+25;}
-    private int step(int mx,int x,int w){return mx<x+w-65?-1:mx>x+w-45?1:0;}
+    private int step(int mx,int x,int w){
+        if (mx >= x + w - 48 && mx < x + w - 25) return -1;
+        if (mx >= x + w - 24) return 1;
+        return 0;
+    }
 
     @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         dragging=-1; return super.mouseReleased(event);
