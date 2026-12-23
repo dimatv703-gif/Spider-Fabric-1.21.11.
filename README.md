@@ -1,23 +1,33 @@
-# Spider — Fabric 1.21.11
+# BanClient beta — Fabric 1.21.11
 
-Standalone client-side Spider module, porting the movement logic from LiquidBounce's Spider module.
+Client-side utility and visual client for Minecraft 1.21.11. The movement modes are adapted from LiquidBounce; see the attribution and GPL-3.0-or-later license below.
 
-## Modes
-- **Vanilla** — matches LiquidBounce's horizontal-collision Y motion setting (default 0.3; range 0.05–0.8).
-- **Polar-29.03.2025** — ports the 0.55 jump-height setting (range 0.42–0.6) and collision-shape shrink used by LiquidBounce.
-- **Vulcan-2.8.8** — ports the two-tick wait / motion boost / two-tick wait / stop sequence.
+## Main features
+
+- **Movement:** Spider, Fly and AirWalk.
+- **Teleport:** LiquidBounce-style ClickTP and ThunderHack-style ClickTP.
+- **Render:** Animations, AspectRatio, JumpCircle and configurable NameTags.
+- **World:** WorldTweaks for local time, weather, gamma, sky/fog tint and adjustable fog density.
+- **ESP:** BedESP highlights both halves of nearby beds. StorageESP has been removed.
+- **HUD:** draggable Watermark, TPS, Keybinds, Friends and Notifications widgets with a compact ThunderHack-inspired panel style.
+- **Friends:** `/friend add <player>`, `/friend remove <player>` and `/friend list`.
 
 ## Controls and Android / Fold Craft Launcher
-- **B** — open settings.
+
+- **B** — open the ClickGUI.
 - **G** — toggle Spider.
-- **Unbound key** — cycle mode (assign it in Options → Controls → Key Binds).
-- **/spider** in chat — open the settings screen (useful on touch screens).
-- **/spider toggle** in chat — toggle the module.
-- All settings can be tapped in the in-game screen. FCL supports Fabric and custom touch-control layouts; map B/G to on-screen buttons if you prefer the overlay.
+- **F** — toggle Fly.
+- **H** — toggle AirWalk.
+- **V** — Thunder ClickTP.
+- **Middle mouse button** — ClickTP.
+- **/banclient** — open the ClickGUI.
+- **/banclient hud** — open the HUD editor.
+- **/banclient toggle** — toggle Spider.
+
+The ClickGUI supports touch input, category scrolling, module settings, keybind assignment and a separate HUD editor. HUD widgets can be dragged and their enabled state and position are saved in `config/banclient.json`. Friends are stored in `config/banclient-friends.json`.
 
 Requires Minecraft 1.21.11, Fabric Loader, Fabric API and Java 21.
 
-The Polar collision hook safely skips the early block-bootstrap phase before the client instance exists.
-
 ## Attribution and license
-The mode logic is adapted from [LiquidBounce](https://github.com/CCBlueX/LiquidBounce), Copyright (c) 2015–2026 CCBlueX, licensed under GNU GPL v3 or later. This project is also distributed under GPL-3.0-or-later. See LICENSE.
+
+Movement logic is adapted from [LiquidBounce](https://github.com/CCBlueX/LiquidBounce), Copyright (c) 2015–2026 CCBlueX, licensed under GNU GPL v3 or later. BedESP is based on the client-side bed-search/rendering approach used by LiquidBounce and adapted to Minecraft 1.21.11's block-state and Gizmo APIs. This project is distributed under GPL-3.0-or-later. See LICENSE.
