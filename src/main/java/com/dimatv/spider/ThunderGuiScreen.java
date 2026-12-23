@@ -135,7 +135,8 @@ public final class ThunderGuiScreen extends Screen {
             case NAME_TAGS -> {
                 out.add(toggleSetting("Health", VisualModules.nameHealth(), VisualModules::toggleNameHealth));
                 out.add(toggleSetting("Distance", VisualModules.nameDistance(), VisualModules::toggleNameDistance));
-                out.add(toggleSetting("Background", VisualModules.nameBackground(), VisualModules::toggleNameBackground));
+                out.add(toggleSetting("Ping", VisualModules.namePing(), VisualModules::toggleNamePing));
+                out.add(toggleSetting("Gamemode", VisualModules.nameGamemode(), VisualModules::toggleNameGamemode));
                 out.add(sliderSetting("Scale", fmt(VisualModules.nameScale()), VisualModules.nameScale(), .5, 1.5,
                         v -> VisualModules.changeNameScale((float)(v-VisualModules.nameScale()))));
                 out.add(sliderSetting("Range", VisualModules.nameRange()+"b", VisualModules.nameRange(), 8, 256,
@@ -275,7 +276,7 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     private double[] visualSliderRange(Module module, int index) {
-        if (module == Module.NAME_TAGS) return index==3?new double[]{.5,1.5}:new double[]{8,256};
+        if (module == Module.NAME_TAGS) return index==4?new double[]{.5,1.5}:new double[]{8,256};
         if (module == Module.JUMP_CIRCLE) return index==1?new double[]{12,96}:new double[]{.25,2.5};
         if (module == Module.PARTICLES) return index==1?new double[]{1,12}:new double[]{.25,4};
         if (module == Module.STORAGE_ESP) return new double[]{4,16};
@@ -388,7 +389,7 @@ public final class ThunderGuiScreen extends Screen {
             case ANIMATIONS -> 2;
             case CLICKTP -> 5;
             case THUNDER_CLICKTP -> 3;
-            case NAME_TAGS -> 7;
+            case NAME_TAGS -> 8;
             case JUMP_CIRCLE -> 4;
             case PARTICLES -> 3;
             case STORAGE_ESP -> 6;
