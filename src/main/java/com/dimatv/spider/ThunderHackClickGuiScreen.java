@@ -257,12 +257,13 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
         // Keyboard hints footer
         int footerY = Math.min(height - 26, menuY + menuHeight - 28);
-        int footerW = Math.min(360, width - 24);
+        int footerW = Math.min(390, width - 24);
         int footerX = (width - footerW) / 2;
         BanGuiRender.roundedOutline(g, footerX, footerY, footerW, 24, 8, 0x447A50FF, 0xA910101A);
-        BanGuiRender.drawString(g, font, "RShift  Открыть меню", footerX + 12, footerY + 8, 0xFFB8B8C8, false);
-        BanGuiRender.drawString(g, font, "Insert  Скрыть", footerX + 142, footerY + 8, 0xFFB8B8C8, false);
-        BanGuiRender.drawString(g, font, "F1  Конфиг", footerX + 252, footerY + 8, 0xFFB8B8C8, false);
+        BanGuiRender.drawString(g, font, "B  Меню", footerX + 12, footerY + 8, 0xFFB8B8C8, false);
+        BanGuiRender.drawString(g, font, "ЛКМ  Вкл.", footerX + 91, footerY + 8, 0xFFB8B8C8, false);
+        BanGuiRender.drawString(g, font, "ПКМ  Настройки", footerX + 174, footerY + 8, 0xFFB8B8C8, false);
+        BanGuiRender.drawString(g, font, "СКМ  Бинд", footerX + 278, footerY + 8, 0xFFB8B8C8, false);
 
         super.render(g, mouseX, mouseY, delta);
     }
