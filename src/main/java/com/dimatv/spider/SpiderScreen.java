@@ -7,7 +7,7 @@ import net.minecraft.network.chat.Component;
 
 /** Compact, touch-friendly click-GUI with persistent module settings. */
 public final class SpiderScreen extends Screen {
-    private enum Module { SPIDER, FLY, AIRWALK, CLICKTP }
+    private enum Module { SPIDER, FLY, AIRWALK, CLICKTP, THUNDER_CLICKTP }
     private Module selected = Module.SPIDER;
     private int panelX, panelY, panelW, panelH, sidebarW;
 
@@ -34,7 +34,7 @@ public final class SpiderScreen extends Screen {
         g.drawString(font, "MODULES", panelX + 15, panelY + 55, 0xFF68758C, false);
 
         Module[] modules = Module.values();
-        String[] names = {"Spider", "Fly", "AirWalk", "ClickTP"};
+        String[] names = {"Spider", "Fly", "AirWalk", "LB ClickTP", "Thunder ClickTP"};
         for (int i = 0; i < modules.length; i++) {
             int y = panelY + 75 + i * 43;
             boolean active = enabled(modules[i]);
@@ -77,6 +77,12 @@ public final class SpiderScreen extends Screen {
                 g.drawString(font, "H — быстрое включение / выключение.", x + 2, y + 29, 0xFF8794A9, false);
                 g.drawString(font, "Локальная коллизия не гарантирует обход серверной проверки.", x + 2, y + 50, 0xFFFFC77A, false);
             }
+            case THUNDER_CLICKTP -> {
+                setting(g, mx, my, x, y, w, "Block offset", String.format(java.util.Locale.ROOT, "%.2f", ThunderClickTpController.getBlockOffset()), "thoffset");
+                setting(g, mx, my, x, y + 58, w, "Spoof packets", String.valueOf(ThunderClickTpController.getSpoofs()), "thspoofs");
+                setting(g, mx, my, x, y + 116, w, "Ground flag", ThunderClickTpController.isGround() ? "ON" : "OFF", "thground");
+                g.drawString(font, "Клавиша V — телепорт к блоку под прицелом (256 блоков).", x + 2, y + 180, 0xFFFFC77A, false);
+            }
             case CLICKTP -> {
                 setting(g, mx, my, x, y, w, "Дальность", String.format(java.util.Locale.ROOT, "%.0f", ClickTpController.getRange()), "ctprange");
                 setting(g, mx, my, x, y + 50, w, "Перезарядка", ClickTpController.getCooldown() + " т.", "ctpcooldown");
@@ -106,6 +112,7 @@ public final class SpiderScreen extends Screen {
             case FLY -> SpiderClient.isFlyEnabled();
             case AIRWALK -> SpiderClient.isAirWalkEnabled();
             case CLICKTP -> SpiderClient.isClickTpEnabled();
+            case THUNDER_CLICKTP -> SpiderClient.isThunderClickTpEnabled();
         };
     }
     private void toggle(Module m) {
@@ -114,6 +121,7 @@ public final class SpiderScreen extends Screen {
             case FLY -> SpiderClient.setFlyEnabled(!SpiderClient.isFlyEnabled());
             case AIRWALK -> SpiderClient.setAirWalkEnabled(!SpiderClient.isAirWalkEnabled());
             case CLICKTP -> SpiderClient.setClickTpEnabled(!SpiderClient.isClickTpEnabled());
+            case THUNDER_CLICKTP -> SpiderClient.setThunderClickTpEnabled(!SpiderClient.isThunderClickTpEnabled());
         }
     }
     private String moduleTitle() {
@@ -121,7 +129,8 @@ public final class SpiderScreen extends Screen {
             case SPIDER -> "Spider";
             case FLY -> "Fly";
             case AIRWALK -> "AirWalk";
-            case CLICKTP -> "ClickTP";
+            case CLICKTP -> "LiquidBounce ClickTP";
+            case THUNDER_CLICKTP -> "ThunderHack ClickTP";
         };
     }
     private String moduleDescription() {
@@ -129,7 +138,8 @@ public final class SpiderScreen extends Screen {
             case SPIDER -> "Перемещение по вертикальным поверхностям";
             case FLY -> "Режимы полёта и управление скоростью";
             case AIRWALK -> "Ходьба по воздуху / удержание высоты";
-            case CLICKTP -> "Vulcan ClickTP с Blink и временной коллизией";
+            case CLICKTP -> "LiquidBounce: Blink, прыжки и временная коллизия";
+            case THUNDER_CLICKTP -> "ThunderHack: спуфы позиции и BlockOffset";
         };
     }
 
@@ -173,6 +183,22 @@ public final class SpiderScreen extends Screen {
                     else if (mouseX > x + w - 30) SpiderClient.changeVerticalSpeed(.05);
                 }
                 return true;
+            }
+            if (selected == Module.THUNDER_CLICKTP) {
+                if (inside(mouseX, mouseY, x, y, w)) {
+                    if (mouseX < x + w - 132) ThunderClickTpController.changeBlockOffset(-0.1f);
+                    else if (mouseX > x + w - 30) ThunderClickTpController.changeBlockOffset(0.1f);
+                    return true;
+                }
+                if (inside(mouseX, mouseY, x, y + 58, w)) {
+                    if (mouseX < x + w - 132) ThunderClickTpController.changeSpoofs(-1);
+                    else if (mouseX > x + w - 30) ThunderClickTpController.changeSpoofs(1);
+                    return true;
+                }
+                if (inside(mouseX, mouseY, x, y + 116, w)) {
+                    ThunderClickTpController.toggleGround();
+                    return true;
+                }
             }
             if (selected == Module.CLICKTP) {
                 int[] offsets = {0, 50, 100, 150, 200};
