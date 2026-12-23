@@ -101,8 +101,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
                 .add(module("TPS widget", "hud_tps", () -> HudManager.enabled(1), () -> HudManager.toggle(1)))
                 .add(module("Keybinds widget", "hud_keybinds", () -> HudManager.enabled(2), () -> HudManager.toggle(2)))
                 .add(module("Friends widget", "hud_friends", () -> HudManager.enabled(3), () -> HudManager.toggle(3)))
-                .add(module("Notifications widget", "hud_notifications", () -> HudManager.enabled(4), () -> HudManager.toggle(4)))
-                .add(module("HUD Editor", "hud_editor", () -> false, () -> net.minecraft.client.Minecraft.getInstance().setScreen(new HudEditorScreen()))));
+                .add(module("Notifications widget", "hud_notifications", () -> HudManager.enabled(4), () -> HudManager.toggle(4))));
 
         selectedCategory = Math.max(0, Math.min(categories.size() - 1, selectedCategory));
     }
@@ -117,7 +116,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
             @Override public String name() { return name; }
             @Override public boolean enabled() { return enabled.getAsBoolean(); }
             @Override public void toggle() { toggle.run(); }
-            @Override public String bindName() { return id.startsWith("hud_") ? "HUD" : SpiderClient.moduleBindName(id); }
+            @Override public String bindName() { return id.startsWith("hud_") ? "" : SpiderClient.moduleBindName(id); }
             @Override public void bind(int keyCode) { if (!id.startsWith("hud_")) SpiderClient.setModuleBind(id, keyCode); }
         });
     }
