@@ -102,10 +102,12 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
         categories.add(category("HUD", panelX, panelY, panelW, panelH)
                 .add(module("Watermark widget", "hud_watermark", () -> HudManager.enabled(0), () -> HudManager.toggle(0)))
-                .add(module("TPS widget", "hud_tps", () -> HudManager.enabled(1), () -> HudManager.toggle(1)))
-                .add(module("Keybinds widget", "hud_keybinds", () -> HudManager.enabled(2), () -> HudManager.toggle(2)))
-                .add(module("Friends widget", "hud_friends", () -> HudManager.enabled(3), () -> HudManager.toggle(3)))
-                .add(module("Notifications widget", "hud_notifications", () -> HudManager.enabled(4), () -> HudManager.toggle(4))));
+                .add(module("Nickname widget", "hud_nickname", () -> HudManager.enabled(1), () -> HudManager.toggle(1)))
+                .add(module("Server IP widget", "hud_serverip", () -> HudManager.enabled(2), () -> HudManager.toggle(2)))
+                .add(module("TPS widget", "hud_tps", () -> HudManager.enabled(3), () -> HudManager.toggle(3)))
+                .add(module("Keybinds widget", "hud_keybinds", () -> HudManager.enabled(4), () -> HudManager.toggle(4)))
+                .add(module("Friends widget", "hud_friends", () -> HudManager.enabled(5), () -> HudManager.toggle(5)))
+                .add(module("Notifications widget", "hud_notifications", () -> HudManager.enabled(6), () -> HudManager.toggle(6))));
 
         selectedCategory = Math.max(0, Math.min(categories.size() - 1, selectedCategory));
         if (logicalWidth >= 820) {
