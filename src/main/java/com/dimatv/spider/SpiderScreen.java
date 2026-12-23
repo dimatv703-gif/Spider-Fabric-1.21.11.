@@ -7,15 +7,16 @@ import net.minecraft.network.chat.Component;
 
 /** Compact, touch-friendly click-GUI with persistent module settings. */
 public final class SpiderScreen extends Screen {
-    private enum Module { SPIDER, FLY, AIRWALK, CLICKTP, THUNDER_CLICKTP }
+    private enum Module { SPIDER, FLY, AIRWALK, CLICKTP, THUNDER_CLICKTP, ANIMATIONS, ASPECT_RATIO, JUMP_CIRCLE, NAME_TAGS, PARTICLES, STORAGE_ESP, WORLD_TWEAKS }
     private Module selected = Module.SPIDER;
     private int panelX, panelY, panelW, panelH, sidebarW;
+    private int scrollOffset;
 
     public SpiderScreen() { super(Component.literal("BanClient")); }
 
     @Override protected void init() {
         panelW = Math.min(760, width - 24);
-        panelH = Math.min(390, height - 20);
+        panelH = Math.min(620, height - 20);
         panelX = (width - panelW) / 2;
         panelY = (height - panelH) / 2;
         sidebarW = Math.max(145, Math.min(190, panelW / 4));
@@ -34,9 +35,11 @@ public final class SpiderScreen extends Screen {
         g.drawString(font, "MODULES", panelX + 15, panelY + 55, 0xFF68758C, false);
 
         Module[] modules = Module.values();
-        String[] names = {"Spider", "Fly", "AirWalk", "LB ClickTP", "Thunder ClickTP"};
-        for (int i = 0; i < modules.length; i++) {
-            int y = panelY + 75 + i * 43;
+        String[] names = {"Spider", "Fly", "AirWalk", "LB ClickTP", "Thunder ClickTP", "Animations", "AspectRatio", "JumpCircle", "NameTags", "Particles", "StorageESP", "WorldTweaks"};
+        int visibleRows = Math.max(3, (panelH - 150) / 40);
+        scrollOffset = Math.max(0, Math.min(scrollOffset, modules.length - visibleRows));
+        for (int i = scrollOffset; i < Math.min(modules.length, scrollOffset + visibleRows); i++) {
+            int y = panelY + 75 + (i - scrollOffset) * 40;
             boolean active = enabled(modules[i]);
             boolean hover = mouseX >= panelX + 8 && mouseX <= panelX + sidebarW - 8 && mouseY >= y && mouseY < y + 36;
             if (selected == modules[i]) g.fill(panelX + 7, y, panelX + sidebarW - 7, y + 36, 0xFF25243B);
@@ -77,6 +80,19 @@ public final class SpiderScreen extends Screen {
                 g.drawString(font, "H — быстрое включение / выключение.", x + 2, y + 29, 0xFF8794A9, false);
                 g.drawString(font, "Локальная коллизия не гарантирует обход серверной проверки.", x + 2, y + 50, 0xFFFFC77A, false);
             }
+            case ASPECT_RATIO -> {
+                setting(g, mx, my, x, y, w, "Ratio", String.format(java.util.Locale.ROOT, "%.2f", VisualModules.ratio()), "aspectratio");
+                g.drawString(font, "Изменяет горизонтальное поле зрения.", x + 2, y + 62, 0xFF8794A9, false);
+            }
+            case WORLD_TWEAKS -> {
+                setting(g, mx, my, x, y, w, "Время суток", VisualModules.worldTime() + ":00", "worldtime");
+                g.drawString(font, "Время меняется только на клиенте.", x + 2, y + 62, 0xFF8794A9, false);
+            }
+            case ANIMATIONS -> g.drawString(font, "Анимации предметов — следующий этап переноса.", x + 2, y + 8, 0xFFFFC77A, false);
+            case JUMP_CIRCLE -> g.drawString(font, "Кольцо частиц появляется при прыжке.", x + 2, y + 8, 0xFFCBD5E1, false);
+            case NAME_TAGS -> g.drawString(font, "Расширенные имена игроков — следующий этап.", x + 2, y + 8, 0xFFFFC77A, false);
+            case PARTICLES -> g.drawString(font, "Эффект частиц вокруг игрока.", x + 2, y + 8, 0xFFCBD5E1, false);
+            case STORAGE_ESP -> g.drawString(font, "Маркеры частиц над хранилищами в радиусе 8 блоков.", x + 2, y + 8, 0xFFCBD5E1, false);
             case THUNDER_CLICKTP -> {
                 setting(g, mx, my, x, y, w, "Block offset", String.format(java.util.Locale.ROOT, "%.2f", ThunderClickTpController.getBlockOffset()), "thoffset");
                 setting(g, mx, my, x, y + 58, w, "Spoof packets", String.valueOf(ThunderClickTpController.getSpoofs()), "thspoofs");
@@ -113,6 +129,13 @@ public final class SpiderScreen extends Screen {
             case AIRWALK -> SpiderClient.isAirWalkEnabled();
             case CLICKTP -> SpiderClient.isClickTpEnabled();
             case THUNDER_CLICKTP -> SpiderClient.isThunderClickTpEnabled();
+            case ANIMATIONS -> VisualModules.animations();
+            case ASPECT_RATIO -> VisualModules.aspectRatio();
+            case JUMP_CIRCLE -> VisualModules.jumpCircle();
+            case NAME_TAGS -> VisualModules.nameTags();
+            case PARTICLES -> VisualModules.particles();
+            case STORAGE_ESP -> VisualModules.storageEsp();
+            case WORLD_TWEAKS -> VisualModules.worldTweaks();
         };
     }
     private void toggle(Module m) {
@@ -122,6 +145,13 @@ public final class SpiderScreen extends Screen {
             case AIRWALK -> SpiderClient.setAirWalkEnabled(!SpiderClient.isAirWalkEnabled());
             case CLICKTP -> SpiderClient.setClickTpEnabled(!SpiderClient.isClickTpEnabled());
             case THUNDER_CLICKTP -> SpiderClient.setThunderClickTpEnabled(!SpiderClient.isThunderClickTpEnabled());
+            case ANIMATIONS -> VisualModules.toggle("animations");
+            case ASPECT_RATIO -> VisualModules.toggle("aspect");
+            case JUMP_CIRCLE -> VisualModules.toggle("jump");
+            case NAME_TAGS -> VisualModules.toggle("nametags");
+            case PARTICLES -> VisualModules.toggle("particles");
+            case STORAGE_ESP -> VisualModules.toggle("storage");
+            case WORLD_TWEAKS -> VisualModules.toggle("world");
         }
     }
     private String moduleTitle() {
@@ -131,6 +161,13 @@ public final class SpiderScreen extends Screen {
             case AIRWALK -> "AirWalk";
             case CLICKTP -> "LiquidBounce ClickTP";
             case THUNDER_CLICKTP -> "ThunderHack ClickTP";
+            case ANIMATIONS -> "Animations";
+            case ASPECT_RATIO -> "AspectRatio";
+            case JUMP_CIRCLE -> "JumpCircle";
+            case NAME_TAGS -> "NameTags";
+            case PARTICLES -> "Particles";
+            case STORAGE_ESP -> "StorageESP";
+            case WORLD_TWEAKS -> "WorldTweaks";
         };
     }
     private String moduleDescription() {
@@ -140,6 +177,13 @@ public final class SpiderScreen extends Screen {
             case AIRWALK -> "Ходьба по воздуху / удержание высоты";
             case CLICKTP -> "LiquidBounce: Blink, прыжки и временная коллизия";
             case THUNDER_CLICKTP -> "ThunderHack: спуфы позиции и BlockOffset";
+            case ANIMATIONS -> "Настройки анимаций предметов";
+            case ASPECT_RATIO -> "Настройка соотношения сторон";
+            case JUMP_CIRCLE -> "Кольцо частиц при прыжке";
+            case NAME_TAGS -> "Дополнительная информация над игроками";
+            case PARTICLES -> "Декоративные частицы вокруг игрока";
+            case STORAGE_ESP -> "Маркеры ближайших хранилищ";
+            case WORLD_TWEAKS -> "Локальное изменение времени мира";
         };
     }
 
@@ -152,7 +196,7 @@ public final class SpiderScreen extends Screen {
         }
         if (mouseX >= panelX + 7 && mouseX <= panelX + sidebarW - 7) {
             for (int i = 0; i < Module.values().length; i++) {
-                int y = panelY + 75 + i * 43;
+                int y = panelY + 75 + (i - scrollOffset) * 40;
                 if (mouseY >= y && mouseY < y + 36) {
                     selected = Module.values()[i];
                     if (button == 0) toggle(selected);
@@ -182,6 +226,16 @@ public final class SpiderScreen extends Screen {
                     if (mouseX < x + w - 132) SpiderClient.changeVerticalSpeed(-.05);
                     else if (mouseX > x + w - 30) SpiderClient.changeVerticalSpeed(.05);
                 }
+                return true;
+            }
+            if (selected == Module.ASPECT_RATIO && inside(mouseX, mouseY, x, y, w)) {
+                if (mouseX < x + w - 132) VisualModules.changeRatio(-0.05f);
+                else if (mouseX > x + w - 30) VisualModules.changeRatio(0.05f);
+                return true;
+            }
+            if (selected == Module.WORLD_TWEAKS && inside(mouseX, mouseY, x, y, w)) {
+                if (mouseX < x + w - 132) VisualModules.changeWorldTime(-1);
+                else if (mouseX > x + w - 30) VisualModules.changeWorldTime(1);
                 return true;
             }
             if (selected == Module.THUNDER_CLICKTP) {
@@ -223,5 +277,14 @@ public final class SpiderScreen extends Screen {
     private boolean inside(double mx, double my, int x, int y, int w) {
         return mx >= x && mx <= x + w && my >= y && my <= y + 48;
     }
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        if (mouseX >= panelX && mouseX <= panelX + sidebarW) {
+            scrollOffset = Math.max(0, Math.min(Module.values().length - 3, scrollOffset + (verticalAmount < 0 ? 1 : -1)));
+            return true;
+        }
+        return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
+    }
+
     @Override public boolean isPauseScreen() { return false; }
 }
