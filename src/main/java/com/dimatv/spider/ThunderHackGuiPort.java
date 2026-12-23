@@ -60,10 +60,11 @@ final class ThunderHackGuiPort {
             hovered = setting.visible() && mouseX >= x && mouseX <= x + width
                     && mouseY >= y && mouseY <= y + height;
             if (setting.visible()) {
-                g.fill((int)x, (int)y, (int)(x + width), (int)(y + height),
+                BanGuiRender.roundedRect(g, (int)x, (int)y, (int)width, (int)height, 3,
                         hovered ? 0xB8283346 : 0x94171D29);
-                g.fill((int)x, (int)y + (int)height - 1, (int)(x + width), (int)y + (int)height, 0xA8303C50);
-                g.drawString(font, setting.name(), (int)x + 7, (int)y + 4, 0xFFE0E7F1, false);
+                BanGuiRender.roundedRect(g, (int)x + 2, (int)y + (int)height - 2,
+                        (int)width - 4, 1, 1, 0xA8303C50);
+                BanGuiRender.drawString(g, font, setting.name(), (int)x + 7, (int)y + 4, 0xFFE0E7F1, false);
             }
         }
 
@@ -84,8 +85,8 @@ final class ThunderHackGuiPort {
             if (!setting.visible()) return;
             boolean value = getter.get();
             int sx = (int)(x + width - 34), sy = (int)y + 3;
-            g.fill(sx, sy, sx + 26, sy + 12, value ? 0xFF7956A5 : 0xFF514D5A);
-            g.fill(sx + (value ? 14 : 2), sy + 2, sx + (value ? 24 : 12), sy + 10, 0xFFF4EEFF);
+            BanGuiRender.roundedRect(g, sx, sy, 26, 12, 3, value ? 0xFF7956A5 : 0xFF514D5A);
+            BanGuiRender.roundedRect(g, sx + (value ? 14 : 2), sy + 2, 10, 8, 3, 0xFFF4EEFF);
         }
 
         @Override boolean mouseClicked(double mx, double my, int button) {
@@ -118,12 +119,12 @@ final class ThunderHackGuiPort {
             double value = Math.max(min, Math.min(max, getter.getAsDouble()));
             double p = (value - min) / (max - min);
             String label = String.format(java.util.Locale.ROOT, "%.2f", value);
-            g.drawString(font, label, (int)(x + width - 76), (int)y + 2, 0xFFE9DFFF, false);
+            BanGuiRender.drawString(g, font, label, (int)(x + width - 76), (int)y + 2, 0xFFE9DFFF, false);
             int left = (int)(x + width - 78), right = (int)(x + width - 9), ty = (int)y + 13;
             int knob = left + (int)Math.round((right - left) * p);
-            g.fill(left, ty, right, ty + 2, 0xFF514D5A);
-            g.fill(left, ty, knob, ty + 2, 0xFFB68CFF);
-            g.fill(knob - 2, ty - 2, knob + 3, ty + 4, 0xFFEAD9FF);
+            BanGuiRender.roundedRect(g, left, ty, Math.max(1, right - left), 2, 1, 0xFF514D5A);
+            BanGuiRender.roundedRect(g, left, ty, Math.max(1, knob - left), 2, 1, 0xFFB68CFF);
+            BanGuiRender.roundedRect(g, knob - 2, ty - 2, 5, 6, 2, 0xFFEAD9FF);
             if (dragging) update(mx);
         }
 
@@ -145,7 +146,7 @@ final class ThunderHackGuiPort {
 
         @Override void render(GuiGraphics g, Font font, int mx, int my) {
             super.render(g, font, mx, my);
-            if (setting.visible()) g.drawString(font, getter.get() + "  ›",
+            if (setting.visible()) BanGuiRender.drawString(g, font, getter.get() + "  ›",
                     (int)(x + width - 75), (int)y + 5, 0xFFE9DFFF, false);
         }
 
@@ -231,8 +232,8 @@ final class ThunderHackGuiPort {
             super.render(g, font, mx, my);
             height = oldHeight;
             if (!setting.visible()) return;
-            g.fill((int)(x + width - 24), (int)y + 2, (int)(x + width - 10), (int)y + 15, getter.get());
-            g.drawString(font, open ? "▴" : "▾", (int)(x + width - 39), (int)y + 4, 0xFFBBA9D7, false);
+            BanGuiRender.roundedRect(g, (int)(x + width - 24), (int)y + 2, 14, 13, 3, getter.get());
+            BanGuiRender.drawString(g, font, open ? "▴" : "▾", (int)(x + width - 39), (int)y + 4, 0xFFBBA9D7, false);
             if (!open) return;
 
             int sx = (int)x + 6, sy = (int)y + 20;
@@ -296,18 +297,18 @@ final class ThunderHackGuiPort {
         void render(GuiGraphics g, Font font, int mx, int my, float x, float y, float width) {
             this.x=x; this.y=y; this.width=width; this.visibleOnScreen = true;
             boolean hover = mx >= x && mx <= x + width && my >= y && my <= y + rowHeight;
-            g.fill((int)x, (int)y, (int)(x + width), (int)(y + rowHeight),
+            BanGuiRender.roundedRect(g, (int)x, (int)y, (int)width, (int)rowHeight, 4,
                     open ? 0xA9252535 : hover ? 0x98202535 : 0x8611151E);
             if (module.enabled()) {
-                g.fill((int)x + 3, (int)y + 1, (int)(x + width - 3), (int)(y + rowHeight - 1), 0x665D4A86);
-                g.fill((int)x + 3, (int)y + 1, (int)(x + width * 0.42f), (int)(y + rowHeight - 1), 0x443F6C9C);
+                BanGuiRender.roundedRect(g, (int)x + 3, (int)y + 1, (int)width - 6, (int)rowHeight - 2, 3, 0x665D4A86);
+                BanGuiRender.roundedRect(g, (int)x + 3, (int)y + 1, Math.max(1, (int)(width * 0.42f) - 3), (int)rowHeight - 2, 3, 0x443F6C9C);
                 g.fill((int)x + 3, (int)y + 1, (int)x + 5, (int)(y + rowHeight - 1), 0xFF9B83D6);
             }
-            if (hover) g.fill((int)x + 3, (int)y + (int)rowHeight - 1, (int)(x + width - 3), (int)y + (int)rowHeight, 0xFF7187AC);
-            g.drawString(font, module.name(), (int)x + 9, (int)y + 6,
+            if (hover) BanGuiRender.roundedRect(g, (int)x + 5, (int)y + (int)rowHeight - 2, (int)width - 10, 1, 1, 0xFF7187AC);
+            BanGuiRender.drawString(g, font, module.name(), (int)x + 9, (int)y + 6,
                     module.enabled() ? 0xFFF2ECFF : 0xFFB7C1D0, false);
             String bind = binding ? "PRESS KEY" : module.bindName();
-            g.drawString(font, bind, (int)(x + width - font.width(bind) - 7), (int)y + 6, 0xFF93899F, false);
+            BanGuiRender.drawString(g, font, bind, (int)(x + width - font.width(bind) - 7), (int)y + 6, 0xFF93899F, false);
             if (open) {
                 float ey = y + rowHeight;
                 for (AbstractElement element : elements) {
@@ -365,13 +366,13 @@ final class ThunderHackGuiPort {
         }
 
         void render(GuiGraphics g, Font font, int mx, int my) {
-            g.fill((int)x + 3, (int)y + 3, (int)(x + width + 3), (int)(y + height + 3), 0x66000000);
-            g.fill((int)x, (int)y, (int)(x + width), (int)(y + height), 0xA70B1019);
-            g.fill((int)x + 1, (int)y + 1, (int)(x + width - 1), (int)(y + height - 1), 0x86101722);
-            g.fill((int)x + 2, (int)y + 2, (int)(x + width - 2), (int)y + 25, 0xB01B2432);
-            g.fill((int)x + 2, (int)y + 24, (int)(x + width - 2), (int)y + 25, 0xB0596B87);
-            g.fill((int)x, (int)y, (int)x + 2, (int)(y + height), 0xFF8F7AC2);
-            g.drawCenteredString(font, name, (int)(x + width / 2), (int)y + 9, 0xFFF1F2F8);
+            BanGuiRender.roundedRect(g, (int)x + 3, (int)y + 4, (int)width, (int)height, 8, 0x55000000);
+            BanGuiRender.roundedOutline(g, (int)x, (int)y, (int)width, (int)height, 8,
+                    0xB56F6388, 0xB20B1019);
+            BanGuiRender.roundedRect(g, (int)x + 2, (int)y + 2, (int)width - 4, 24, 6, 0xB01B2432);
+            BanGuiRender.roundedRect(g, (int)x + 8, (int)y + 25, (int)width - 16, 1, 1, 0xB0596B87);
+            BanGuiRender.roundedRect(g, (int)x + 2, (int)y + 7, 2, (int)height - 14, 1, 0xFF8F7AC2);
+            BanGuiRender.drawCenteredString(g, font, name, (int)(x + width / 2), (int)y + 9, 0xFFF1F2F8);
             if (!open) return;
 
             viewTop = y + 29; viewBottom = y + height - 5;
@@ -399,8 +400,8 @@ final class ThunderHackGuiPort {
                 int trackHeight = trackBottom - trackTop;
                 thumbHeight = Math.max(18, (int)(trackHeight * viewHeight / contentHeight));
                 int thumbY = trackTop + (int)((trackHeight - thumbHeight) * (scroll / Math.max(1, contentHeight - viewHeight)));
-                g.fill(trackX, trackTop, trackX + 2, trackBottom, 0x88383342);
-                g.fill(trackX, thumbY, trackX + 2, thumbY + thumbHeight, 0xFFB68CFF);
+                BanGuiRender.roundedRect(g, trackX, trackTop, 2, trackBottom - trackTop, 1, 0x88383342);
+                BanGuiRender.roundedRect(g, trackX, thumbY, 2, thumbHeight, 1, 0xFFB68CFF);
             }
         }
 
