@@ -252,17 +252,22 @@ public final class VisualModules {
             }
         }
         wasGrounded=grounded;
-        if(particles&&tick%2==0){
+        // Sky particles are spawned on an upper hemisphere around the camera, never in an orbit around the player.
+        if(particles&&tick%4==0){
             ParticleOptions p=particle(particleType);
-            double phase = tick * .19;
+            Vec3 camera=mc.gameRenderer.getMainCamera().getPosition();
             for(int i=0;i<particleDensity;i++){
-                double a=phase + Math.PI*2*i/Math.max(1,particleDensity) + RANDOM.nextDouble()*.35;
-                double r=.35+RANDOM.nextDouble()*particleRadius;
-                double x=player.getX()+Math.cos(a)*r, z=player.getZ()+Math.sin(a)*r;
-                double y=player.getY()+.18+RANDOM.nextDouble()*1.55;
-                double vx=Math.cos(a)*(.012+RANDOM.nextDouble()*.012);
-                double vz=Math.sin(a)*(.012+RANDOM.nextDouble()*.012);
-                level.addAlwaysVisibleParticle(p,x,y,z,vx,.018+RANDOM.nextDouble()*.018,vz);
+                double azimuth=RANDOM.nextDouble()*Math.PI*2.0;
+                double elevation=.10+RANDOM.nextDouble()*.88;
+                double horizontal=Math.sqrt(1.0-elevation*elevation);
+                double distance=30.0+RANDOM.nextDouble()*24.0;
+                double x=camera.x+Math.cos(azimuth)*horizontal*distance;
+                double y=camera.y+elevation*distance;
+                double z=camera.z+Math.sin(azimuth)*horizontal*distance;
+                double vx=(RANDOM.nextDouble()-.5)*.006;
+                double vy=(RANDOM.nextDouble()-.5)*.004;
+                double vz=(RANDOM.nextDouble()-.5)*.006;
+                level.addAlwaysVisibleParticle(p,x,y,z,vx,vy,vz);
             }
         }
         if (bedEsp && tick % 10 == 0) {
@@ -336,16 +341,16 @@ public final class VisualModules {
         if(oldGamma>=0){mc.options.gamma().set(oldGamma);oldGamma=-1;}
     }
     private static ParticleOptions particle(int id){return switch(id){
-        case 1->ParticleTypes.FLAME;
+        case 1->ParticleTypes.ENCHANT;
         case 2->ParticleTypes.SOUL;
         case 3->ParticleTypes.PORTAL;
-        case 4->ParticleTypes.HEART;
-        case 5->ParticleTypes.ENCHANT;
+        case 4->ParticleTypes.END_ROD;
+        case 5->ParticleTypes.WITCH;
         case 6->ParticleTypes.CRIT;
         case 7->ParticleTypes.CLOUD;
         case 8->ParticleTypes.TOTEM_OF_UNDYING;
-        case 9->ParticleTypes.WITCH;
-        case 10->ParticleTypes.HAPPY_VILLAGER;
+        case 9->ParticleTypes.HAPPY_VILLAGER;
+        case 10->ParticleTypes.HEART;
         default->ParticleTypes.END_ROD;
     };}
 }
