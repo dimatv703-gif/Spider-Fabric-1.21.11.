@@ -195,8 +195,8 @@ public final class ClickTpController {
                 double yaw = Math.toRadians(player.getYRot());
                 double side = swapMovement ? -0.075 : 0.075;
                 Vec3 velocity = player.getDeltaMovement();
-                player.setDeltaMovement(velocity.x + Math.cos(yaw) * side, velocity.y,
-                    velocity.z + Math.sin(yaw) * side);
+                player.setDeltaMovement(Math.cos(yaw) * side, velocity.y,
+                    Math.sin(yaw) * side);
                 swapMovement = !swapMovement;
                 if (stageTicks >= lagAfter) finish(player);
             }
