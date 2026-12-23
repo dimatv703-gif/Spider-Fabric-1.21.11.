@@ -2,27 +2,19 @@ package com.dimatv.spider;
 
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.FontDescription;
-import net.minecraft.resources.Identifier;
 
 /** Lightweight 1.21.11 GUI primitives; uses the bundled SF font and true circular corners. */
 public final class BanGuiRender {
-    private static final FontDescription HUD_FONT =
-            new FontDescription.Resource(Identifier.fromNamespaceAndPath("banclient", "hud"));
-
     private BanGuiRender() {}
 
     public static void drawString(GuiGraphics graphics, Font fallback, String value,
                                   int x, int y, int color, boolean shadow) {
-        Component text = Component.literal(value).withStyle(style -> style.withFont(HUD_FONT));
-        graphics.drawString(fallback, text, x, y, color);
+        graphics.drawString(fallback, value, x, y, color, shadow);
     }
 
     public static void drawCenteredString(GuiGraphics graphics, Font fallback, String value,
                                           int centerX, int y, int color) {
-        Component text = Component.literal(value).withStyle(style -> style.withFont(HUD_FONT));
-        graphics.drawCenteredString(fallback, text, centerX, y, color);
+        graphics.drawCenteredString(fallback, value, centerX, y, color);
     }
 
     public static void roundedRect(GuiGraphics graphics, int x, int y, int width, int height,
