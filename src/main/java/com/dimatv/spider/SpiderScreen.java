@@ -56,7 +56,6 @@ public final class SpiderScreen extends Screen {
         g.drawString(font, "MODULES", panelX + 15, panelY + 185, 0xFF68758C, false);
 
         Module[] modules = visibleModules();
-        String[] names = {"Spider", "Fly", "AirWalk", "LB ClickTP", "Thunder ClickTP", "Animations", "AspectRatio", "JumpCircle", "NameTags", "Particles", "StorageESP", "WorldTweaks"};
         int visibleRows = Math.max(1, (panelH - 285) / 40);
         scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, modules.length - visibleRows)));
         for (int i = scrollOffset; i < Math.min(modules.length, scrollOffset + visibleRows); i++) {
@@ -66,7 +65,7 @@ public final class SpiderScreen extends Screen {
             if (selected == modules[i]) g.fill(panelX + 7, y, panelX + sidebarW - 7, y + 36, 0xFF25243B);
             else if (hover) g.fill(panelX + 7, y, panelX + sidebarW - 7, y + 36, 0xFF1B2433);
             g.fill(panelX + 15, y + 12, panelX + 19, y + 24, active ? 0xFF9B78FF : 0xFF4B5669);
-            g.drawString(font, names[i], panelX + 28, y + 9, selected == modules[i] ? 0xFFE9DFFF : 0xFFD0D8E6, false);
+            g.drawString(font, moduleName(modules[i]), panelX + 28, y + 9, selected == modules[i] ? 0xFFE9DFFF : 0xFFD0D8E6, false);
             g.drawString(font, active ? "ON" : "OFF", panelX + sidebarW - 42, y + 9, active ? 0xFF83E0B0 : 0xFF788397, false);
         }
         g.drawString(font, "Выбери модуль", panelX + 13, panelY + panelH - 29, 0xFF647187, false);
@@ -180,6 +179,17 @@ public final class SpiderScreen extends Screen {
             case WORLD_TWEAKS -> VisualModules.toggle("world");
         }
     }
+    private String moduleName(Module m) {
+        return switch (m) {
+            case SPIDER -> "Spider"; case FLY -> "Fly"; case AIRWALK -> "AirWalk";
+            case CLICKTP -> "LB ClickTP"; case THUNDER_CLICKTP -> "Thunder ClickTP";
+            case ANIMATIONS -> "Animations"; case ASPECT_RATIO -> "AspectRatio";
+            case JUMP_CIRCLE -> "JumpCircle"; case NAME_TAGS -> "NameTags";
+            case PARTICLES -> "Particles"; case STORAGE_ESP -> "StorageESP";
+            case WORLD_TWEAKS -> "WorldTweaks";
+        };
+    }
+
     private String moduleTitle() {
         return switch (selected) {
             case SPIDER -> "Spider";
