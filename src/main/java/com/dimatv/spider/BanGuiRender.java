@@ -3,6 +3,7 @@ package com.dimatv.spider;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
 /** Lightweight 1.21.11 GUI primitives; uses the bundled SF font and true circular corners. */
@@ -11,7 +12,7 @@ public final class BanGuiRender {
     private BanGuiRender() {}
 
     private static Component hudText(String value) {
-        return Component.literal(value).withStyle(style -> style.withFont(HUD_FONT));
+        return Component.literal(value).withStyle(style -> style.withFont(new FontDescription.Resource(HUD_FONT)));
     }
 
     public static int hudWidth(Font fallback, String value) {
