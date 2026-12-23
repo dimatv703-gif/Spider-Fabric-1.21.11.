@@ -30,6 +30,7 @@ public final class VisualModules {
     private static int particleType = 0, particleDensity = 3;
     private static float particleRadius = 1.25f;
     private static int storageColor = 0xFFFFB347;
+    private static boolean storageChests = true, storageBarrels = true, storageShulkers = true, storageUtility = true;
     private static int worldWeather = 0; // 0=server, 1=clear, 2=rain, 3=thunder
     private static double worldGamma = 1.0;
     private static int worldTint = 0xFFB68CFF;
@@ -68,6 +69,10 @@ public final class VisualModules {
         particleDensity=(int)clamp(number(j,"particleDensity",3),1,12);
         particleRadius=(float)clamp(number(j,"particleRadius",1.25),.25,4);
         storageColor=(int)number(j,"storageColor",0xFFFFB347);
+        storageChests=bool(j,"storageChests",true);
+        storageBarrels=bool(j,"storageBarrels",true);
+        storageShulkers=bool(j,"storageShulkers",true);
+        storageUtility=bool(j,"storageUtility",true);
         worldWeather=(int)clamp(number(j,"worldWeather",0),0,3);
         worldGamma=clamp(number(j,"worldGamma",1.0),.5,1.0);
         gammaOverride=bool(j,"gammaOverride",false);
@@ -89,6 +94,8 @@ public final class VisualModules {
         j.addProperty("jumpCount",jumpCount); j.addProperty("jumpRadius",jumpRadius); j.addProperty("jumpColor",jumpColor);
         j.addProperty("particleType",particleType); j.addProperty("particleDensity",particleDensity);
         j.addProperty("particleRadius",particleRadius); j.addProperty("storageColor",storageColor);
+        j.addProperty("storageChests",storageChests); j.addProperty("storageBarrels",storageBarrels);
+        j.addProperty("storageShulkers",storageShulkers); j.addProperty("storageUtility",storageUtility);
         j.addProperty("worldWeather",worldWeather); j.addProperty("worldGamma",worldGamma);
         j.addProperty("gammaOverride",gammaOverride);
         j.addProperty("worldTint",worldTint);
@@ -114,6 +121,12 @@ public final class VisualModules {
     public static float jumpRadius(){return jumpRadius;} public static int jumpParticle(){return jumpParticle;} public static int jumpColor(){return jumpColor;}
     public static int particleType(){return particleType;} public static int particleDensity(){return particleDensity;}
     public static float particleRadius(){return particleRadius;} public static int storageColor(){return storageColor;}
+    public static boolean storageChests(){return storageChests;} public static boolean storageBarrels(){return storageBarrels;}
+    public static boolean storageShulkers(){return storageShulkers;} public static boolean storageUtility(){return storageUtility;}
+    public static void toggleStorageChests(){storageChests=!storageChests;STORAGE_CACHE.clear();changed();}
+    public static void toggleStorageBarrels(){storageBarrels=!storageBarrels;STORAGE_CACHE.clear();changed();}
+    public static void toggleStorageShulkers(){storageShulkers=!storageShulkers;STORAGE_CACHE.clear();changed();}
+    public static void toggleStorageUtility(){storageUtility=!storageUtility;STORAGE_CACHE.clear();changed();}
     public static int worldWeather(){return worldWeather;} public static double worldGamma(){return worldGamma;}
     public static boolean gammaOverride(){return gammaOverride;}
     public static int worldTint(){return worldTint;}
@@ -272,7 +285,11 @@ public final class VisualModules {
     private static ParticleOptions particle(int id){return switch(id){
         case 1->ParticleTypes.FLAME;case 2->ParticleTypes.SOUL;case 3->ParticleTypes.PORTAL;
         case 4->ParticleTypes.HEART;case 5->ParticleTypes.ENCHANT;default->ParticleTypes.END_ROD;};}
-    private static boolean isStorage(BlockEntity be){return be instanceof ChestBlockEntity||be instanceof TrappedChestBlockEntity
-        ||be instanceof BarrelBlockEntity||be instanceof ShulkerBoxBlockEntity||be instanceof EnderChestBlockEntity
-        ||be instanceof HopperBlockEntity||be instanceof DispenserBlockEntity||be instanceof AbstractFurnaceBlockEntity;}
+    private static boolean isStorage(BlockEntity be) {
+        if (be == null) return false;
+        if (storageChests && (be instanceof ChestBlockEntity || be instanceof TrappedChestBlockEntity || be instanceof EnderChestBlockEntity)) return true;
+        if (storageBarrels && be instanceof BarrelBlockEntity) return true;
+        if (storageShulkers && be instanceof ShulkerBoxBlockEntity) return true;
+        return storageUtility && (be instanceof HopperBlockEntity || be instanceof DispenserBlockEntity || be instanceof AbstractFurnaceBlockEntity);
+    }
 }
