@@ -128,7 +128,7 @@ public final class SpiderScreen extends Screen {
                 g.drawString(font, "Частота ограничена для экономии FPS.", x + 2, y + 29, 0xFF8794A9, false);
             }
             case BED_ESP -> {
-                setting(g, mx, my, x, y, w, "Радиус поиска", VisualModules.bedRadius() + " блоков", "storageRadius");
+                setting(g, mx, my, x, y, w, "Радиус поиска", VisualModules.bedRadius() + " блоков", "bedRadius");
                 g.drawString(font, "Контуры обеих половин ближайших кроватей.", x + 2, y + 62, 0xFFCBD5E1, false);
                 g.drawString(font, "Подсветка видна сквозь блоки.", x + 2, y + 81, 0xFF8794A9, false);
             }
