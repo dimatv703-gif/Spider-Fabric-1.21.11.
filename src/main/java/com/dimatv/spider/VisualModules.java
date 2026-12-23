@@ -5,27 +5,33 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.level.block.entity.*;
-import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.gizmos.Gizmos;
 import net.minecraft.gizmos.GizmoStyle;
 import java.util.ArrayList;
 import java.util.List;
-
 import java.util.Random;
 
-/**
- * Client-side visual modules inspired by ThunderHack Recode.
- * Each toggle and setting is persisted in banclient.json.
- */
+/** Client-side visual modules. All settings are persisted in config/banclient.json. */
 public final class VisualModules {
     private static boolean animations, aspectRatio, jumpCircle, nameTags, particles, storageEsp, worldTweaks;
     private static float ratio = 1.78f;
-    private static int worldTime = 21;
-    private static int tick;
-    private static int storageRadius = 8;
+    private static int worldTime = 21, storageRadius = 8, tick;
+    private static boolean nameHealth = true, nameDistance = true, nameBackground = true;
+    private static float nameScale = 0.85f;
+    private static int nameRange = 64, nameColor = 0xFFE7D7FF, nameInfoColor = 0xFF9FE8C0;
+    private static int jumpParticle = 0, jumpCount = 40;
+    private static float jumpRadius = 0.72f;
+    private static int particleType = 0, particleDensity = 3;
+    private static float particleRadius = 1.25f;
+    private static int storageColor = 0xFFFFB347;
+    private static int worldWeather = 0; // 0=server, 1=clear, 2=rain, 3=thunder
+    private static double worldGamma = 1.0;
+    private static boolean gammaOverride;
+    private static double oldGamma = -1;
     private static final List<BlockPos> STORAGE_CACHE = new ArrayList<>();
     private static boolean wasGrounded;
     private static final Random RANDOM = new Random();
@@ -33,163 +39,171 @@ public final class VisualModules {
     private VisualModules() {}
 
     public static void load(JsonObject j) {
-        animations = bool(j, "visualAnimations", false);
-        aspectRatio = bool(j, "visualAspectRatio", false);
-        jumpCircle = bool(j, "visualJumpCircle", false);
-        nameTags = bool(j, "visualNameTags", false);
-        particles = bool(j, "visualParticles", false);
-        storageEsp = bool(j, "visualStorageEsp", false);
-        worldTweaks = bool(j, "visualWorldTweaks", false);
-        ratio = (float) clamp(number(j, "visualRatio", 1.78), 0.5, 3.0);
-        worldTime = (int) clamp(number(j, "visualWorldTime", 21), 0, 23);
-        storageRadius = (int) clamp(number(j, "visualStorageRadius", 8), 4, 16);
+        animations = bool(j,"visualAnimations",false); aspectRatio = bool(j,"visualAspectRatio",false);
+        jumpCircle = bool(j,"visualJumpCircle",false); nameTags = bool(j,"visualNameTags",false);
+        particles = bool(j,"visualParticles",false); storageEsp = bool(j,"visualStorageEsp",false);
+        worldTweaks = bool(j,"visualWorldTweaks",false);
+        ratio=(float)clamp(number(j,"visualRatio",1.78),.5,3);
+        worldTime=(int)clamp(number(j,"visualWorldTime",21),0,23);
+        storageRadius=(int)clamp(number(j,"visualStorageRadius",8),4,32);
+        nameHealth=bool(j,"nameHealth",true); nameDistance=bool(j,"nameDistance",true);
+        nameBackground=bool(j,"nameBackground",true);
+        nameScale=(float)clamp(number(j,"nameScale",.85),.5,1.5);
+        nameRange=(int)clamp(number(j,"nameRange",64),8,256);
+        nameColor=(int)number(j,"nameColor",0xFFE7D7FF);
+        nameInfoColor=(int)number(j,"nameInfoColor",0xFF9FE8C0);
+        jumpParticle=(int)clamp(number(j,"jumpParticle",0),0,5);
+        jumpCount=(int)clamp(number(j,"jumpCount",40),12,96);
+        jumpRadius=(float)clamp(number(j,"jumpRadius",.72),.25,2.5);
+        particleType=(int)clamp(number(j,"particleType",0),0,5);
+        particleDensity=(int)clamp(number(j,"particleDensity",3),1,12);
+        particleRadius=(float)clamp(number(j,"particleRadius",1.25),.25,4);
+        storageColor=(int)number(j,"storageColor",0xFFFFB347);
+        worldWeather=(int)clamp(number(j,"worldWeather",0),0,3);
+        worldGamma=clamp(number(j,"worldGamma",1.0),.5,3.0);
+        gammaOverride=bool(j,"gammaOverride",false);
     }
 
     public static void save(JsonObject j) {
-        j.addProperty("visualAnimations", animations);
-        j.addProperty("visualAspectRatio", aspectRatio);
-        j.addProperty("visualJumpCircle", jumpCircle);
-        j.addProperty("visualNameTags", nameTags);
-        j.addProperty("visualParticles", particles);
-        j.addProperty("visualStorageEsp", storageEsp);
-        j.addProperty("visualWorldTweaks", worldTweaks);
-        j.addProperty("visualRatio", ratio);
-        j.addProperty("visualWorldTime", worldTime);
-        j.addProperty("visualStorageRadius", storageRadius);
+        j.addProperty("visualAnimations",animations); j.addProperty("visualAspectRatio",aspectRatio);
+        j.addProperty("visualJumpCircle",jumpCircle); j.addProperty("visualNameTags",nameTags);
+        j.addProperty("visualParticles",particles); j.addProperty("visualStorageEsp",storageEsp);
+        j.addProperty("visualWorldTweaks",worldTweaks); j.addProperty("visualRatio",ratio);
+        j.addProperty("visualWorldTime",worldTime); j.addProperty("visualStorageRadius",storageRadius);
+        j.addProperty("nameHealth",nameHealth); j.addProperty("nameDistance",nameDistance);
+        j.addProperty("nameBackground",nameBackground); j.addProperty("nameScale",nameScale);
+        j.addProperty("nameRange",nameRange); j.addProperty("nameColor",nameColor);
+        j.addProperty("nameInfoColor",nameInfoColor); j.addProperty("jumpParticle",jumpParticle);
+        j.addProperty("jumpCount",jumpCount); j.addProperty("jumpRadius",jumpRadius);
+        j.addProperty("particleType",particleType); j.addProperty("particleDensity",particleDensity);
+        j.addProperty("particleRadius",particleRadius); j.addProperty("storageColor",storageColor);
+        j.addProperty("worldWeather",worldWeather); j.addProperty("worldGamma",worldGamma);
+        j.addProperty("gammaOverride",gammaOverride);
     }
 
-    private static boolean bool(JsonObject j, String key, boolean fallback) {
-        return j.has(key) ? j.get(key).getAsBoolean() : fallback;
-    }
-    private static double number(JsonObject j, String key, double fallback) {
-        return j.has(key) ? j.get(key).getAsDouble() : fallback;
-    }
-    private static double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
-    }
+    private static boolean bool(JsonObject j,String k,boolean d){return j.has(k)?j.get(k).getAsBoolean():d;}
+    private static double number(JsonObject j,String k,double d){return j.has(k)?j.get(k).getAsDouble():d;}
+    private static double clamp(double v,double a,double b){return Math.max(a,Math.min(b,v));}
+    private static int clampInt(int v,int a,int b){return Math.max(a,Math.min(b,v));}
+    private static void changed(){SpiderClient.saveSettingsFromController();}
 
-    public static boolean animations() { return animations; }
-    public static boolean aspectRatio() { return aspectRatio; }
-    public static boolean jumpCircle() { return jumpCircle; }
-    public static boolean nameTags() { return nameTags; }
-    public static boolean particles() { return particles; }
-    public static boolean storageEsp() { return storageEsp; }
-    public static boolean worldTweaks() { return worldTweaks; }
-    public static float ratio() { return ratio; }
-    public static int worldTime() { return worldTime; }
-    public static int storageRadius() { return storageRadius; }
+    public static boolean animations(){return animations;} public static boolean aspectRatio(){return aspectRatio;}
+    public static boolean jumpCircle(){return jumpCircle;} public static boolean nameTags(){return nameTags;}
+    public static boolean particles(){return particles;} public static boolean storageEsp(){return storageEsp;}
+    public static boolean worldTweaks(){return worldTweaks;} public static float ratio(){return ratio;}
+    public static int worldTime(){return worldTime;} public static int storageRadius(){return storageRadius;}
+    public static boolean nameHealth(){return nameHealth;} public static boolean nameDistance(){return nameDistance;}
+    public static boolean nameBackground(){return nameBackground;} public static float nameScale(){return nameScale;}
+    public static int nameRange(){return nameRange;} public static int nameColor(){return nameColor;}
+    public static int nameInfoColor(){return nameInfoColor;} public static int jumpCount(){return jumpCount;}
+    public static float jumpRadius(){return jumpRadius;} public static int jumpParticle(){return jumpParticle;}
+    public static int particleType(){return particleType;} public static int particleDensity(){return particleDensity;}
+    public static float particleRadius(){return particleRadius;} public static int storageColor(){return storageColor;}
+    public static int worldWeather(){return worldWeather;} public static double worldGamma(){return worldGamma;}
+    public static boolean gammaOverride(){return gammaOverride;}
 
-    public static void toggle(String id) {
-        switch (id) {
-            case "animations" -> animations = !animations;
-            case "aspect" -> aspectRatio = !aspectRatio;
-            case "jump" -> jumpCircle = !jumpCircle;
-            case "nametags" -> nameTags = !nameTags;
-            case "particles" -> particles = !particles;
-            case "storage" -> storageEsp = !storageEsp;
-            case "world" -> worldTweaks = !worldTweaks;
+    public static void toggle(String id){switch(id){
+        case "animations"->animations=!animations; case "aspect"->aspectRatio=!aspectRatio;
+        case "jump"->jumpCircle=!jumpCircle; case "nametags"->nameTags=!nameTags;
+        case "particles"->particles=!particles; case "storage"->storageEsp=!storageEsp;
+        case "world"->worldTweaks=!worldTweaks;} changed();}
+
+    public static void changeRatio(float d){ratio=(float)clamp(ratio+d,.5,3);changed();}
+    public static void changeWorldTime(int d){worldTime=clampInt(worldTime+d,0,23);changed();}
+    public static void changeStorageRadius(int d){storageRadius=clampInt(storageRadius+d,4,32);STORAGE_CACHE.clear();changed();}
+    public static void toggleNameHealth(){nameHealth=!nameHealth;changed();}
+    public static void toggleNameDistance(){nameDistance=!nameDistance;changed();}
+    public static void toggleNameBackground(){nameBackground=!nameBackground;changed();}
+    public static void changeNameScale(float d){nameScale=(float)clamp(nameScale+d,.5,1.5);changed();}
+    public static void changeNameRange(int d){nameRange=clampInt(nameRange+d,8,256);changed();}
+    public static void cycleNameColor(){nameColor=nextColor(nameColor);changed();}
+    public static void cycleInfoColor(){nameInfoColor=nextColor(nameInfoColor);changed();}
+    public static void changeJumpCount(int d){jumpCount=clampInt(jumpCount+d,12,96);changed();}
+    public static void changeJumpRadius(float d){jumpRadius=(float)clamp(jumpRadius+d,.25,2.5);changed();}
+    public static void cycleJumpParticle(){jumpParticle=(jumpParticle+1)%6;changed();}
+    public static void changeParticleDensity(int d){particleDensity=clampInt(particleDensity+d,1,12);changed();}
+    public static void changeParticleRadius(float d){particleRadius=(float)clamp(particleRadius+d,.25,4);changed();}
+    public static void cycleParticleType(){particleType=(particleType+1)%6;changed();}
+    public static void cycleStorageColor(){storageColor=nextColor(storageColor);changed();}
+    public static void cycleWorldWeather(){worldWeather=(worldWeather+1)%4;changed();}
+    public static void changeWorldGamma(double d){worldGamma=clamp(worldGamma+d,.5,3);changed();}
+    public static void toggleGammaOverride(){gammaOverride=!gammaOverride;changed();}
+    private static int nextColor(int c){int[] colors={0xFFFF5B6E,0xFFFFB347,0xFFFFFF66,0xFF62E6A7,0xFF61C7FF,0xFFB68CFF,0xFFFFFFFF};for(int i=0;i<colors.length;i++)if(colors[i]==c)return colors[(i+1)%colors.length];return colors[0];}
+
+    public static void tick(LocalPlayer player){
+        Minecraft mc=Minecraft.getInstance();
+        if(player==null||player.level()==null){wasGrounded=false;STORAGE_CACHE.clear();restoreGamma(mc);return;}
+        ClientLevel level=(ClientLevel)player.level(); tick++;
+        if(worldTweaks){
+            level.setTimeFromServer(level.getGameTime(),worldTime*1000L,false);
+            if(worldWeather!=0){
+                boolean rain=worldWeather>=2, thunder=worldWeather==3;
+                level.setWeatherParameters(0,rain?Integer.MAX_VALUE:0,rain,thunder);
+            }
+            if(gammaOverride){
+                if(oldGamma<0)oldGamma=mc.options.gamma().get();
+                mc.options.gamma().set(worldGamma);
+            } else restoreGamma(mc);
+        } else restoreGamma(mc);
+
+        boolean grounded=player.onGround();
+        if(jumpCircle&&wasGrounded&&!grounded&&player.getDeltaMovement().y>0.0){
+            ParticleOptions p=particle(jumpParticle);
+            for(int i=0;i<jumpCount;i++){
+                double a=Math.PI*2*i/jumpCount, dx=Math.cos(a), dz=Math.sin(a);
+                double x=player.getX()+dx*jumpRadius, z=player.getZ()+dz*jumpRadius;
+                level.addParticle(p,x,player.getY()+.08,z,dx*.012,.025,dz*.012);
+            }
         }
-        SpiderClient.saveSettingsFromController();
-    }
-
-    public static void changeRatio(float delta) {
-        ratio = (float) clamp(ratio + delta, 0.5, 3.0);
-        SpiderClient.saveSettingsFromController();
-    }
-    public static void changeWorldTime(int delta) {
-        worldTime = (int) clamp(worldTime + delta, 0, 23);
-        SpiderClient.saveSettingsFromController();
-    }
-    public static void changeStorageRadius(int delta) {
-        storageRadius = (int) clamp(storageRadius + delta, 4, 16);
-        STORAGE_CACHE.clear();
-        SpiderClient.saveSettingsFromController();
-    }
-
-    public static void tick(LocalPlayer player) {
-        if (player == null || player.level() == null) {
-            wasGrounded = false;
-            STORAGE_CACHE.clear();
-            return;
+        wasGrounded=grounded;
+        if(particles&&tick%2==0){
+            ParticleOptions p=particle(particleType);
+            for(int i=0;i<particleDensity;i++){
+                double a=RANDOM.nextDouble()*Math.PI*2, r=RANDOM.nextDouble()*particleRadius;
+                double x=player.getX()+Math.cos(a)*r, z=player.getZ()+Math.sin(a)*r;
+                double y=player.getY()+.15+RANDOM.nextDouble()*1.8;
+                level.addParticle(p,x,y,z,(RANDOM.nextDouble()-.5)*.012,.012,(RANDOM.nextDouble()-.5)*.012);
+            }
         }
-        ClientLevel level = (ClientLevel) player.level();
-        tick++;
+        if(storageEsp&&tick%10==0){
+            STORAGE_CACHE.clear();BlockPos origin=player.blockPosition();
+            for(int x=-storageRadius;x<=storageRadius;x++)for(int y=-4;y<=4;y++)for(int z=-storageRadius;z<=storageRadius;z++){
+                BlockPos pos=origin.offset(x,y,z);if(isStorage(level.getBlockEntity(pos)))STORAGE_CACHE.add(pos.immutable());
+            }
+        }else if(!storageEsp&&!STORAGE_CACHE.isEmpty())STORAGE_CACHE.clear();
+    }
 
-        if (worldTweaks) {
-            level.setTimeFromServer(level.getGameTime(), worldTime * 1000L, false);
+    /** Called from Fabric's AFTER_ENTITIES render phase, not from the client tick. */
+    public static void render(){
+        Minecraft mc=Minecraft.getInstance();LocalPlayer player=mc.player;
+        if(player==null||mc.level==null)return;
+        if(storageEsp)for(BlockPos pos:STORAGE_CACHE){
+            Gizmos.cuboid(pos,GizmoStyle.stroke(storageColor,2.0f)).setAlwaysOnTop();
+            Gizmos.billboardTextOverBlock("CHEST",pos,0,storageColor,.75f);
         }
-
-        if (jumpCircle) {
-            boolean grounded = player.onGround();
-            if (wasGrounded && !grounded) {
-                double y = Math.floor(player.getY()) + 0.035;
-                for (int i = 0; i < 24; i++) {
-                    double angle = Math.PI * 2.0 * i / 24.0;
-                    double dx = Math.cos(angle), dz = Math.sin(angle);
-                    level.addParticle(ParticleTypes.END_ROD,
-                        player.getX() + dx * 0.45, y, player.getZ() + dz * 0.45,
-                        dx * 0.035, 0.012, dz * 0.035);
+        if(nameTags){
+            for(Player target:mc.level.players()){
+                if(target==player||!target.isAlive()||player.distanceTo(target)>nameRange)continue;
+                int line=0;
+                Gizmos.billboardTextOverMob(target,line++,target.getName().getString(),nameColor,nameScale);
+                if(nameHealth||nameDistance){
+                    StringBuilder info=new StringBuilder();
+                    if(nameHealth)info.append(String.format(java.util.Locale.ROOT,"%.1f HP",target.getHealth()));
+                    if(nameHealth&&nameDistance)info.append("  |  ");
+                    if(nameDistance)info.append(String.format(java.util.Locale.ROOT,"%.0fm",player.distanceTo(target)));
+                    Gizmos.billboardTextOverMob(target,line,info.toString(),nameInfoColor,nameScale*.78f);
                 }
             }
-            wasGrounded = grounded;
-        } else {
-            wasGrounded = player.onGround();
         }
-
-        if (particles && tick % 3 == 0) {
-            double x = player.getX() + (RANDOM.nextDouble() - 0.5) * 2.4;
-            double y = player.getY() + 0.25 + RANDOM.nextDouble() * 1.8;
-            double z = player.getZ() + (RANDOM.nextDouble() - 0.5) * 2.4;
-            level.addParticle(ParticleTypes.END_ROD, x, y, z, 0.0, 0.012, 0.0);
-        }
-
-        // Rebuild a small nearby cache periodically; render native 1.21.11 gizmos.
-        if (storageEsp && tick % 10 == 0) {
-            STORAGE_CACHE.clear();
-            BlockPos origin = player.blockPosition();
-            for (int x = -storageRadius; x <= storageRadius; x++) {
-                for (int y = -4; y <= 4; y++) {
-                    for (int z = -storageRadius; z <= storageRadius; z++) {
-                        BlockPos pos = origin.offset(x, y, z);
-                        if (isStorage(level.getBlockEntity(pos))) STORAGE_CACHE.add(pos.immutable());
-                    }
-                }
-            }
-        } else if (!storageEsp && !STORAGE_CACHE.isEmpty()) {
-            STORAGE_CACHE.clear();
-        }
-
-        try {
-            if (storageEsp) {
-                for (BlockPos pos : STORAGE_CACHE) {
-                    Gizmos.cuboid(pos, GizmoStyle.stroke(0xFFFFB347, 2.0f)).setAlwaysOnTop();
-                    Gizmos.billboardTextOverBlock("STORAGE", pos, 0, 0xFFFFD18A, 0.75f);
-                }
-            }
-            if (nameTags) {
-                for (Player target : level.players()) {
-                    if (target == player || !target.isAlive()) continue;
-                    String label = target.getName().getString();
-                    String stats = String.format(java.util.Locale.ROOT, "%.1f HP  |  %.0fm",
-                        target.getHealth(), player.distanceTo(target));
-                    Gizmos.billboardTextOverMob(target, 0, label, 0xFFE7D7FF, 0.85f);
-                    Gizmos.billboardTextOverMob(target, 1, stats, 0xFF9FE8C0, 0.65f);
-                }
-            }
-        } catch (IllegalStateException ignored) {
-            // The native collector may be unavailable in some tick phases; retry next tick.
-        }
-
     }
 
-    private static boolean isStorage(BlockEntity be) {
-        return be instanceof ChestBlockEntity
-            || be instanceof TrappedChestBlockEntity
-            || be instanceof BarrelBlockEntity
-            || be instanceof ShulkerBoxBlockEntity
-            || be instanceof EnderChestBlockEntity
-            || be instanceof HopperBlockEntity
-            || be instanceof DispenserBlockEntity
-            || be instanceof AbstractFurnaceBlockEntity;
+    private static void restoreGamma(Minecraft mc){
+        if(oldGamma>=0){mc.options.gamma().set(oldGamma);oldGamma=-1;}
     }
+    private static ParticleOptions particle(int id){return switch(id){
+        case 1->ParticleTypes.FLAME;case 2->ParticleTypes.SOUL;case 3->ParticleTypes.PORTAL;
+        case 4->ParticleTypes.HEART;case 5->ParticleTypes.ENCHANT;default->ParticleTypes.END_ROD;};}
+    private static boolean isStorage(BlockEntity be){return be instanceof ChestBlockEntity||be instanceof TrappedChestBlockEntity
+        ||be instanceof BarrelBlockEntity||be instanceof ShulkerBoxBlockEntity||be instanceof EnderChestBlockEntity
+        ||be instanceof HopperBlockEntity||be instanceof DispenserBlockEntity||be instanceof AbstractFurnaceBlockEntity;}
 }
