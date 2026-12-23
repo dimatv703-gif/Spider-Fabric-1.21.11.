@@ -172,7 +172,10 @@ public final class ThunderHackClickGuiScreen extends Screen {
     }
 
     @Override public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
-        for (ThunderHackGuiPort.Category category : categories) category.mouseDragged(event.x(), event.y());
+        for (ThunderHackGuiPort.Category category : categories) {
+            category.mouseDragged(event.x(), event.y());
+            category.constrain(width, height);
+        }
         return true;
     }
 
