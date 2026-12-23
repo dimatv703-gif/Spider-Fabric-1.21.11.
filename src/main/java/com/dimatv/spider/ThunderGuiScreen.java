@@ -79,8 +79,8 @@ public final class ThunderGuiScreen extends Screen {
         g.drawString(font, "1.21.11", Math.max(searchX + searchW + 8, width - 58), 15, 0xFF9B91AE, false);
 
         for (int i = 0; i < 4; i++) renderCategory(g, mx, my, i);
-        if (settingsOpen && selectedModule != null) renderSettings(g, mx, my);
-        g.drawString(font, "ЛКМ — переключить  •  ПКМ — настройки  •  колесо — прокрутка  •  тащи заголовок",
+
+        g.drawString(font, "ЛКМ — переключить  •  ПКМ — раскрыть настройки  •  колесо — прокрутка  •  тащи заголовок",
                 14, height - 17, 0xFFAAA0BA, false);
         super.render(g, mx, my, delta);
     }
@@ -96,27 +96,107 @@ public final class ThunderGuiScreen extends Screen {
         g.fill(x + 3, y + 26, x + winW, y + 27, 0xFF514365);
         g.drawString(font, categoryName(index), x + 10, y + 9, 0xFFF3EFFF, false);
         g.drawString(font, collapsed[index] ? "＋" : "−", x + winW - 25, y + 8, 0xFFBBA9D7, false);
-
         if (collapsed[index]) return;
+
+        g.enableScissor(x + 3, y + 28, x + winW - 3, bottom - 3);
         Module[] modules = filteredModules(index);
-        int rowH = 25;
-        int viewport = Math.max(1, (bottom - y - 34) / rowH);
-        scroll[index] = Math.max(0, Math.min(scroll[index], Math.max(0, modules.length - viewport)));
-        for (int n = scroll[index]; n < Math.min(modules.length, scroll[index] + viewport); n++) {
+        int cursorY = y + 33;
+        int endIndex = Math.min(modules.length, scroll[index] + modules.length);
+        for (int n = scroll[index]; n < endIndex; n++) {
             Module m = modules[n];
-            int ry = y + 33 + (n - scroll[index]) * rowH;
+            if (cursorY + 22 > bottom - 3) break;
             boolean active = enabled(m);
-            boolean selected = m == selectedModule;
-            boolean hover = mx >= x + 5 && mx <= x + winW - 5 && my >= ry && my < ry + 22;
-            g.fill(x + 5, ry, x + winW - 5, ry + 22,
+            boolean selected = m == selectedModule && settingsOpen && selectedCategory == index;
+            boolean hover = mx >= x + 5 && mx <= x + winW - 5 && my >= cursorY && my < cursorY + 22;
+            g.fill(x + 5, cursorY, x + winW - 5, cursorY + 22,
                     selected ? 0xFF3A304D : hover ? 0xFF302B3D : 0xFF211F2C);
-            if (selected) g.fill(x + 5, ry, x + 7, ry + 22, accent);
-            g.fill(x + 9, ry + 7, x + 12, ry + 15, active ? accent : 0xFF5D5968);
-            g.drawString(font, moduleName(m), x + 18, ry + 7, active ? 0xFFF0E9FF : 0xFFB7B1C2, false);
-            g.fill(x + winW - 43, ry + 5, x + winW - 27, ry + 18, active ? 0xFF7659A0 : 0xFF393642);
-            g.drawCenteredString(font, active ? "ON" : "OFF", x + winW - 35, ry + 8, active ? 0xFFFFFFFF : 0xFF9993A1);
-            g.drawCenteredString(font, "⚙", x + winW - 16, ry + 7, selected ? 0xFFEAD9FF : 0xFFAAA1B7);
+            if (selected) g.fill(x + 5, cursorY, x + 7, cursorY + 22, accent);
+            g.fill(x + 9, cursorY + 7, x + 12, cursorY + 15, active ? accent : 0xFF5D5968);
+            g.drawString(font, moduleName(m), x + 18, cursorY + 7, active ? 0xFFF0E9FF : 0xFFB7B1C2, false);
+            g.fill(x + winW - 43, cursorY + 5, x + winW - 27, cursorY + 18, active ? 0xFF7659A0 : 0xFF393642);
+            g.drawCenteredString(font, active ? "ON" : "OFF", x + winW - 35, cursorY + 8, active ? 0xFFFFFFFF : 0xFF9993A1);
+            g.drawCenteredString(font, selected ? "▾" : "⚙", x + winW - 16, cursorY + 7, selected ? 0xFFEAD9FF : 0xFFAAA1B7);
+            cursorY += 25;
+            if (selected) {
+                cursorY = renderInlineSettings(g, mx, my, x, cursorY, winW, bottom, m);
+            }
         }
+        g.disableScissor();
+    }
+
+    private int renderInlineSettings(GuiGraphics g, int mx, int my, int x, int top, int w, int clipBottom, Module module) {
+        int rows = settingsRows(module);
+        int panelBottom = Math.min(clipBottom - 3, top + rows * 29 + (colorPicker == 0 ? 5 : 55));
+        g.fill(x + 6, top, x + w - 6, panelBottom, 0xFF191622);
+        g.fill(x + 6, top, x + 8, panelBottom, 0xFF8F70C4);
+        int sy = top + 3;
+        if (module == Module.SPIDER) {
+            setting(g,x,sy,w,"Mode",SpiderClient.getMode().displayName()); sy+=29;
+            setting(g,x,sy,w,"Motion",fmt(SpiderClient.getMotion())); sy+=29;
+            setting(g,x,sy,w,"Jump",fmt(SpiderClient.getJumpHeight()));
+        } else if (module == Module.FLY) {
+            setting(g,x,sy,w,"Mode",SpiderClient.getFlyMode().label()); sy+=29;
+            setting(g,x,sy,w,"Horizontal",fmt(SpiderClient.getFlySpeed())); sy+=29;
+            setting(g,x,sy,w,"Vertical",fmt(SpiderClient.getVerticalSpeed()));
+        } else if (module == Module.CLICKTP) {
+            setting(g,x,sy,w,"Range",String.valueOf((int)ClickTpController.getRange())); sy+=29;
+            setting(g,x,sy,w,"Cooldown",ClickTpController.getCooldown()+"t"); sy+=29;
+            setting(g,x,sy,w,"Blink",ClickTpController.getLagAfter()+"t"); sy+=29;
+            setting(g,x,sy,w,"Jumps",String.valueOf(ClickTpController.getJumps())); sy+=29;
+            setting(g,x,sy,w,"Delay",ClickTpController.getStartDelay()+"t");
+        } else if (module == Module.THUNDER_CLICKTP) {
+            setting(g,x,sy,w,"Offset",fmt(ThunderClickTpController.getBlockOffset())); sy+=29;
+            setting(g,x,sy,w,"Spoofs",String.valueOf(ThunderClickTpController.getSpoofs())); sy+=29;
+            setting(g,x,sy,w,"Ground",ThunderClickTpController.isGround()?"ON":"OFF");
+        } else if (module == Module.NAME_TAGS) {
+            setting(g,x,sy,w,"Health",VisualModules.nameHealth()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Distance",VisualModules.nameDistance()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Scale",fmt(VisualModules.nameScale())); sy+=29;
+            setting(g,x,sy,w,"Range",VisualModules.nameRange()+"b"); sy+=29;
+            setting(g,x,sy,w,"Name color",colorName(VisualModules.nameColor())); sy+=29;
+            setting(g,x,sy,w,"Info color",colorName(VisualModules.nameInfoColor()));
+        } else if (module == Module.JUMP_CIRCLE) {
+            setting(g,x,sy,w,"Particle",particleName(VisualModules.jumpParticle())); sy+=29;
+            setting(g,x,sy,w,"Count",String.valueOf(VisualModules.jumpCount())); sy+=29;
+            setting(g,x,sy,w,"Radius",fmt(VisualModules.jumpRadius())); sy+=29;
+            setting(g,x,sy,w,"Color",colorName(VisualModules.jumpColor()));
+        } else if (module == Module.PARTICLES) {
+            setting(g,x,sy,w,"Type",particleName(VisualModules.particleType())); sy+=29;
+            setting(g,x,sy,w,"Density",String.valueOf(VisualModules.particleDensity())); sy+=29;
+            setting(g,x,sy,w,"Radius",fmt(VisualModules.particleRadius()));
+        } else if (module == Module.STORAGE_ESP) {
+            setting(g,x,sy,w,"Radius",VisualModules.storageRadius()+"b"); sy+=29;
+            setting(g,x,sy,w,"Chests",VisualModules.storageChests()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Barrels",VisualModules.storageBarrels()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Shulkers",VisualModules.storageShulkers()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Utility",VisualModules.storageUtility()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Color",colorName(VisualModules.storageColor()));
+        } else if (module == Module.WORLD_TWEAKS) {
+            setting(g,x,sy,w,"Time",String.format(java.util.Locale.ROOT,"%02d:00",VisualModules.worldTime())); sy+=29;
+            setting(g,x,sy,w,"Weather",weatherName(VisualModules.worldWeather())); sy+=29;
+            setting(g,x,sy,w,"Gamma",VisualModules.gammaOverride()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Level",fmt(VisualModules.worldGamma())); sy+=29;
+            setting(g,x,sy,w,"Fog tint",VisualModules.worldTintEnabled()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Tint color",colorName(VisualModules.worldTint())); sy+=29;
+            setting(g,x,sy,w,"Strength",fmt(VisualModules.worldTintStrength()));
+        } else if (module == Module.ANIMATIONS) {
+            setting(g,x,sy,w,"Main hand",VisualModules.animationMainHand()?"ON":"OFF"); sy+=29;
+            setting(g,x,sy,w,"Off hand",VisualModules.animationOffHand()?"ON":"OFF");
+        } else if (module == Module.ASPECT_RATIO) {
+            setting(g,x,sy,w,"Ratio",fmt(VisualModules.ratio()));
+        } else if (module == Module.AIRWALK) {
+            g.drawString(font,"No settings",x+12,sy+8,0xFFAAA0BA,false);
+        }
+        if (colorPicker != 0) {
+            int py = top + rows * 29 + 5;
+            for (int i=0;i<PALETTE.length;i++) {
+                int px=x+10+i*22;
+                if (px+18>x+w-8) break;
+                g.fill(px,py,px+18,py+18,PALETTE[i]);
+                if (PALETTE[i]==currentPickerColor()) g.fill(px-1,py-1,px+19,py,0xFFFFFFFF);
+            }
+        }
+        return top + rows * 29 + (colorPicker == 0 ? 5 : 29);
     }
 
     private int settingsRows() {
@@ -279,6 +359,20 @@ public final class ThunderGuiScreen extends Screen {
             return true;
         }
         searchFocused = false;
+        if (settingsOpen && selectedModule != null && selectedCategory >= 0) {
+            int[] bounds = inlineSettingsBounds(selectedCategory);
+            if (bounds != null && mx >= bounds[0] && mx <= bounds[0] + bounds[2]
+                    && my >= bounds[1] && my <= bounds[1] + bounds[3] && button == 0) {
+                if (colorPicker != 0 && my >= bounds[1] + settingsRows() * 29
+                        && my <= bounds[1] + settingsRows() * 29 + 24) {
+                    int index = (mx - (bounds[0] + 10)) / 22;
+                    if (index >= 0 && index < PALETTE.length) applyPickerColor(PALETTE[index]);
+                    return true;
+                }
+                handleSettingClick(mx, my, bounds[0], bounds[1] - 36, bounds[2]);
+                return true;
+            }
+        }
         if (settingsOpen && selectedModule != null) {
             int w=Math.min(350,width-24), h=Math.min(settingsHeight(),height-48);
             int x=width-w-12, y=Math.max(34,height-h-28);
@@ -309,8 +403,12 @@ public final class ThunderGuiScreen extends Screen {
                 if(my>=y+33 && idx>=scroll[i] && idx<list.length && my<rowY+22) {
                     selectedModule=list[idx]; selectedCategory=i;
                     if (button == 1) {
-                        settingsOpen = true;
-                        colorPicker = 0;
+                        if (settingsOpen && selectedModule == list[idx] && selectedCategory == i) {
+                            settingsOpen = false;
+                        } else {
+                            settingsOpen = true;
+                            colorPicker = 0;
+                        }
                     } else if (button == 0) {
                         settingsOpen = false;
                         colorPicker = 0;
@@ -322,6 +420,25 @@ public final class ThunderGuiScreen extends Screen {
             }
         }
         return super.mouseClicked(event,doubleClick);
+    }
+
+    private int[] inlineSettingsBounds(int category) {
+        if (category < 0 || category >= 4 || selectedModule == null) return null;
+        Module[] list = filteredModules(category);
+        int cursor = winY[category] + 33;
+        for (int n = scroll[category]; n < list.length; n++) {
+            Module m = list[n];
+            if (m == selectedModule && category == selectedCategory) {
+                int top = cursor + 25;
+                int h = settingsRows(m) * 29 + (colorPicker == 0 ? 5 : 29);
+                return new int[]{winX[category], top, winW, h};
+            }
+            cursor += 25;
+            if (settingsOpen && selectedCategory == category && m == selectedModule) {
+                cursor += settingsRows(m) * 29 + (colorPicker == 0 ? 5 : 29);
+            }
+        }
+        return null;
     }
 
     private void handleSettingClick(int mx,int my,int x,int y,int w) {
