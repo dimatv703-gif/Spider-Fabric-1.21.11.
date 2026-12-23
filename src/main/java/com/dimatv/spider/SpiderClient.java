@@ -296,7 +296,19 @@ public final class SpiderClient implements ClientModInitializer {
 
     public static String moduleBindName(String id) {
         KeyMapping mapping = MODULE_BINDINGS.get(id);
-        return mapping == null ? "—" : mapping.getTranslatedKeyMessage().getString();
+        if (mapping != null) {
+            String name = mapping.getTranslatedKeyMessage().getString();
+            if (!"key.keyboard.unknown".equals(name) && !"Unknown".equalsIgnoreCase(name)) return name;
+        }
+        KeyMapping fallback = switch (id) {
+            case "spider" -> spiderKey;
+            case "fly" -> flyKey;
+            case "airwalk" -> airWalkKey;
+            case "clicktp" -> clickTpKey;
+            case "thunder_clicktp" -> thunderClickTpKey;
+            default -> null;
+        };
+        return fallback == null ? "—" : fallback.getTranslatedKeyMessage().getString();
     }
 
     private static void toggleBoundModule(String id) {
