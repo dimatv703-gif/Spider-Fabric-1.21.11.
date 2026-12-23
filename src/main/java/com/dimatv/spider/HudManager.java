@@ -6,6 +6,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.util.Util;
+import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -21,6 +23,8 @@ final class HudManager {
     private static final boolean[] ENABLED = {true, true, true, true, true};
     private static final int[] X = {8, 8, 8, 8, 8};
     private static final int[] Y = {8, 34, 52, 70, 88};
+    private static final float[] SCALE = {1f, 1f, 1f, 1f, 1f};
+    private static final Identifier HUD_FONT = Identifier.fromNamespaceAndPath("banclient", "hud");
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
     private static double tps = 20.0;
@@ -41,6 +45,7 @@ final class HudManager {
             ENABLED[i] = !item.has("enabled") || item.get("enabled").getAsBoolean();
             X[i] = item.has("x") ? item.get("x").getAsInt() : X[i];
             Y[i] = item.has("y") ? item.get("y").getAsInt() : Y[i];
+            SCALE[i] = item.has("scale") ? Math.max(.65f, Math.min(1.8f, item.get("scale").getAsFloat())) : SCALE[i];
         }
     }
 
@@ -51,6 +56,7 @@ final class HudManager {
             item.addProperty("enabled", ENABLED[i]);
             item.addProperty("x", X[i]);
             item.addProperty("y", Y[i]);
+            item.addProperty("scale", SCALE[i]);
             widgets.add(IDS[i], item);
         }
         json.add("hudWidgets", widgets);
@@ -133,20 +139,35 @@ final class HudManager {
         return id != 2 || !SpiderClient.hudKeybindLines().isEmpty();
     }
 
-    private static int widgetWidth(int id) {
+    private static int baseWidgetWidth(int id) {
         Minecraft mc = Minecraft.getInstance();
         return switch (id) {
             case 0 -> {
                 String nick = mc.player == null ? "Player" : mc.player.getName().getString();
                 String server = mc.getCurrentServer() == null ? "SinglePlayer" : mc.getCurrentServer().ip;
-                yield Math.max(100, Math.min(190, Math.max(mc.font.width("Banclient beta"), mc.font.width(nick) + mc.font.width(server) + 22) + 10));
+                int row = hudWidth(nick) + hudWidth(server) + 18;
+                yield Math.max(hudWidth("Banclient beta") + 10, row);
             }
-            case 1 -> Math.max(64, mc.font.width(String.format(Locale.ROOT, "%.2f t/s", tps)) + 10);
-            case 2 -> { int width = 50; for (String line : SpiderClient.hudKeybindLines()) width = Math.max(width, mc.font.width(line) + 8); yield Math.min(150, width); }
-            case 3 -> { int width = 48; for (String line : FriendsManager.onlineFriends()) width = Math.max(width, mc.font.width(line) + 8); yield Math.min(130, width); }
-            default -> 118;
+            case 1 -> hudWidth("TPS") + hudWidth(String.format(Locale.ROOT, "%.2f t/s", tps)) + 24;
+            case 2 -> { int w = hudWidth("Keybinds") + 10; for (String line : keybindLines()) w = Math.max(w, hudWidth(line) + 10); yield w; }
+            case 3 -> { int w = hudWidth("Friends") + 10; for (String line : friendLines()) w = Math.max(w, hudWidth(line) + 10); yield w; }
+            default -> { int w = hudWidth("Notifications") + 10; for (String line : noticeLines()) w = Math.max(w, hudWidth(line) + 10); yield w; }
         };
     }
+
+    private static int widgetWidth(int id) { return Math.round(baseWidgetWidth(id) * SCALE[id]); }
+    private static int widgetHeight(int id) { return Math.round(baseWidgetHeight(id) * SCALE[id]); }
+    private static int baseWidgetHeight(int id) {
+        return switch (id) {
+            case 0 -> 30;
+            case 1 -> 15;
+            case 2 -> 15 + keybindLines().size() * 13;
+            case 3 -> 15 + friendLines().size() * 13;
+            default -> 15 + noticeLines().size() * 13;
+        };
+    }
+    private static Component hudText(String value) { return Component.literal(value).withStyle(style -> style.withFont(HUD_FONT)); }
+    private static int hudWidth(String value) { return Minecraft.getInstance().font.width(hudText(value)); }
 
     private static List<String> keybindLines() {
         List<String> lines = SpiderClient.hudKeybindLines();
