@@ -8,14 +8,14 @@ import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 public final class HudEditorScreen extends Screen {
-    public HudEditorScreen() { super(Component.literal("BanClient HUD Editor")); }
+    public HudEditorScreen() { super(Component.literal("Banclient beta")); }
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         renderTransparentBackground(g);
         g.fill(0, 0, width, height, 0x99060910);
         g.fill(10, 8, width - 10, 31, 0xE61A1525);
         g.fill(10, 8, 13, 31, 0xFFB68CFF);
-        g.drawString(font, "HUD EDITOR", 22, 16, 0xFFF3EFFF, false);
+        g.drawString(font, "Banclient beta  /  HUD", 22, 16, 0xFFF3EFFF, false);
         g.drawString(font, "Перетаскивай виджеты ЛКМ · ESC — сохранить и выйти", 120, 16, 0xFFB7AFC5, false);
         HudManager.renderEditor(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, delta);
