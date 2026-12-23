@@ -75,7 +75,7 @@ public final class VisualModules {
         jumpCount=(int)clamp(number(j,"jumpCount",40),12,96);
         jumpRadius=(float)clamp(number(j,"jumpRadius",.72),.25,2.5);
         jumpColor=(int)number(j,"jumpColor",0xFFB68CFF);
-        particleType=(int)clamp(number(j,"particleType",0),0,10);
+        particleType=(int)clamp(number(j,"particleType",0),0,4);
         particleDensity=(int)clamp(number(j,"particleDensity",3),1,12);
         particleRadius=(float)clamp(number(j,"particleRadius",1.25),.25,4);
         bedColor=(int)number(j,"bedColor",0xFFFF5B6E);
@@ -176,7 +176,7 @@ public final class VisualModules {
     public static void cycleJumpColor(){jumpColor=nextColor(jumpColor);changed();} public static void setJumpColor(int c){jumpColor=c;changed();}
     public static void changeParticleDensity(int d){particleDensity=clampInt(particleDensity+d,1,12);changed();}
     public static void changeParticleRadius(float d){particleRadius=(float)clamp(particleRadius+d,.25,4);changed();}
-    public static void cycleParticleType(){particleType=(particleType+1)%11;changed();}
+    public static void cycleParticleType(){particleType=(particleType+1)%5;changed();}
     public static void cycleBedColor(){bedColor=nextColor(bedColor);changed();} public static void setBedColor(int c){bedColor=c;changed();}
     public static void cycleWorldWeather(){worldWeather=(worldWeather+1)%4;changed();}
     public static void changeWorldGamma(double d){worldGamma=clamp(worldGamma+d,.5,1.0);changed();}
@@ -252,31 +252,9 @@ public final class VisualModules {
             }
         }
         wasGrounded=grounded;
-        // ThunderHack-like world particles: persistent drifting sprites are placed in the
-        // visible sky cone in front of the camera, not randomly around/behind the player.
-        if (particles && tick % 1 == 0 && level.canSeeSky(player.blockPosition())) {
-            ParticleOptions p = particle(particleType);
-            Vec3 eye = player.getEyePosition();
-            Vec3 forward = player.getViewVector(1.0F).normalize();
-            Vec3 worldUp = new Vec3(0.0, 1.0, 0.0);
-            Vec3 right = forward.cross(worldUp);
-            if (right.lengthSqr() < 1.0E-5) right = new Vec3(1.0, 0.0, 0.0);
-            right = right.normalize();
-            Vec3 up = right.cross(forward).normalize();
-            int amount = Math.max(2, particleDensity + 1);
-            for (int i = 0; i < amount; i++) {
-                double distance = 10.0 + RANDOM.nextDouble() * 12.0 * particleRadius;
-                double side = (RANDOM.nextDouble() - 0.5) * 0.82;
-                double vertical = 0.10 + RANDOM.nextDouble() * 0.48;
-                Vec3 direction = forward.add(worldUp.scale(vertical)).add(right.scale(side)).normalize();
-                Vec3 pos = eye.add(direction.scale(distance));
-                double drift = 0.008 + RANDOM.nextDouble() * 0.012;
-                double vx = (RANDOM.nextDouble() - 0.5) * drift;
-                double vy = 0.002 + RANDOM.nextDouble() * drift;
-                double vz = (RANDOM.nextDouble() - 0.5) * drift;
-                level.addAlwaysVisibleParticle(p, pos.x, pos.y, pos.z, vx, vy, vz);
-            }
-        }
+        // Persistent ThunderHack-style particles are projected in the HUD pass.
+        if (particles) ThunderParticles.tick(player);
+        else ThunderParticles.clear();
         if (bedEsp && tick % 10 == 0) {
             BED_CACHE.clear();
             BlockPos origin = player.blockPosition();
