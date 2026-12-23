@@ -10,7 +10,6 @@
     "NameTagsMixin",
     "AnimationsMixin",
     "WorldTintMixin",
-    "WorldSkyTintMixin"
   ],
   "injectors": {
     "defaultRequire": 1
