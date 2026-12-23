@@ -11,7 +11,7 @@ public final class SpiderScreen extends Screen {
     private Module selected = Module.SPIDER;
     private int panelX, panelY, panelW, panelH, sidebarW;
 
-    public SpiderScreen() { super(Component.literal("Spider Client")); }
+    public SpiderScreen() { super(Component.literal("BanClient")); }
 
     @Override protected void init() {
         panelW = Math.min(760, width - 24);
@@ -28,7 +28,7 @@ public final class SpiderScreen extends Screen {
         g.fill(panelX, panelY, panelX + panelW, panelY + 42, 0xFF111827);
         g.fill(panelX, panelY + 42, panelX + sidebarW, panelY + panelH, 0xFF0D121D);
         g.fill(panelX + sidebarW, panelY + 42, panelX + sidebarW + 1, panelY + panelH, 0xFF293449);
-        g.drawString(font, "SPIDER", panelX + 18, panelY + 13, 0xFFB68CFF, false);
+        g.drawString(font, "BANCLIENT", panelX + 18, panelY + 13, 0xFFB68CFF, false);
         g.drawString(font, "CLIENT  /  1.21.11", panelX + 78, panelY + 14, 0xFF77849B, false);
         g.drawString(font, "X", panelX + panelW - 35, panelY + 14, 0xFFB8C2D6, false);
         g.drawString(font, "MODULES", panelX + 15, panelY + 55, 0xFF68758C, false);
@@ -53,7 +53,7 @@ public final class SpiderScreen extends Screen {
         g.drawString(font, moduleTitle(), contentX, panelY + 57, 0xFFF1F4FA, false);
         g.drawString(font, moduleDescription(), contentX, panelY + 73, 0xFF8794A9, false);
         renderSettings(g, mouseX, mouseY, contentX, contentW);
-        g.drawString(font, "Автосохранение: config/spider.json", contentX, panelY + panelH - 24, 0xFF68758A, false);
+        g.drawString(font, "Автосохранение: config/banclient.json", contentX, panelY + panelH - 24, 0xFF68758A, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
