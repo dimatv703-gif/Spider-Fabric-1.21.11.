@@ -19,8 +19,8 @@ final class HudManager {
     private static final String[] IDS = {"watermark", "tps", "keybinds", "friends", "notifications"};
     private static final String[] TITLES = {"Watermark", "TPS", "Keybinds", "Friends", "Notifications"};
     private static final boolean[] ENABLED = {true, true, true, true, true};
-    private static final int[] X = {8, 8, 8, 190, 190};
-    private static final int[] Y = {8, 38, 68, 8, 150};
+    private static final int[] X = {8, 8, 8, 8, 8};
+    private static final int[] Y = {8, 92, 148, 204, 260};
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
     private static double tps = 20.0;
@@ -130,11 +130,11 @@ final class HudManager {
 
     private static int widgetWidth(int id) {
         return switch (id) {
-            case 0 -> 132;
-            case 1 -> 104;
-            case 2 -> 174;
-            case 3 -> 154;
-            default -> 190;
+            case 0 -> 430;
+            case 1 -> 252;
+            case 2 -> 244;
+            case 3 -> 300;
+            default -> 330;
         };
     }
 
@@ -162,8 +162,8 @@ final class HudManager {
 
     private static int widgetHeight(int id) {
         return switch (id) {
-            case 0 -> 22;
-            case 1 -> 36;
+            case 0 -> 72;
+            case 1 -> 42;
             case 2 -> 20 + 14 * keybindLines().size();
             case 3 -> 20 + 14 * friendLines().size();
             default -> 20 + 14 * noticeLines().size();
@@ -171,8 +171,8 @@ final class HudManager {
     }
 
     /**
-     * Compact CatLean-inspired HUD plates: dark blue-gray surfaces, fine borders,
-     * restrained accent color and short rows instead of oversized title cards.
+     * CatLean-style HUD plates: near-black violet surfaces, vivid cyan labels,
+     * horizontal information capsules and compact server-style TPS indicator.
      */
     private static void drawWidget(GuiGraphics g, int id, int x, int y, boolean preview) {
         List<String> lines = switch (id) {
@@ -183,29 +183,42 @@ final class HudManager {
         };
         int w = widgetWidth(id), h = widgetHeight(id);
         var font = Minecraft.getInstance().font;
-        int accent = ENABLED[id] ? 0xFF8DA8D8 : 0xFF687386;
-        int bg = preview && !ENABLED[id] ? 0xB70A101A : 0xD90A101A;
+        Minecraft mc = Minecraft.getInstance();
+        int accent = ENABLED[id] ? 0xFF42DCEB : 0xFF687386;
+        int bg = preview && !ENABLED[id] ? 0xD20A0B16 : 0xE80A0B16;
 
-        g.fill(x + 2, y + 2, x + w + 2, y + h + 2, 0x44000000);
+        g.fill(x + 2, y + 3, x + w + 2, y + h + 3, 0x55000000);
         g.fill(x, y, x + w, y + h, bg);
-        g.fill(x, y, x + w, y + 1, 0xFF46566D);
-        g.fill(x, y + h - 1, x + w, y + h, 0xFF273448);
-        g.fill(x, y, x + 1, y + h, 0xFF46566D);
-        g.fill(x + w - 1, y, x + w, y + h, 0xFF273448);
-        g.fill(x + 1, y + 1, x + 3, y + h - 1, accent);
+        g.fill(x, y, x + w, y + 1, 0xFF34334E);
+        g.fill(x, y + h - 1, x + w, y + h, 0xFF242338);
+        g.fill(x, y, x + 1, y + h, 0xFF34334E);
+        g.fill(x + w - 1, y, x + w, y + h, 0xFF242338);
+        g.fill(x + 2, y + 2, x + 4, y + h - 2, accent);
 
         if (id == 0) {
-            g.drawString(font, "Banclient beta", x + 9, y + 7, 0xFFF0F3F8, false);
-            g.fill(x + w - 10, y + 8, x + w - 6, y + 12, accent);
+            g.fill(x + 12, y + 10, x + 64, y + 62, 0xFF24243A);
+            g.drawCenteredString(font, "B", x + 38, y + 27, 0xFFF4F4FF);
+            g.fill(x + 74, y + 7, x + 292, y + 34, 0xFF171725);
+            g.drawString(font, "Banclient", x + 84, y + 13, 0xFF42E6F5, false);
+            g.drawString(font, "beta", x + 164, y + 13, 0xFFF4F2FA, false);
+            String playerName = mc.player == null ? "Player" : mc.player.getName().getString();
+            String serverName = mc.getCurrentServer() == null ? "Singleplayer" : mc.getCurrentServer().ip;
+            g.fill(x + 74, y + 39, x + 224, y + 66, 0xFF171725);
+            g.fill(x + 230, y + 39, x + 390, y + 66, 0xFF171725);
+            g.drawString(font, trim(playerName, 18), x + 84, y + 48, 0xFFF4F2FA, false);
+            g.drawString(font, trim(serverName, 21), x + 240, y + 48, 0xFFF4F2FA, false);
+            g.drawString(font, "FPS:" + mc.getFps(), x + 330, y + 14, 0xFFF4F2FA, false);
             return;
         }
 
         if (id == 1) {
-            g.drawString(font, "TPS", x + 9, y + 6, 0xFFB7C4D8, false);
-            int color = tps >= 18 ? 0xFF8BE0A2 : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777;
-            g.drawString(font, String.format(Locale.ROOT, "%.1f", tps), x + 9, y + 19, color, false);
-            g.drawString(font, tps >= 18 ? "Stable" : tps >= 14 ? "Warning" : "Low",
-                    x + w - 43, y + 20, 0xFF91A0B7, false);
+            g.fill(x + 10, y + 9, x + 45, y + 19, 0xFF171725);
+            g.fill(x + 10, y + 23, x + 45, y + 33, 0xFF171725);
+            g.fill(x + 15, y + 13, x + 19, y + 15, 0xFFB7C7E8);
+            g.fill(x + 15, y + 27, x + 19, y + 29, 0xFFB7C7E8);
+            g.fill(x + 53, y + 7, x + 54, y + h - 7, 0xFF6B637C);
+            int color = tps >= 18 ? 0xFFF4F2FA : tps >= 14 ? 0xFFFFC56E : 0xFFFF7777;
+            g.drawString(font, String.format(Locale.ROOT, "%.2f (20.0) t/s", tps), x + 65, y + 14, color, false);
             return;
         }
 
@@ -214,26 +227,29 @@ final class HudManager {
             case 3 -> "Friends";
             default -> "Notifications";
         };
-        g.fill(x + 3, y + 1, x + w - 2, y + 17, 0xB91B2738);
-        g.drawString(font, title, x + 8, y + 5, 0xFFE0E7F1, false);
-        g.fill(x + w - 10, y + 6, x + w - 6, y + 10, accent);
+        g.fill(x + 7, y + 5, x + w - 7, y + 22, 0xFF171725);
+        g.drawString(font, title, x + 14, y + 10, 0xFF42DCEB, false);
+        g.fill(x + w - 17, y + 11, x + w - 12, y + 16, accent);
 
         int row = 0;
         for (String line : lines) {
-            int rowY = y + 19 + row * 14;
-            if ((row & 1) == 0) g.fill(x + 4, rowY, x + w - 3, rowY + 13, 0x181D2B3D);
-            g.fill(x + 8, rowY + 5, x + 10, rowY + 7, accent);
-            String clipped = line;
-            int maxWidth = w - 24;
-            while (!clipped.isEmpty() && font.width(clipped) > maxWidth) {
-                clipped = clipped.substring(0, clipped.length() - 1);
+            int rowY = y + 25 + row * 14;
+            g.fill(x + 8, rowY, x + w - 8, rowY + 13, 0xFF171725);
+            if (id == 3) {
+                g.drawString(font, trim(line, Math.max(8, (w - 42) / 6)), x + 16, rowY + 3, 0xFFF1EFF8, false);
+                g.fill(x + w - 20, rowY + 4, x + w - 13, rowY + 11, 0xFF42E879);
+            } else {
+                g.fill(x + 13, rowY + 5, x + 16, rowY + 8, accent);
+                g.drawString(font, trim(line, Math.max(8, (w - 36) / 6)), x + 22, rowY + 3, 0xFFF1EFF8, false);
             }
-            if (!clipped.equals(line) && clipped.length() > 1) {
-                clipped = clipped.substring(0, clipped.length() - 1) + "…";
-            }
-            g.drawString(font, clipped, x + 15, rowY + 3, 0xFFD8E0EB, false);
             row++;
         }
+    }
+
+    private static String trim(String value, int maxChars) {
+        if (value == null) return "";
+        if (value.length() <= maxChars) return value;
+        return value.substring(0, Math.max(1, maxChars - 1)) + "…";
     }
 
     static boolean beginDrag(double mx, double my) {
