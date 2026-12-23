@@ -191,7 +191,7 @@ public final class VisualModules {
         Minecraft mc=Minecraft.getInstance();
         if(player==null||player.level()==null){
             wasGrounded=false;
-            STORAGE_CACHE.clear();
+            BED_CACHE.clear();
             restoreGamma(mc);
             oldRain=-1; oldThunder=-1; oldDayTime=Long.MIN_VALUE; snapshotLevel=null;
             return;
@@ -200,7 +200,7 @@ public final class VisualModules {
         if (snapshotLevel != level) {
             // A dimension/world change invalidates snapshots and cached block positions.
             oldRain=-1; oldThunder=-1; oldDayTime=Long.MIN_VALUE;
-            STORAGE_CACHE.clear();
+            BED_CACHE.clear();
             wasGrounded = false;
             snapshotLevel=level;
         }
