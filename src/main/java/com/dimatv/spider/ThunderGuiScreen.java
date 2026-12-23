@@ -105,7 +105,7 @@ public final class ThunderGuiScreen extends Screen {
             case JUMP_CIRCLE -> 3;
             case PARTICLES -> 3;
             case STORAGE_ESP -> 2;
-            case WORLD_TWEAKS -> 4;
+            case WORLD_TWEAKS -> 6;
             case ASPECT_RATIO -> 1;
             default -> 1;
         };
@@ -164,7 +164,7 @@ public final class ThunderGuiScreen extends Screen {
             setting(g,x,sy,w,"Time",String.format(java.util.Locale.ROOT,"%02d:00",VisualModules.worldTime())); sy+=29;
             setting(g,x,sy,w,"Weather",weatherName(VisualModules.worldWeather())); sy+=29;
             setting(g,x,sy,w,"Gamma override",VisualModules.gammaOverride()?"ON":"OFF"); sy+=29;
-            setting(g,x,sy,w,"Gamma",fmt(VisualModules.worldGamma()));
+            setting(g,x,sy,w,"Gamma",fmt(VisualModules.worldGamma())); sy+=29;\n            setting(g,x,sy,w,"Fog tint",VisualModules.worldTintEnabled()?"ON":"OFF"); sy+=29;\n            setting(g,x,sy,w,"Tint color",colorName(VisualModules.worldTint())); sy+=29;\n            setting(g,x,sy,w,"Tint strength",fmt(VisualModules.worldTintStrength()));
         } else if (selectedModule == Module.ASPECT_RATIO) {
             setting(g,x,sy,w,"Ratio",fmt(VisualModules.ratio()));
         } else {
@@ -267,7 +267,7 @@ public final class ThunderGuiScreen extends Screen {
             if(row(mx,my,x,sy,w)){VisualModules.changeWorldTime(d==0?1:d);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.cycleWorldWeather();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.toggleGammaOverride();return;} sy+=29;
-            if(row(mx,my,x,sy,w)) VisualModules.changeWorldGamma(d==0?.1:d*.1);
+            if(row(mx,my,x,sy,w)){VisualModules.changeWorldGamma(d==0?.1:d*.1);return;} sy+=29;\n            if(row(mx,my,x,sy,w)){VisualModules.toggleWorldTint();return;} sy+=29;\n            if(row(mx,my,x,sy,w)){VisualModules.cycleWorldTint();return;} sy+=29;\n            if(row(mx,my,x,sy,w)) VisualModules.changeWorldTintStrength(d==0?.05f:d*.05f);
         } else if(selectedModule==Module.ASPECT_RATIO && row(mx,my,x,sy,w)) {
             VisualModules.changeRatio(d==0?.05f:d*.05f);
         }
