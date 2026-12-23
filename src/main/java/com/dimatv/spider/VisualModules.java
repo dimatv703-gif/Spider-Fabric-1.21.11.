@@ -19,6 +19,7 @@ import java.util.Random;
 /** Client-side visual modules. All settings are persisted in config/banclient.json. */
 public final class VisualModules {
     private static boolean animations, aspectRatio, jumpCircle, nameTags, particles, storageEsp, worldTweaks;
+    private static boolean animationMainHand = true, animationOffHand = true;
     private static float ratio = 1.78f;
     private static int worldTime = 21, storageRadius = 8, tick;
     private static boolean nameHealth = true, nameDistance = true, nameBackground = true;
@@ -52,6 +53,8 @@ public final class VisualModules {
         jumpCircle = bool(j,"visualJumpCircle",false); nameTags = bool(j,"visualNameTags",false);
         particles = bool(j,"visualParticles",false); storageEsp = bool(j,"visualStorageEsp",false);
         worldTweaks = bool(j,"visualWorldTweaks",false);
+        animationMainHand = bool(j,"animationMainHand",true);
+        animationOffHand = bool(j,"animationOffHand",true);
         ratio=(float)clamp(number(j,"visualRatio",1.78),.5,3);
         worldTime=(int)clamp(number(j,"visualWorldTime",21),0,23);
         storageRadius=(int)clamp(number(j,"visualStorageRadius",8),4,16);
@@ -86,6 +89,8 @@ public final class VisualModules {
         j.addProperty("visualJumpCircle",jumpCircle); j.addProperty("visualNameTags",nameTags);
         j.addProperty("visualParticles",particles); j.addProperty("visualStorageEsp",storageEsp);
         j.addProperty("visualWorldTweaks",worldTweaks); j.addProperty("visualRatio",ratio);
+        j.addProperty("animationMainHand",animationMainHand);
+        j.addProperty("animationOffHand",animationOffHand);
         j.addProperty("visualWorldTime",worldTime); j.addProperty("visualStorageRadius",storageRadius);
         j.addProperty("nameHealth",nameHealth); j.addProperty("nameDistance",nameDistance);
         j.addProperty("nameBackground",nameBackground); j.addProperty("nameScale",nameScale);
@@ -110,6 +115,10 @@ public final class VisualModules {
     private static void changed(){SpiderClient.saveSettingsFromController();}
 
     public static boolean animations(){return animations;} public static boolean aspectRatio(){return aspectRatio;}
+    public static boolean animationMainHand(){return animationMainHand;}
+    public static boolean animationOffHand(){return animationOffHand;}
+    public static void toggleAnimationMainHand(){animationMainHand=!animationMainHand;changed();}
+    public static void toggleAnimationOffHand(){animationOffHand=!animationOffHand;changed();}
     public static boolean jumpCircle(){return jumpCircle;} public static boolean nameTags(){return nameTags;}
     public static boolean particles(){return particles;} public static boolean storageEsp(){return storageEsp;}
     public static boolean worldTweaks(){return worldTweaks;} public static float ratio(){return ratio;}
