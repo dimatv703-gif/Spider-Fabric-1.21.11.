@@ -99,7 +99,7 @@ public final class ThunderGuiScreen extends Screen {
             case SPIDER, FLY -> 3;
             case CLICKTP -> 5;
             case THUNDER_CLICKTP -> 3;
-            case NAME_TAGS -> 7;
+            case NAME_TAGS -> 6;
             case JUMP_CIRCLE -> 4;
             case PARTICLES -> 3;
             case STORAGE_ESP -> 2;
@@ -146,8 +146,7 @@ public final class ThunderGuiScreen extends Screen {
             setting(g,x,sy,w,"Text scale",fmt(VisualModules.nameScale())); sy+=29;
             setting(g,x,sy,w,"Max distance",VisualModules.nameRange()+" blocks"); sy+=29;
             setting(g,x,sy,w,"Name color",colorName(VisualModules.nameColor())); sy+=29;
-            setting(g,x,sy,w,"Info color",colorName(VisualModules.nameInfoColor())); sy+=29;
-            setting(g,x,sy,w,"Text background",VisualModules.nameBackground()?"ON":"OFF");
+            setting(g,x,sy,w,"Info color",colorName(VisualModules.nameInfoColor()));
         } else if (selectedModule == Module.JUMP_CIRCLE) {
             setting(g,x,sy,w,"Particle",particleName(VisualModules.jumpParticle())); sy+=29;
             setting(g,x,sy,w,"Ring particles",String.valueOf(VisualModules.jumpCount())); sy+=29;
@@ -254,8 +253,7 @@ public final class ThunderGuiScreen extends Screen {
             if(row(mx,my,x,sy,w)){VisualModules.changeNameScale(d==0?.05f:d*.05f);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeNameRange(d==0?8:d*8);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.cycleNameColor();return;} sy+=29;
-            if(row(mx,my,x,sy,w)){VisualModules.cycleInfoColor();return;} sy+=29;
-            if(row(mx,my,x,sy,w)) VisualModules.toggleNameBackground();
+            if(row(mx,my,x,sy,w)) VisualModules.cycleInfoColor();
         } else if(selectedModule==Module.JUMP_CIRCLE) {
             if(row(mx,my,x,sy,w)){VisualModules.cycleJumpParticle();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeJumpCount(d==0?4:d*4);return;} sy+=29;
