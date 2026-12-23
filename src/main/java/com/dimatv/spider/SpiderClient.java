@@ -96,14 +96,14 @@ public final class SpiderClient implements ClientModInitializer {
 
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
             ClientCommandManager.literal("banclient").executes(context -> {
-                Minecraft.getInstance().setScreen(new ThunderGuiScreen()); return 1;
+                Minecraft.getInstance().setScreen(new ThunderHackClickGuiScreen()); return 1;
             }).then(ClientCommandManager.literal("toggle").executes(context -> {
                 setEnabled(!spiderEnabled); return 1;
             }))
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            while (menuKey.consumeClick()) if (client.screen == null) client.setScreen(new ThunderGuiScreen());
+            while (menuKey.consumeClick()) if (client.screen == null) client.setScreen(new ThunderHackClickGuiScreen());
             if (client.screen == null) {
                 while (spiderKey.consumeClick()) setEnabled(!spiderEnabled);
                 while (flyKey.consumeClick()) setFlyEnabled(!flyEnabled);
