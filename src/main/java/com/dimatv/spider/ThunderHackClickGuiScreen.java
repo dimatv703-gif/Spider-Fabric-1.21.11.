@@ -257,7 +257,6 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
         // Search field sits in the header, with a quiet surface instead of an outline.
         BanGuiRender.roundedRect(g, menuX + menuWidth - 202, menuY + 22, 178, 26, 8, 0xFF191E2A);
-        BanGuiRender.drawString(g, font, "SEARCH", menuX + menuWidth - 190, menuY + 31, 0xFF7F899E, false);
         categories.get(selectedCategory).render(g, font, mouseX, mouseY);
 
         // Minimal footer hint strip
