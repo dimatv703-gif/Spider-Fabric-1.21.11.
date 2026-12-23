@@ -11,6 +11,9 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.BlockPos;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.gizmos.GizmoStyle;
 
 public final class ThunderClickTpController {
     private static float blockOffset = 1.0f;
@@ -59,6 +62,19 @@ public final class ThunderClickTpController {
 
     public static void tick() {
         if (delay > 0) delay--;
+    }
+
+    public static void renderTarget(LocalPlayer player) {
+        if (!isEnabled() || player == null || player.level() == null) return;
+        HitResult hit = player.pick(256.0, 1.0F, false);
+        if (hit instanceof BlockHitResult blockHit) {
+            BlockPos pos = blockHit.getBlockPos();
+            try {
+                Gizmos.cuboid(pos, GizmoStyle.stroke(0xFFB68CFF, 2.5f)).setAlwaysOnTop();
+            } catch (IllegalStateException ignored) {
+                // Native gizmo collector is not active in this tick phase.
+            }
+        }
     }
 
     public static void teleport(LocalPlayer player) {
