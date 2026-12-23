@@ -344,66 +344,72 @@ final class ThunderHackGuiPort {
         private final String name;
         private final List<ModuleButton> modules = new ArrayList<>();
         private float x, y, width, height;
-        private float dragX, dragY;
-        private boolean open = true, dragging;
-        private int scroll;
+        private float scroll;
+        private float contentHeight;
 
         Category(String name, float x, float y, float width, float height) {
-            this.name=name; this.x=x; this.y=y; this.width=width; this.height=height;
+            this.name = name; this.x = x; this.y = y; this.width = width; this.height = height;
         }
         Category add(ModuleButton module) { modules.add(module); return this; }
+
         void render(GuiGraphics g, Font font, int mx, int my) {
-            for (ModuleButton module : modules) module.visibleOnScreen = false;
-            int bottom = (int)(y + (open ? height : 24));
-            g.fill((int)x + 3, (int)y + 3, (int)(x + width + 3), bottom + 3, 0x55000000);
-            g.fill((int)x, (int)y, (int)(x + width), bottom, 0xF0181722);
-            g.fill((int)x, (int)y, (int)(x + width), (int)y + 24, 0xFF292238);
-            g.fill((int)x, (int)y, (int)x + 3, bottom, 0xFFB68CFF);
-            g.drawString(font, name, (int)x + 9, (int)y + 8, 0xFFF3EFFF, false);
-            g.drawString(font, open ? "−" : "+", (int)(x + width - 17), (int)y + 7, 0xFFBBA9D7, false);
-            if (!open) return;
-            g.enableScissor((int)x + 3, (int)y + 25, (int)(x + width - 3), bottom - 2);
-            float cy = y + 29;
-            for (int i = scroll; i < modules.size(); i++) {
-                ModuleButton module = modules.get(i);
-                if (cy > bottom - 4) break;
-                module.render(g, font, mx, my, x + 4, cy, width - 8);
-                cy += module.height() + 3;
+            g.fill((int)x + 3, (int)y + 3, (int)(x + width + 3), (int)(y + height + 3), 0x55000000);
+            g.fill((int)x, (int)y, (int)(x + width), (int)(y + height), 0xF0181722);
+            g.fill((int)x, (int)y, (int)(x + width), (int)y + 28, 0xFF292238);
+            g.fill((int)x, (int)y, (int)x + 3, (int)(y + height), 0xFFB68CFF);
+            g.drawString(font, name, (int)x + 12, (int)y + 10, 0xFFF3EFFF, false);
+            g.drawString(font, modules.size() + " modules", (int)(x + width - 78), (int)y + 10, 0xFF9B91AE, false);
+
+            float viewTop = y + 34, viewBottom = y + height - 5;
+            float viewHeight = Math.max(1, viewBottom - viewTop);
+            contentHeight = 0;
+            for (ModuleButton module : modules) contentHeight += module.height() + 4;
+            scroll = Math.max(0, Math.min(Math.max(0, contentHeight - viewHeight), scroll));
+
+            g.enableScissor((int)x + 4, (int)viewTop, (int)(x + width - 4), (int)viewBottom);
+            float cy = viewTop - scroll;
+            for (ModuleButton module : modules) {
+                float mh = module.height();
+                if (cy + mh >= viewTop && cy <= viewBottom) {
+                    module.render(g, font, mx, my, x + 7, cy, width - 14);
+                } else {
+                    module.visibleOnScreen = false;
+                }
+                cy += mh + 4;
             }
             g.disableScissor();
-        }
-        boolean mouseClicked(double mx, double my, int button) {
-            if (mx >= x && mx <= x + width && my >= y && my <= y + 24) {
-                if (button == 1) { open = !open; return true; }
-                if (button == 0) { dragging = true; dragX = (float)mx - x; dragY = (float)my - y; return true; }
+
+            if (contentHeight > viewHeight) {
+                int trackX = (int)(x + width - 5), trackTop = (int)viewTop, trackBottom = (int)viewBottom;
+                int trackHeight = trackBottom - trackTop;
+                int thumbHeight = Math.max(18, (int)(trackHeight * viewHeight / contentHeight));
+                int thumbY = trackTop + (int)((trackHeight - thumbHeight) * (scroll / Math.max(1, contentHeight - viewHeight)));
+                g.fill(trackX, trackTop, trackX + 2, trackBottom, 0xFF383342);
+                g.fill(trackX, thumbY, trackX + 2, thumbY + thumbHeight, 0xFFB68CFF);
             }
-            if (!open || mx < x + 3 || mx > x + width - 3 || my < y + 25 || my > y + height - 2) return false;
+        }
+
+        boolean mouseClicked(double mx, double my, int button) {
+            float viewTop = y + 34, viewBottom = y + height - 5;
+            if (mx < x + 4 || mx > x + width - 4 || my < viewTop || my > viewBottom) return false;
             for (ModuleButton module : modules) if (module.mouseClicked(mx, my, button)) return true;
             return false;
         }
-        void mouseDragged(double mx, double my) {
-            if (dragging) { x = (float)mx - dragX; y = (float)my - dragY; }
-        }
-        void constrain(int screenWidth, int screenHeight) {
-            x = Math.max(0, Math.min(Math.max(0, screenWidth - width), x));
-            y = Math.max(0, Math.min(Math.max(0, screenHeight - 24), y));
-        }
+
+        void mouseDragged(double mx, double my) {}
         void mouseReleased(double mx, double my, int button) {
-            if (button == 0) dragging = false;
             for (ModuleButton module : modules) module.mouseReleased(mx, my, button);
         }
         boolean keyPressed(int keyCode) {
             for (ModuleButton module : modules) if (module.keyPressed(keyCode)) return true;
             return false;
         }
-        boolean contains(double mx, double my) { return mx >= x && mx <= x + width && my >= y && my <= y + height; }
-        float x() { return x; }
-        float y() { return y; }
-        int scrollPosition() { return scroll; }
-        boolean isOpen() { return open; }
-        void restoreState(float x, float y, int scroll, boolean open) {
-            this.x = x; this.y = y; this.scroll = Math.max(0, Math.min(Math.max(0, modules.size() - 1), scroll)); this.open = open;
+        boolean contains(double mx, double my) {
+            return mx >= x && mx <= x + width && my >= y + 28 && my <= y + height;
         }
-        void scroll(double amount) { scroll = Math.max(0, Math.min(Math.max(0, modules.size() - 1), scroll - (int)Math.signum(amount))); }
+        void scroll(double amount) {
+            float viewHeight = Math.max(1, height - 39);
+            scroll = Math.max(0, Math.min(Math.max(0, contentHeight - viewHeight), scroll - (float)amount * 28f));
+        }
     }
 }
