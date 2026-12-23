@@ -79,7 +79,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(slider("Density", () -> VisualModules.particleDensity(), v -> VisualModules.changeParticleDensity((int)Math.round(v) - VisualModules.particleDensity()), 1, 12))
                         .add(slider("Radius", VisualModules::particleRadius, v -> VisualModules.changeParticleRadius((float)(v - VisualModules.particleRadius())), .25, 4)))
                 .add(module("BedESP", "bed_esp", VisualModules::bedEsp, () -> VisualModules.toggle("bedesp"))
-                        .add(slider("Range", () -> VisualModules.bedRadius(), v -> VisualModules.changeBedRadius((int)Math.round(v) - VisualModules.bedRadius()), 4, 32))
+                        .add(slider("Range", () -> VisualModules.bedRadius(), v -> VisualModules.changeBedRadius((int)Math.round(v) - VisualModules.bedRadius()), 4, 16))
                         .add(color("ESP color", VisualModules::bedColor, VisualModules::setBedColor))));
 
         categories.add(category("WORLD", panelX, panelY, panelW, panelH)
