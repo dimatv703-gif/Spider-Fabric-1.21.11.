@@ -40,6 +40,7 @@ public final class ThunderClickTpController {
         return Math.max(min, Math.min(max, value));
     }
 
+    public static boolean isEnabled() { return SpiderClient.isThunderClickTpEnabled(); }
     public static float getBlockOffset() { return blockOffset; }
     public static int getSpoofs() { return spoofs; }
     public static boolean isGround() { return ground; }
