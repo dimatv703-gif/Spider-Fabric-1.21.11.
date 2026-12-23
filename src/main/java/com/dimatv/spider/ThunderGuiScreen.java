@@ -41,6 +41,7 @@ public final class ThunderGuiScreen extends Screen {
     private int dragging = -1;
     private int dragOffsetX, dragOffsetY;
     private int settingDragIndex = -1;
+    private Module bindingModule;
     private float settingsProgress;
 
     public ThunderGuiScreen() {
@@ -121,6 +122,9 @@ public final class ThunderGuiScreen extends Screen {
             if (selected) g.fill(x + 5, cursorY, x + 7, cursorY + 22, accent);
             g.fill(x + 9, cursorY + 7, x + 12, cursorY + 15, active ? accent : 0xFF5D5968);
             g.drawString(font, moduleName(m), x + 18, cursorY + 7, active ? 0xFFF0E9FF : 0xFFB7B1C2, false);
+            String bindLabel = bindingModule == m ? "PRESS" : SpiderClient.moduleBindName(bindId(m));
+            g.drawString(font, bindLabel, x + winW - 82, cursorY + 7,
+                    bindingModule == m ? 0xFFFFD479 : 0xFF827B91, false);
             g.fill(x + winW - 43, cursorY + 5, x + winW - 27, cursorY + 18, active ? 0xFF7659A0 : 0xFF393642);
             g.drawCenteredString(font, active ? "ON" : "OFF", x + winW - 35, cursorY + 8, active ? 0xFFFFFFFF : 0xFF9993A1);
             g.drawCenteredString(font, selected ? "▾" : "⚙", x + winW - 16, cursorY + 7, selected ? 0xFFEAD9FF : 0xFFAAA1B7);
@@ -624,6 +628,12 @@ public final class ThunderGuiScreen extends Screen {
                     Module candidate = list[n];
                     if (cursorY + 22 > bottom - 3) break;
                     if (mx >= x + 5 && mx <= x + winW - 5 && my >= cursorY && my < cursorY + 22) {
+                        if (button == 2) {
+                            bindingModule = candidate;
+                            settingsOpen = false;
+                            colorPicker = 0;
+                            return true;
+                        }
                         boolean sameModule = selectedModule == candidate && selectedCategory == i;
                         boolean wasOpen = settingsOpen && sameModule;
                         if (!sameModule) settingsProgress = 0.0f;
@@ -770,6 +780,22 @@ public final class ThunderGuiScreen extends Screen {
     }
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (bindingModule != null) {
+            if (event.key() == GLFW.GLFW_KEY_ESCAPE) {
+                bindingModule = null;
+                return true;
+            }
+            if (event.key() == GLFW.GLFW_KEY_DELETE || event.key() == GLFW.GLFW_KEY_BACKSPACE) {
+                SpiderClient.setModuleBind(bindId(bindingModule), GLFW.GLFW_KEY_UNKNOWN);
+                bindingModule = null;
+                return true;
+            }
+            if (event.key() != GLFW.GLFW_KEY_UNKNOWN) {
+                SpiderClient.setModuleBind(bindId(bindingModule), event.key());
+                bindingModule = null;
+                return true;
+            }
+        }
         if (searchFocused) {
             if (event.key() == GLFW.GLFW_KEY_BACKSPACE) {
                 if (!searchText.isEmpty()) searchText = searchText.substring(0, searchText.length() - 1);
@@ -824,6 +850,7 @@ public final class ThunderGuiScreen extends Screen {
         case RENDER->new Module[]{Module.ANIMATIONS,Module.ASPECT_RATIO,Module.JUMP_CIRCLE,Module.NAME_TAGS,Module.PARTICLES,Module.STORAGE_ESP};
         case WORLD->new Module[]{Module.WORLD_TWEAKS};};}
     private String categoryName(int i){return switch(CATEGORIES[i]){case MOVEMENT->"MOVEMENT";case EXPLOIT->"EXPLOIT";case RENDER->"RENDER";case WORLD->"WORLD";};}
+    private String bindId(Module module) { return module.name().toLowerCase(java.util.Locale.ROOT); }
     private String moduleName(Module m){return switch(m){
         case SPIDER->"Spider";case FLY->"Fly";case AIRWALK->"AirWalk";case CLICKTP->"LB ClickTP";case THUNDER_CLICKTP->"Thunder ClickTP";
         case ANIMATIONS->"Animations";case ASPECT_RATIO->"AspectRatio";case JUMP_CIRCLE->"JumpCircle";case NAME_TAGS->"NameTags";case PARTICLES->"Particles";case STORAGE_ESP->"StorageESP";case WORLD_TWEAKS->"WorldTweaks";};}
