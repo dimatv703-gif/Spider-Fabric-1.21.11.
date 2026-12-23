@@ -19,7 +19,7 @@ final class HudManager {
     // Every item is a separate draggable HUD element.
     private static final String[] IDS = {"watermark", "nickname", "serverip", "tps", "keybinds", "friends", "notifications"};
     private static final String[] TITLES = {"Watermark", "Nickname", "Server IP", "TPS", "Keybinds", "Friends", "Notifications"};
-    private static final boolean[] ENABLED = {true, true, true, true, true, true, true};
+    private static final boolean[] ENABLED = {true, false, false, false, true, false, true};
     private static final int[] X = {20, 190, 0, 760, 20, 764, 20};
     private static final int[] Y = {20, 20, 20, 20, 82, 120, 190};
     private static final float[] SCALE = {1f, 1f, 1f, 1f, 1f, 1f, 1f};
@@ -35,7 +35,7 @@ final class HudManager {
     static void load(JsonObject json) {
         if (json == null) return;
         int layoutVersion = json.has("hudLayoutVersion") ? json.get("hudLayoutVersion").getAsInt() : 0;
-        boolean modernLayout = layoutVersion >= 4;
+        boolean modernLayout = layoutVersion >= 5;
         if (!modernLayout) {
             Minecraft mc = Minecraft.getInstance();
             int screenWidth = mc.getWindow().getGuiScaledWidth();
@@ -61,14 +61,20 @@ final class HudManager {
                 if (!widgets.has(IDS[i]) || !widgets.get(IDS[i]).isJsonObject()) continue;
                 JsonObject item = widgets.getAsJsonObject(IDS[i]);
                 ENABLED[i] = !item.has("enabled") || item.get("enabled").getAsBoolean();
-                // Version 3 uses a redesigned layout with wider and taller components.
-                // Keep old enabled states, but migrate old coordinates to the new safe defaults.
                 if (modernLayout) {
                     X[i] = item.has("x") ? item.get("x").getAsInt() : X[i];
                     Y[i] = item.has("y") ? item.get("y").getAsInt() : Y[i];
-                    SCALE[i] = item.has("scale") ? Math.max(.65f, Math.min(1.8f, item.get("scale").getAsFloat())) : SCALE[i];
+                    SCALE[i] = item.has("scale") ? Math.max(.65f, Math.min(1.25f, item.get("scale").getAsFloat())) : SCALE[i];
                 }
             }
+        }
+        // The unified watermark replaces the old separate nickname and server panels.
+        // TPS and friends stay available as optional widgets, but are off in the compact preset.
+        if (!modernLayout) {
+            ENABLED[1] = false;
+            ENABLED[2] = false;
+            ENABLED[3] = false;
+            ENABLED[5] = false;
         }
         Minecraft mc = Minecraft.getInstance();
         int screenWidth = mc.getWindow().getGuiScaledWidth();
@@ -90,7 +96,7 @@ final class HudManager {
             widgets.add(IDS[i], item);
         }
         json.add("hudWidgets", widgets);
-        json.addProperty("hudLayoutVersion", 4);
+        json.addProperty("hudLayoutVersion", 5);
     }
 
     static void tick() {
@@ -118,7 +124,7 @@ final class HudManager {
         for (String name : PREVIOUS_ONLINE_FRIENDS) if (!currentOnline.contains(name)) notify("Friend offline: " + name);
         PREVIOUS_ONLINE_FRIENDS.clear();
         PREVIOUS_ONLINE_FRIENDS.addAll(currentOnline);
-        long cutoff = now - 5500;
+        long cutoff = now - 3000;
         while (!NOTICES.isEmpty() && NOTICES.peekFirst().created() < cutoff) NOTICES.removeFirst();
     }
 
@@ -145,7 +151,12 @@ final class HudManager {
     static void render(GuiGraphics g) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.options.hideGui) return;
-        for (int i = 0; i < IDS.length; i++) if (i != 1 && ENABLED[i]) drawWidget(g, i, X[i], Y[i], false);
+        for (int i = 0; i < IDS.length; i++) {
+            if (i == 1 || !ENABLED[i]) continue;
+            if (i == 4 && lines(4).isEmpty()) continue;
+            if (i == 6 && lines(6).isEmpty()) continue;
+            drawWidget(g, i, X[i], Y[i], false);
+        }
     }
 
     static void renderEditor(GuiGraphics g, int mouseX, int mouseY) {
@@ -172,7 +183,7 @@ final class HudManager {
     private static String value(int id) {
         Minecraft mc = Minecraft.getInstance();
         return switch (id) {
-            case 0 -> "BANCLIENT";
+            case 0 -> "BanClient";
             case 1 -> mc.player == null ? "Player" : mc.player.getName().getString();
             case 2 -> mc.getCurrentServer() == null ? "Singleplayer" : mc.getCurrentServer().ip;
             case 3 -> String.format(Locale.ROOT, "%.2f", tps);
@@ -186,8 +197,8 @@ final class HudManager {
         if (id == 6) {
             List<String> out = new ArrayList<>();
             long now = Util.getMillis();
-            for (Notice n : NOTICES) if (now - n.created() < 5000) out.add(n.text());
-            return limited(out, 5);
+            for (Notice n : NOTICES) if (now - n.created() < 3000) out.add(n.text());
+            return limited(out, 3);
         }
         return List.of();
     }
@@ -200,25 +211,33 @@ final class HudManager {
         Minecraft mc = Minecraft.getInstance();
         if (id == 0) {
             String player = value(1);
-            return Math.max(270, Math.min(360, BanGuiRender.vanillaWidth(mc.font, player) + 246));
+            String address = value(2);
+            int width = 24 + BanGuiRender.vanillaWidth(mc.font, "BanClient") + 30
+                    + BanGuiRender.vanillaWidth(mc.font, player) + 24
+                    + BanGuiRender.vanillaWidth(mc.font, address);
+            return Math.max(150, Math.min(390, width));
         }
-        if (id == 1) return 0; // Nickname is intentionally integrated into the watermark.
-        if (id == 2) return Math.max(180, Math.min(270, BanGuiRender.vanillaWidth(mc.font, value(id)) + 62));
-        if (id == 3) return 132;
+        if (id == 1) return 0;
+        if (id == 2) return 0;
+        if (id == 3) return 104;
+        if (id == 4) {
+            int width = 8;
+            for (String line : lines(id)) width += BanGuiRender.vanillaWidth(mc.font, line) + 12;
+            return Math.max(72, Math.min(320, width));
+        }
         if (id == 5) { int width = 142; for (String n : lines(id)) width = Math.max(width, Math.min(220, BanGuiRender.vanillaWidth(mc.font, n) + 54)); return width; }
-        int width = 156;
-        for (String line : lines(id)) width = Math.max(width, Math.min(240, BanGuiRender.vanillaWidth(mc.font, line) + 34));
+        int width = 130;
+        for (String line : lines(id)) width = Math.max(width, Math.min(240, BanGuiRender.vanillaWidth(mc.font, line) + 30));
         return width;
     }
 
     private static int baseWidgetHeight(int id) {
-        if (id == 0) return 46;
-        if (id == 1) return 0;
-        if (id == 2) return 42;
-        if (id == 3) return 70;
-        if (id == 4) return 34 + Math.max(1, Math.min(6, lines(id).size())) * 16;
+        if (id == 0) return 20;
+        if (id == 1 || id == 2) return 0;
+        if (id == 3) return 38;
+        if (id == 4) return 20;
         if (id == 5) return 47 + Math.max(1, Math.min(4, lines(id).size())) * 23;
-        return 34 + Math.max(1, Math.min(5, lines(id).size())) * 15;
+        return Math.max(20, Math.min(3, lines(id).size()) * 22);
     }
     private static int widgetWidth(int id) { return Math.round(baseWidgetWidth(id) * SCALE[id]); }
     private static int widgetHeight(int id) { return Math.round(baseWidgetHeight(id) * SCALE[id]); }
@@ -237,25 +256,26 @@ final class HudManager {
 
         // Each component has its own composition and visual hierarchy.
         switch (id) {
-            case 0 -> { // One unified signature: brand, version and player identity.
-                BanGuiRender.roundedRect(g, 0, 3, w, h, 11, 0x50000000);
-                BanGuiRender.roundedRect(g, 0, 0, w, h, 11, panel);
-                BanGuiRender.roundedRect(g, 9, 8, 30, 30, 9, 0xFF8A6AE8);
-                BanGuiRender.roundedRect(g, 12, 11, 24, 24, 7, 0xFF171B2A);
-                BanGuiRender.drawCenteredString(g, mc.font, "B", 24, 16, 0xFFFFFFFF);
-                BanGuiRender.drawString(g, mc.font, "BanClient", 48, 8, text, false);
-                BanGuiRender.drawString(g, mc.font, "FABRIC 1.21.11", 48, 24, muted, false);
-                g.fill(154, 9, 155, 37, 0x334A5265);
+            case 0 -> { // Compact single-line watermark: BanClient beta / player / server.
+                BanGuiRender.roundedRect(g, 0, 1, w, h, 5, 0xB90A0C13);
+                g.fill(0, 4, 2, h - 3, 0xFF9A78F0);
                 String playerName = value(1);
-                String initial = playerName.isEmpty() ? "?" : playerName.substring(0, 1).toUpperCase(Locale.ROOT);
-                BanGuiRender.roundedRect(g, 166, 8, 30, 30, 15, 0xFF302744);
-                BanGuiRender.drawVanillaCenteredString(g, mc.font, initial, 181, 17, 0xFFDCCBFF);
-                String shown = playerName;
-                while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 246 && shown.length() > 4)
-                    shown = shown.substring(0, shown.length() - 2) + "...";
-                BanGuiRender.drawVanillaString(g, mc.font, shown, 205, 17, text, false);
-                BanGuiRender.roundedRect(g, w - 43, 14, 34, 17, 6, 0x253BC9A0);
-                BanGuiRender.drawCenteredString(g, mc.font, "LIVE", w - 26, 19, 0xFF69D8AA);
+                String address = value(2);
+                int maxAddress = Math.max(30, w - 34 - BanGuiRender.vanillaWidth(mc.font, "BanClient")
+                        - BanGuiRender.vanillaWidth(mc.font, "beta") - BanGuiRender.vanillaWidth(mc.font, playerName) - 25);
+                while (BanGuiRender.vanillaWidth(mc.font, address) > maxAddress && address.length() > 6)
+                    address = address.substring(0, address.length() - 2) + "...";
+                int tx = 9;
+                BanGuiRender.drawVanillaString(g, mc.font, "BanClient", tx, 6, 0xFFF3F0FA, false);
+                tx += BanGuiRender.vanillaWidth(mc.font, "BanClient") + 5;
+                BanGuiRender.roundedRect(g, tx, 4, 25, 12, 3, 0xFF302442);
+                BanGuiRender.drawVanillaCenteredString(g, mc.font, "beta", tx + 12, 6, 0xFFCAB1FF);
+                tx += 31;
+                BanGuiRender.drawVanillaString(g, mc.font, playerName, tx, 6, 0xFFE0DCEB, false);
+                tx += BanGuiRender.vanillaWidth(mc.font, playerName) + 8;
+                g.fill(tx, 5, tx + 1, 15, 0x665D6272);
+                tx += 7;
+                BanGuiRender.drawVanillaString(g, mc.font, address, tx, 6, 0xFF9FA9BC, false);
             }
             case 1 -> { /* Legacy nickname slot: identity is now part of the watermark. */ }
             case 2 -> { // Server — network status pill.
@@ -288,33 +308,19 @@ final class HudManager {
                 BanGuiRender.roundedRect(g, 11, h - 12, w - 22, 3, 2, 0xFF283142);
                 BanGuiRender.roundedRect(g, 11, h - 12, Math.max(1, (int)((w - 22) * Math.min(1.0, tps / 20.0))), 3, 2, c);
             }
-            case 4 -> { // Keybinds — list rows with right-aligned key chips.
-                BanGuiRender.roundedRect(g, 0, 3, w, h, 8, 0x50000000);
-                BanGuiRender.roundedRect(g, 0, 0, w, h, 8, panel);
-                BanGuiRender.roundedRect(g, 10, 9, 3, 12, 1, 0xFF9B7BFF);
-                BanGuiRender.drawString(g, mc.font, "ACTIVE BINDS", 19, 9, text, false);
+            case 4 -> { // Only active bound modules: small floating labels, no permanent panel.
                 List<String> rows = lines(id);
-                if (rows.isEmpty()) {
-                    BanGuiRender.drawVanillaString(g, mc.font, "No active binds", 12, 27, muted, false);
+                if (rows.isEmpty() && preview) {
+                    BanGuiRender.roundedRect(g, 0, 1, w, h, 4, 0x880A0C13);
+                    BanGuiRender.drawVanillaString(g, mc.font, "KEYBINDS", 8, 6, muted, false);
                 } else {
-                    int row = 0;
+                    int tx = 0;
                     for (String line : rows) {
-                        if (row >= 6) break;
-                        int yy = 26 + row * 16;
-                        BanGuiRender.roundedRect(g, 9, yy - 2, w - 18, 14, 4, 0x1FFFFFFF);
-                        int split = line.lastIndexOf(" [");
-                        String moduleName = split > 0 ? line.substring(0, split) : line;
-                        String keyName = split > 0 && line.endsWith("]") ? line.substring(split + 2, line.length() - 1) : "";
-                        int keyWidth = keyName.isEmpty() ? 0 : BanGuiRender.vanillaWidth(mc.font, keyName) + 12;
-                        while (BanGuiRender.vanillaWidth(mc.font, moduleName) > w - keyWidth - 36 && moduleName.length() > 5)
-                            moduleName = moduleName.substring(0, moduleName.length() - 2) + "...";
-                        BanGuiRender.drawVanillaString(g, mc.font, moduleName, 14, yy, text, false);
-                        if (!keyName.isEmpty()) {
-                            int chipX = w - keyWidth - 12;
-                            BanGuiRender.roundedRect(g, chipX, yy - 3, keyWidth, 13, 4, 0xFF28233A);
-                            BanGuiRender.drawVanillaCenteredString(g, mc.font, keyName, chipX + keyWidth / 2, yy, 0xFFCAB8FF);
-                        }
-                        row++;
+                        int chipW = BanGuiRender.vanillaWidth(mc.font, line) + 12;
+                        BanGuiRender.roundedRect(g, tx, 1, chipW, 17, 4, 0xB90A0C13);
+                        g.fill(tx, 4, tx + 2, 15, 0xFF9A78F0);
+                        BanGuiRender.drawVanillaString(g, mc.font, line, tx + 7, 6, text, false);
+                        tx += chipW + 4;
                     }
                 }
             }
@@ -346,30 +352,28 @@ final class HudManager {
                 BanGuiRender.drawVanillaString(g, mc.font, friends.size() + " online / " + FriendsManager.all().size() + " friends",
                         11, h - 13, muted, false);
             }
-            default -> { // Notifications — stacked event feed.
-                BanGuiRender.roundedRect(g, 0, 3, w, h, 8, 0x50000000);
-                BanGuiRender.roundedRect(g, 0, 0, w, h, 8, panel);
-                BanGuiRender.roundedRect(g, 10, 9, 3, 12, 1, 0xFFFFB86B);
-                BanGuiRender.drawString(g, mc.font, "NOTIFICATIONS", 19, 9, text, false);
+            default -> { // Timed toast messages: visible only while an event is recent.
                 List<String> rows = lines(id);
-                if (rows.isEmpty()) {
-                    BanGuiRender.drawVanillaString(g, mc.font, "All quiet", 12, 27, muted, false);
-                } else {
-                    int row = 0;
-                    for (String line : rows) {
-                        if (row >= 5) break;
-                        int yy = 27 + row * 15;
-                        BanGuiRender.roundedRect(g, 11, yy + 2, 4, 4, 2, 0xFFFFB86B);
-                        String shown = line;
-                        while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 28 && shown.length() > 5)
-                            shown = shown.substring(0, shown.length() - 2) + "...";
-                        BanGuiRender.drawVanillaString(g, mc.font, shown, 21, yy - 1, text, false);
-                        row++;
-                    }
+                long now = Util.getMillis();
+                int row = 0;
+                for (Notice notice : NOTICES) {
+                    long age = now - notice.created();
+                    if (age >= 3000 || row >= 3) continue;
+                    String shown = notice.text();
+                    while (BanGuiRender.vanillaWidth(mc.font, shown) > w - 30 && shown.length() > 5)
+                        shown = shown.substring(0, shown.length() - 2) + "...";
+                    float fade = age > 2400 ? (3000f - age) / 600f : 1f;
+                    int alpha = Math.max(0, Math.min(255, (int)(220 * fade)));
+                    int bg = (alpha << 24) | 0x0A0C13;
+                    BanGuiRender.roundedRect(g, 0, row * 22, w, 19, 4, bg);
+                    g.fill(0, row * 22 + 4, 2, row * 22 + 15, (Math.max(0, Math.min(255, (int)(245 * fade))) << 24) | 0x9A78F0);
+                    BanGuiRender.drawVanillaString(g, mc.font, shown, 8, row * 22 + 6,
+                            (Math.max(0, Math.min(255, (int)(255 * fade))) << 24) | 0xF0F2FA, false);
+                    row++;
                 }
             }
         }
-        if (preview && !ENABLED[id]) {
+        if (preview && id != 4 && id != 6 && !ENABLED[id]) {
             BanGuiRender.roundedRect(g, w - 35, 3, 28, 14, 4, 0xCC7A2938);
             BanGuiRender.drawVanillaCenteredString(g, mc.font, "OFF", w - 21, 6, 0xFFFFFFFF);
         }
