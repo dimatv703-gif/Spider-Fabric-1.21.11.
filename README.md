@@ -31,3 +31,9 @@ Requires Minecraft 1.21.11, Fabric Loader, Fabric API and Java 21.
 ## Attribution and license
 
 Movement logic is adapted from [LiquidBounce](https://github.com/CCBlueX/LiquidBounce), Copyright (c) 2015–2026 CCBlueX, licensed under GNU GPL v3 or later. BedESP is based on the client-side bed-search/rendering approach used by LiquidBounce and adapted to Minecraft 1.21.11's block-state and Gizmo APIs. This project is distributed under GPL-3.0-or-later. See LICENSE.
+
+
+### ClickGUI visual update
+- Added in-menu scale controls (65%–135%).
+- Reduced panel opacity for a translucent in-game background.
+- Refined category panel and module row contrast.
