@@ -6,7 +6,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.FontDescription;
 import net.minecraft.resources.Identifier;
 
-/** Lightweight 1.21.11 GUI primitives using Minecraft's Unicode-aware default font. */
+/** Lightweight 1.21.11 GUI primitives with bundled SF Medium and Unicode fallback. */
 public final class BanGuiRender {
     private static final Identifier HUD_FONT = Identifier.fromNamespaceAndPath("banclient", "hud");
     private BanGuiRender() {}
