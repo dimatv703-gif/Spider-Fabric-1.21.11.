@@ -2,6 +2,7 @@ package com.dimatv.spider;
 
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /** Compact, touch-friendly click-GUI with persistent module settings. */
@@ -129,7 +130,10 @@ public final class SpiderScreen extends Screen {
         };
     }
 
-    @Override public boolean mouseClicked(double mouseX, double mouseY, int button) {
+    @Override public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        double mouseX = event.x();
+        double mouseY = event.y();
+        int button = event.button();
         if (button == 0 && mouseX >= panelX + panelW - 48 && mouseY >= panelY && mouseY <= panelY + 42) {
             onClose(); return true;
         }
@@ -168,7 +172,7 @@ public final class SpiderScreen extends Screen {
                 return true;
             }
         }
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     private boolean inside(double mx, double my, int x, int y, int w) {
