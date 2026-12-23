@@ -40,6 +40,7 @@ public final class ThunderGuiScreen extends Screen {
     private boolean searchFocused;
     private int dragging = -1;
     private int dragOffsetX, dragOffsetY;
+    private int settingDragIndex = -1;
 
     public ThunderGuiScreen() {
         super(Component.literal("BanClient ThunderGUI"));
@@ -255,13 +256,22 @@ public final class ThunderGuiScreen extends Screen {
             return true;
         }
         if (setting.kind() == SettingKind.SLIDER && setting.update() != null) {
-            int left=x+w-82, right=x+w-12;
-            double progress=Math.max(0,Math.min(1,(double)(mx-left)/(right-left)));
-            double minMax[] = visualSliderRange(selectedModule,index);
-            setting.update().accept(minMax[0]+progress*(minMax[1]-minMax[0]));
+            if (!draggingSlider) settingDragIndex = index;
+            updateVisualSlider(mx,index,x,w);
             return true;
         }
         return false;
+    }
+
+    private void updateVisualSlider(int mx, int index, int x, int w) {
+        java.util.List<GuiSetting> defs = visualSettings(selectedModule);
+        if (index < 0 || index >= defs.size()) return;
+        GuiSetting setting = defs.get(index);
+        if (setting.kind() != SettingKind.SLIDER || setting.update() == null) return;
+        int left=x+w-82, right=x+w-12;
+        double progress=Math.max(0,Math.min(1,(double)(mx-left)/(right-left)));
+        double[] minMax=visualSliderRange(selectedModule,index);
+        setting.update().accept(minMax[0]+progress*(minMax[1]-minMax[0]));
     }
 
     private double[] visualSliderRange(Module module, int index) {
@@ -378,7 +388,7 @@ public final class ThunderGuiScreen extends Screen {
             case ANIMATIONS -> 2;
             case CLICKTP -> 5;
             case THUNDER_CLICKTP -> 3;
-            case NAME_TAGS -> 6;
+            case NAME_TAGS -> 7;
             case JUMP_CIRCLE -> 4;
             case PARTICLES -> 3;
             case STORAGE_ESP -> 6;
@@ -676,6 +686,11 @@ public final class ThunderGuiScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double deltaX, double deltaY) {
+        if (settingDragIndex >= 0 && settingsOpen && selectedCategory >= 0) {
+            int[] bounds=inlineSettingsBounds(selectedCategory);
+            if (bounds!=null) updateVisualSlider((int)event.x(),settingDragIndex,bounds[0],bounds[2]);
+            return true;
+        }
         if (dragging >= 0) {
             winX[dragging] = Math.max(0, Math.min(width - winW, (int) event.x() - dragOffsetX));
             winY[dragging] = Math.max(4, Math.min(height - 70, (int) event.y() - dragOffsetY));
@@ -687,6 +702,7 @@ public final class ThunderGuiScreen extends Screen {
     @Override public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         if (dragging >= 0) SpiderClient.saveGuiState(winX, winY, scroll, collapsed);
         dragging=-1;
+        settingDragIndex=-1;
         return super.mouseReleased(event);
     }
     @Override public void mouseMoved(double mx,double my) {
