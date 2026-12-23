@@ -18,11 +18,9 @@ public final class ThunderGuiScreen extends Screen {
     }
     private static final Category[] CATEGORIES = Category.values();
     private static final int[] ACCENTS = {0xFFB68CFF, 0xFF9D83E8, 0xFF83B7FF, 0xFFB18AE6};
-    private final int[] scroll = new int[4];
-    private final int[] dragX = new int[4];
-    private final int[] dragY = new int[4];
-    private final int[] winX = new int[4];
-    private final int[] winY = new int[4];
+    private static final int[] scroll = new int[4];
+    private static final int[] winX = new int[4];
+    private static final int[] winY = new int[4];
     private int winW = 158;
     private int winH;
     private int selectedCategory = -1;
@@ -36,13 +34,13 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override protected void init() {
-        winW = Math.max(126, Math.min(178, (width - 24) / 4 - 7));
+        winW = Math.max(84, Math.min(160, (width - 38) / 4));
         winH = Math.max(150, height - 82);
-        int total = winW * 4 + 18 * 3;
+        int total = winW * 4 + 6 * 3;
         int start = Math.max(8, (width - total) / 2);
         for (int i = 0; i < 4; i++) {
             if (winX[i] == 0 && winY[i] == 0) {
-                winX[i] = start + i * (winW + 18);
+                winX[i] = start + i * (winW + 6);
                 winY[i] = 35;
             }
             winX[i] = Math.max(0, Math.min(width - winW, winX[i]));
@@ -101,7 +99,7 @@ public final class ThunderGuiScreen extends Screen {
             case SPIDER, FLY -> 3;
             case CLICKTP -> 5;
             case THUNDER_CLICKTP -> 3;
-            case NAME_TAGS -> 6;
+            case NAME_TAGS -> 7;
             case JUMP_CIRCLE -> 4;
             case PARTICLES -> 3;
             case STORAGE_ESP -> 2;
@@ -148,7 +146,8 @@ public final class ThunderGuiScreen extends Screen {
             setting(g,x,sy,w,"Text scale",fmt(VisualModules.nameScale())); sy+=29;
             setting(g,x,sy,w,"Max distance",VisualModules.nameRange()+" blocks"); sy+=29;
             setting(g,x,sy,w,"Name color",colorName(VisualModules.nameColor())); sy+=29;
-            setting(g,x,sy,w,"Info color",colorName(VisualModules.nameInfoColor()));
+            setting(g,x,sy,w,"Info color",colorName(VisualModules.nameInfoColor())); sy+=29;
+            setting(g,x,sy,w,"Text background",VisualModules.nameBackground()?"ON":"OFF");
         } else if (selectedModule == Module.JUMP_CIRCLE) {
             setting(g,x,sy,w,"Particle",particleName(VisualModules.jumpParticle())); sy+=29;
             setting(g,x,sy,w,"Ring particles",String.valueOf(VisualModules.jumpCount())); sy+=29;
@@ -255,7 +254,8 @@ public final class ThunderGuiScreen extends Screen {
             if(row(mx,my,x,sy,w)){VisualModules.changeNameScale(d==0?.05f:d*.05f);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeNameRange(d==0?8:d*8);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.cycleNameColor();return;} sy+=29;
-            if(row(mx,my,x,sy,w)) VisualModules.cycleInfoColor();
+            if(row(mx,my,x,sy,w)){VisualModules.cycleInfoColor();return;} sy+=29;
+            if(row(mx,my,x,sy,w)) VisualModules.toggleNameBackground();
         } else if(selectedModule==Module.JUMP_CIRCLE) {
             if(row(mx,my,x,sy,w)){VisualModules.cycleJumpParticle();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeJumpCount(d==0?4:d*4);return;} sy+=29;
