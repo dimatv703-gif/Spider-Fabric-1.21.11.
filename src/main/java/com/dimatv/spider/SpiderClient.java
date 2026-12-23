@@ -84,6 +84,8 @@ public final class SpiderClient implements ClientModInitializer {
         clickTpKey = KeyBindingHelper.registerKeyBinding(new KeyMapping("key.banclient.clicktp", InputConstants.Type.MOUSE, GLFW.GLFW_MOUSE_BUTTON_MIDDLE, CATEGORY));
         thunderClickTpKey = register("key.banclient.thunder_clicktp", GLFW.GLFW_KEY_V);
         registerModuleBindings();
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("banclient", "particles"),
+                (graphics, deltaTracker) -> ThunderParticles.render(graphics));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath("banclient", "widgets"),
                 (graphics, deltaTracker) -> HudManager.render(graphics));
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { ClickTpController.abort(client.player, true); saveConfig(); });
