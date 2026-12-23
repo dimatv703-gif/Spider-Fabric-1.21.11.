@@ -8,6 +8,7 @@ import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.KeyMapping;
@@ -75,6 +76,18 @@ public final class SpiderClient implements ClientModInitializer {
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> { ClickTpController.abort(client.player, true); saveConfig(); });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> ClickTpController.abort(null, false));
 
+        // World overlays belong to the per-frame render collector. The per-tick
+        // collector is reserved for short-lived effects created by gameplay ticks.
+        WorldRenderEvents.AFTER_ENTITIES.register(context -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null || mc.level == null) return;
+            try (var gizmoScope = mc.levelRenderer.collectPerFrameGizmos()) {
+                VisualModules.render();
+                ClickTpController.renderTarget(mc.player);
+                ThunderClickTpController.renderTarget(mc.player);
+            }
+        });
+
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> dispatcher.register(
             ClientCommandManager.literal("banclient").executes(context -> {
                 Minecraft.getInstance().setScreen(new ThunderGuiScreen()); return 1;
@@ -97,9 +110,6 @@ public final class SpiderClient implements ClientModInitializer {
             if (player != null) ClickTpController.tick(player);
             try (var gizmoScope = client.collectPerTickGizmos()) {
                 VisualModules.tick(player);
-                VisualModules.render();
-                ClickTpController.renderTarget(player);
-                ThunderClickTpController.renderTarget(player);
             }
             if (player == null || client.level == null || client.screen != null) return;
             if (spiderEnabled) {
