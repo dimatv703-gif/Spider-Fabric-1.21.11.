@@ -263,9 +263,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
     private static String particleName(int id) {
         return switch (id) {
-            case 1 -> "Enchant"; case 2 -> "Soul"; case 3 -> "Portal"; case 4 -> "Stars";
-            case 5 -> "Witch"; case 6 -> "Crit"; case 7 -> "Cloud"; case 8 -> "Totem";
-            case 9 -> "Happy"; case 10 -> "Heart"; default -> "Stars";
+            case 1 -> "Stars"; case 2 -> "Hearts"; case 3 -> "Dollars"; case 4 -> "Bloom"; default -> "Snowflake";
         };
     }
 
