@@ -20,8 +20,8 @@ final class HudManager {
     private static final String[] IDS = {"watermark", "nickname", "serverip", "tps", "keybinds", "friends", "notifications"};
     private static final String[] TITLES = {"Watermark", "Nickname", "Server IP", "TPS", "Keybinds", "Friends", "Notifications"};
     private static final boolean[] ENABLED = {true, true, true, true, true, true, true};
-    private static final int[] X = {8, 8, 8, 8, 8, 8, 8};
-    private static final int[] Y = {8, 30, 52, 74, 96, 142, 188};
+    private static final int[] X = {8, 92, 176, 292, 8, 8, 8};
+    private static final int[] Y = {8, 8, 8, 8, 48, 96, 154};
     private static final float[] SCALE = {1f, 1f, 1f, 1f, 1f, 1f, 1f};
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
