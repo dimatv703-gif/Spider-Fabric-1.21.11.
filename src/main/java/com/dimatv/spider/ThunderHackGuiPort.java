@@ -292,7 +292,7 @@ final class ThunderHackGuiPort {
         float height() {
             if (!open) return rowHeight;
             float result = rowHeight;
-            for (AbstractElement element : elements) result += element.height();
+            for (AbstractElement element : elements) result += element.height() + 3;
             return result;
         }
 
