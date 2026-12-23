@@ -9,6 +9,20 @@ import net.minecraft.network.chat.Component;
 public final class SpiderScreen extends Screen {
     private enum Module { SPIDER, FLY, AIRWALK, CLICKTP, THUNDER_CLICKTP, ANIMATIONS, ASPECT_RATIO, JUMP_CIRCLE, NAME_TAGS, PARTICLES, STORAGE_ESP, WORLD_TWEAKS }
     private Module selected = Module.SPIDER;
+    private enum Category { MOVEMENT, EXPLOIT, RENDER, WORLD }
+    private Category category = Category.MOVEMENT;
+    private static final Category[] CATEGORIES = Category.values();
+    private Module[] visibleModules() {
+        return switch (category) {
+            case MOVEMENT -> new Module[]{Module.SPIDER, Module.FLY, Module.AIRWALK};
+            case EXPLOIT -> new Module[]{Module.CLICKTP, Module.THUNDER_CLICKTP};
+            case RENDER -> new Module[]{Module.ANIMATIONS, Module.ASPECT_RATIO, Module.JUMP_CIRCLE, Module.NAME_TAGS, Module.PARTICLES, Module.STORAGE_ESP};
+            case WORLD -> new Module[]{Module.WORLD_TWEAKS};
+        };
+    }
+    private static String categoryName(Category c) {
+        return switch (c) { case MOVEMENT -> "MOVEMENT"; case EXPLOIT -> "EXPLOIT"; case RENDER -> "RENDER"; case WORLD -> "WORLD"; };
+    }
     private int panelX, panelY, panelW, panelH, sidebarW;
     private int scrollOffset;
 
@@ -32,14 +46,21 @@ public final class SpiderScreen extends Screen {
         g.drawString(font, "BANCLIENT", panelX + 18, panelY + 13, 0xFFB68CFF, false);
         g.drawString(font, "CLIENT  /  1.21.11", panelX + 78, panelY + 14, 0xFF77849B, false);
         g.drawString(font, "X", panelX + panelW - 35, panelY + 14, 0xFFB8C2D6, false);
-        g.drawString(font, "MODULES", panelX + 15, panelY + 55, 0xFF68758C, false);
+        g.drawString(font, "CATEGORIES", panelX + 15, panelY + 51, 0xFF68758C, false);
+        for (int i = 0; i < CATEGORIES.length; i++) {
+            int cy = panelY + 68 + i * 27;
+            boolean chosen = category == CATEGORIES[i];
+            g.fill(panelX + 8, cy, panelX + sidebarW - 8, cy + 23, chosen ? 0xFF302A46 : 0xFF131B29);
+            g.drawString(font, categoryName(CATEGORIES[i]), panelX + 16, cy + 7, chosen ? 0xFFE5D9FF : 0xFF8C9AB0, false);
+        }
+        g.drawString(font, "MODULES", panelX + 15, panelY + 185, 0xFF68758C, false);
 
-        Module[] modules = Module.values();
+        Module[] modules = visibleModules();
         String[] names = {"Spider", "Fly", "AirWalk", "LB ClickTP", "Thunder ClickTP", "Animations", "AspectRatio", "JumpCircle", "NameTags", "Particles", "StorageESP", "WorldTweaks"};
-        int visibleRows = Math.max(3, (panelH - 150) / 40);
-        scrollOffset = Math.max(0, Math.min(scrollOffset, modules.length - visibleRows));
+        int visibleRows = Math.max(1, (panelH - 285) / 40);
+        scrollOffset = Math.max(0, Math.min(scrollOffset, Math.max(0, modules.length - visibleRows)));
         for (int i = scrollOffset; i < Math.min(modules.length, scrollOffset + visibleRows); i++) {
-            int y = panelY + 75 + (i - scrollOffset) * 40;
+            int y = panelY + 205 + (i - scrollOffset) * 40;
             boolean active = enabled(modules[i]);
             boolean hover = mouseX >= panelX + 8 && mouseX <= panelX + sidebarW - 8 && mouseY >= y && mouseY < y + 36;
             if (selected == modules[i]) g.fill(panelX + 7, y, panelX + sidebarW - 7, y + 36, 0xFF25243B);
@@ -48,20 +69,23 @@ public final class SpiderScreen extends Screen {
             g.drawString(font, names[i], panelX + 28, y + 9, selected == modules[i] ? 0xFFE9DFFF : 0xFFD0D8E6, false);
             g.drawString(font, active ? "ON" : "OFF", panelX + sidebarW - 42, y + 9, active ? 0xFF83E0B0 : 0xFF788397, false);
         }
-        g.drawString(font, "ЛКМ — вкл./выкл.", panelX + 13, panelY + panelH - 43, 0xFF647187, false);
-        g.drawString(font, "ПКМ — настройки", panelX + 13, panelY + panelH - 29, 0xFF647187, false);
+        g.drawString(font, "Выбери модуль", panelX + 13, panelY + panelH - 29, 0xFF647187, false);
 
         int contentX = panelX + sidebarW + 22;
         int contentW = panelW - sidebarW - 42;
         g.drawString(font, moduleTitle(), contentX, panelY + 57, 0xFFF1F4FA, false);
         g.drawString(font, moduleDescription(), contentX, panelY + 73, 0xFF8794A9, false);
+        boolean activeSelected = enabled(selected);
+        g.fill(contentX, panelY + 91, contentX + contentW, panelY + 127, activeSelected ? 0xFF234536 : 0xFF302A46);
+        g.drawCenteredString(font, activeSelected ? "MODULE ENABLED  ·  TAP TO DISABLE" : "MODULE DISABLED  ·  TAP TO ENABLE",
+            contentX + contentW / 2, panelY + 104, activeSelected ? 0xFF9AE6BE : 0xFFE5D9FF);
         renderSettings(g, mouseX, mouseY, contentX, contentW);
         g.drawString(font, "Автосохранение: config/banclient.json", contentX, panelY + panelH - 24, 0xFF68758A, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
     private void renderSettings(GuiGraphics g, int mx, int my, int x, int w) {
-        int y = panelY + 108;
+        int y = panelY + 145;
         switch (selected) {
             case SPIDER -> {
                 setting(g, mx, my, x, y, w, "Режим", SpiderClient.getMode().displayName(), "mode");
@@ -196,18 +220,29 @@ public final class SpiderScreen extends Screen {
         if (button == 0 && mouseX >= panelX + panelW - 48 && mouseY >= panelY && mouseY <= panelY + 42) {
             onClose(); return true;
         }
-        if (mouseX >= panelX + 7 && mouseX <= panelX + sidebarW - 7) {
-            for (int i = 0; i < Module.values().length; i++) {
-                int y = panelY + 75 + (i - scrollOffset) * 40;
-                if (mouseY >= y && mouseY < y + 36) {
-                    selected = Module.values()[i];
-                    if (button == 0) toggle(selected);
+        if (button == 0 && mouseX >= panelX + 7 && mouseX <= panelX + sidebarW - 7) {
+            for (int i = 0; i < CATEGORIES.length; i++) {
+                int cy = panelY + 68 + i * 27;
+                if (mouseY >= cy && mouseY < cy + 23) {
+                    category = CATEGORIES[i]; scrollOffset = 0;
+                    Module[] list = visibleModules();
+                    if (java.util.Arrays.stream(list).noneMatch(m -> m == selected)) selected = list[0];
                     return true;
                 }
             }
+            Module[] list = visibleModules();
+            for (int i = 0; i < list.length; i++) {
+                int my = panelY + 205 + (i - scrollOffset) * 40;
+                if (mouseY >= my && mouseY < my + 36) { selected = list[i]; return true; }
+            }
+        }
+        int contentX = panelX + sidebarW + 22, contentW = panelW - sidebarW - 42;
+        if (button == 0 && mouseX >= contentX && mouseX <= contentX + contentW
+                && mouseY >= panelY + 91 && mouseY <= panelY + 127) {
+            toggle(selected); return true;
         }
         if (button == 0 && mouseX >= panelX + sidebarW + 15) {
-            int x = panelX + sidebarW + 22, w = panelW - sidebarW - 42, y = panelY + 108;
+            int x = contentX, w = contentW, y = panelY + 145;
             if (selected == Module.SPIDER) {
                 if (inside(mouseX, mouseY, x, y, w)) SpiderClient.cycleMode();
                 else if (inside(mouseX, mouseY, x, y + 58, w)) {
@@ -286,7 +321,7 @@ public final class SpiderScreen extends Screen {
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
         if (mouseX >= panelX && mouseX <= panelX + sidebarW) {
-            scrollOffset = Math.max(0, Math.min(Module.values().length - 3, scrollOffset + (verticalAmount < 0 ? 1 : -1)));
+            scrollOffset = Math.max(0, Math.min(Math.max(0, visibleModules().length - 1), scrollOffset + (verticalAmount < 0 ? 1 : -1)));
             return true;
         }
         return super.mouseScrolled(mouseX, mouseY, horizontalAmount, verticalAmount);
