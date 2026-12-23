@@ -132,8 +132,8 @@ public final class SpiderClient implements ClientModInitializer {
                     clickTpEnabled = bool(j, "clickTpEnabled", false);
                     mode = enumValue(Mode.class, str(j, "spiderMode", "VANILLA"), Mode.VANILLA);
                     flyMode = enumValue(FlyMode.class, str(j, "flyMode", "VANILLA"), FlyMode.VANILLA);
-                    motion = clamp(number(j, "motion", 0.3), .05f, .8f);
-                    jumpHeight = clamp(number(j, "jumpHeight", 0.55), .42f, .6f);
+                    motion = (float) clamp(number(j, "motion", 0.3), .05, .8);
+                    jumpHeight = (float) clamp(number(j, "jumpHeight", 0.55), .42, .6);
                     flySpeed = clamp(number(j, "flySpeed", 0.42), .1, 2.0);
                     verticalSpeed = clamp(number(j, "verticalSpeed", 0.42), .1, 2.0);
                 }
