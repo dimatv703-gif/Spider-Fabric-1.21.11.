@@ -120,7 +120,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
         menuHeight = Math.min(640, Math.max(250, height - 20));
         menuX = (width - menuWidth) / 2;
         menuY = (height - menuHeight) / 2;
-        sidebarWidth = Math.min(184, Math.max(118, menuWidth / 4.7f));
+        sidebarWidth = Math.min(184, Math.max(118, Math.round(menuWidth / 4.7f)));
         int contentX = menuX + sidebarWidth + 24;
         int contentWidth = menuX + menuWidth - contentX - 24;
         int contentTop = menuY + 92;
