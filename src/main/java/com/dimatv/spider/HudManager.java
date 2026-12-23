@@ -46,12 +46,12 @@ final class HudManager {
                 defaultY = new int[]{20, 20, 20, 20, 82, 120, 190};
             } else {
                 int rightX = Math.max(12, screenWidth - 142);
-                defaultX = new int[]{12, 12, 12, rightX, 12, rightX, 12};
-                defaultY = new int[]{12, 66, 120, 12, 180, 66, 120};
+                defaultX = new int[]{12, Math.max(150, screenWidth / 3), 12, rightX, 12, rightX, 12};
+                defaultY = new int[]{12, 12, 62, 62, 130, 130, 175};
             }
             System.arraycopy(defaultX, 0, X, 0, X.length);
             System.arraycopy(defaultY, 0, Y, 0, Y.length);
-            for (int i = 0; i < SCALE.length; i++) SCALE[i] = 1f;
+            for (int i = 0; i < SCALE.length; i++) SCALE[i] = screenWidth >= 760 ? 1f : .75f;
         }
         JsonObject widgets = json.has("hudWidgets") && json.get("hudWidgets").isJsonObject()
                 ? json.getAsJsonObject("hudWidgets") : null;
