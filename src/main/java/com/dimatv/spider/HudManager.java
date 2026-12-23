@@ -35,7 +35,7 @@ final class HudManager {
     static void load(JsonObject json) {
         if (json == null) return;
         int layoutVersion = json.has("hudLayoutVersion") ? json.get("hudLayoutVersion").getAsInt() : 0;
-        boolean modernLayout = layoutVersion >= 3;
+        boolean modernLayout = layoutVersion >= 4;
         if (!modernLayout) {
             Minecraft mc = Minecraft.getInstance();
             int screenWidth = mc.getWindow().getGuiScaledWidth();
@@ -90,7 +90,7 @@ final class HudManager {
             widgets.add(IDS[i], item);
         }
         json.add("hudWidgets", widgets);
-        json.addProperty("hudLayoutVersion", 3);
+        json.addProperty("hudLayoutVersion", 4);
     }
 
     static void tick() {
