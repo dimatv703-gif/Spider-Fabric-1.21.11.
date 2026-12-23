@@ -116,22 +116,22 @@ public final class ThunderHackClickGuiScreen extends Screen {
                 .add(module("Notifications widget", "hud_notifications", () -> HudManager.enabled(6), () -> HudManager.toggle(6))));
 
         selectedCategory = Math.max(0, Math.min(categories.size() - 1, selectedCategory));
-        menuWidth = Math.min(900, Math.max(320, width - 28));
-        menuHeight = Math.min(640, Math.max(250, height - 20));
+        menuWidth = Math.min(480, Math.max(260, width - 32));
+        menuHeight = Math.min(310, Math.max(210, height - 32));
         menuX = (width - menuWidth) / 2;
         menuY = (height - menuHeight) / 2;
-        sidebarWidth = Math.min(184, Math.max(118, Math.round(menuWidth / 4.7f)));
-        int contentX = menuX + sidebarWidth + 24;
-        int contentWidth = menuX + menuWidth - contentX - 24;
-        int contentTop = menuY + 92;
-        int contentHeight = menuHeight - 124;
+        sidebarWidth = Math.min(112, Math.max(92, Math.round(menuWidth * .235f)));
+        int contentX = menuX + sidebarWidth + 16;
+        int contentWidth = menuX + menuWidth - contentX - 16;
+        int contentTop = menuY + 61;
+        int contentHeight = menuHeight - 82;
         for (ThunderHackGuiPort.Category category : categories)
             category.setBounds(contentX, contentTop, Math.max(120, contentWidth), Math.max(90, contentHeight));
 
-        searchBox = new EditBox(font, menuX + menuWidth - 190, menuY + 27, 154, 18, Component.literal("Search"));
+        searchBox = new EditBox(font, menuX + menuWidth - 132, menuY + 17, 116, 18, Component.literal("Search"));
         searchBox.setMaxLength(64);
         searchBox.setBordered(false);
-        searchBox.setHint(Component.literal("Поиск модулей..."));
+        searchBox.setHint(Component.literal("Поиск..."));
         searchBox.setResponder(value -> categories.get(selectedCategory).setSearchQuery(value));
         addRenderableWidget(searchBox);
     }
@@ -204,66 +204,45 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
     @Override public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         renderTransparentBackground(g);
-        g.fill(0, 0, width, height, 0xA9000000);
+        g.fill(0, 0, width, height, 0x65000000);
 
-        // A restrained, modern surface system: no neon frame, no stacked outlines.
-        BanGuiRender.roundedRect(g, menuX + 2, menuY + 5, menuWidth, menuHeight, 15, 0x65000000);
-        BanGuiRender.roundedRect(g, menuX, menuY, menuWidth, menuHeight, 15, 0xF20D1018);
+        BanGuiRender.roundedRect(g, menuX + 1, menuY + 3, menuWidth, menuHeight, 9, 0x50000000);
+        BanGuiRender.roundedRect(g, menuX, menuY, menuWidth, menuHeight, 9, 0xF20D1018);
         int sx = menuX, sy = menuY;
-        BanGuiRender.roundedRect(g, sx, sy, sidebarWidth + 8, menuHeight, 15, 0xFF11141E);
-        g.fill(sx + sidebarWidth, sy + 18, sx + sidebarWidth + 1, sy + menuHeight - 18, 0x243D4354);
+        BanGuiRender.roundedRect(g, sx, sy, sidebarWidth + 5, menuHeight, 9, 0xFF11141D);
+        g.fill(sx + sidebarWidth + 4, sy + 12, sx + sidebarWidth + 5, sy + menuHeight - 12, 0x243D4354);
 
-        // Brand area
-        BanGuiRender.roundedRect(g, sx + 17, sy + 19, 34, 34, 10, 0xFF8060D9);
-        BanGuiRender.roundedRect(g, sx + 20, sy + 22, 28, 28, 8, 0xFF191B29);
-        BanGuiRender.drawCenteredString(g, font, "B", sx + 34, sy + 31, 0xFFFFFFFF);
-        BanGuiRender.drawString(g, font, "BanClient", sx + 61, sy + 22, 0xFFF4F2FA, false);
-        BanGuiRender.drawString(g, font, "CLIENT  /  1.21.11", sx + 61, sy + 38, 0xFF858DA2, false);
-        g.fill(sx + 17, sy + 68, sx + sidebarWidth - 17, sy + 69, 0x253D4354);
+        BanGuiRender.roundedRect(g, sx + 12, sy + 14, 25, 25, 7, 0xFF8060D9);
+        BanGuiRender.drawCenteredString(g, font, "B", sx + 24, sy + 22, 0xFFFFFFFF);
+        BanGuiRender.drawString(g, font, "BanClient", sx + 44, sy + 15, 0xFFF4F2FA, false);
+        BanGuiRender.drawString(g, font, "beta", sx + 44, sy + 28, 0xFFAA91E8, false);
+        g.fill(sx + 12, sy + 49, sx + sidebarWidth - 9, sy + 50, 0x253D4354);
 
-        String[] nav = {"Movement", "Exploit", "Render", "World", "HUD"};
-        int navY = sy + 83;
+        String[] nav = {"Move", "Exploit", "Render", "World", "HUD"};
+        int navY = sy + 59;
         for (int i = 0; i < nav.length; i++) {
-            int y = navY + i * 35;
+            int y = navY + i * 29;
             boolean active = i == selectedCategory;
-            boolean hover = mouseX >= sx + 10 && mouseX <= sx + sidebarWidth - 10
-                    && mouseY >= y && mouseY <= y + 30;
+            boolean hover = mouseX >= sx + 7 && mouseX <= sx + sidebarWidth - 5
+                    && mouseY >= y && mouseY <= y + 25;
             if (active || hover)
-                BanGuiRender.roundedRect(g, sx + 10, y, sidebarWidth - 20, 30, 8,
-                        active ? 0xFF252337 : 0xFF1A1E2A);
-            if (active) {
-                BanGuiRender.roundedRect(g, sx + 10, y + 7, 2, 16, 1, 0xFFAA8BFF);
-                BanGuiRender.roundedRect(g, sx + 21, y + 12, 6, 6, 3, 0xFFAA8BFF);
-            } else {
-                BanGuiRender.roundedRect(g, sx + 22, y + 12, 5, 5, 3, 0xFF596174);
-            }
-            BanGuiRender.drawString(g, font, nav[i], sx + 37, y + 10,
+                BanGuiRender.roundedRect(g, sx + 7, y, sidebarWidth - 12, 25, 5,
+                        active ? 0xFF29243A : 0xFF1A1E29);
+            if (active) g.fill(sx + 7, y + 6, sx + 9, y + 19, 0xFFAA8BFF);
+            BanGuiRender.drawString(g, font, nav[i], sx + 17, y + 8,
                     active ? 0xFFF5F1FF : 0xFF9AA2B4, false);
         }
 
-        int footerLine = sy + menuHeight - 43;
-        g.fill(sx + 17, footerLine, sx + sidebarWidth - 17, footerLine + 1, 0x253D4354);
-        BanGuiRender.roundedRect(g, sx + 18, footerLine + 11, 22, 22, 7, 0xFF242A39);
-        BanGuiRender.drawCenteredString(g, font, "F", sx + 29, footerLine + 18, 0xFFB8A4F5);
-        BanGuiRender.drawString(g, font, "Fabric", sx + 49, footerLine + 12, 0xFFDCE0EB, false);
-        BanGuiRender.drawString(g, font, "Stable build", sx + 49, footerLine + 24, 0xFF778196, false);
+        int cx = sx + sidebarWidth + 16;
+        BanGuiRender.drawString(g, font, CATEGORY_NAMES[selectedCategory], cx, sy + 15, 0xFFF4F2FA, false);
+        BanGuiRender.drawString(g, font, CATEGORY_DESCRIPTIONS[selectedCategory], cx, sy + 29, 0xFF858DA2, false);
+        g.fill(cx, sy + 49, sx + menuWidth - 14, sy + 50, 0x253D4354);
 
-        int cx = sx + sidebarWidth + 25;
-        String title = nav[selectedCategory];
-        BanGuiRender.drawString(g, font, title, cx, sy + 23, 0xFFF4F2FA, false);
-        BanGuiRender.drawString(g, font, CATEGORY_DESCRIPTIONS[selectedCategory],
-                cx, sy + 42, 0xFF858DA2, false);
-        g.fill(cx, sy + 68, sx + menuWidth - 22, sy + 69, 0x253D4354);
-
-        // Search field sits in the header, with a quiet surface instead of an outline.
-        BanGuiRender.roundedRect(g, menuX + menuWidth - 202, menuY + 22, 178, 26, 8, 0xFF191E2A);
+        BanGuiRender.roundedRect(g, menuX + menuWidth - 137, menuY + 14, 121, 24, 5, 0xFF191E2A);
         categories.get(selectedCategory).render(g, font, mouseX, mouseY);
 
-        // Minimal footer hint strip
-        int footerY = Math.min(height - 25, menuY + menuHeight - 25);
-        BanGuiRender.drawString(g, font, "ЛКМ  Вкл.     ПКМ  Настройки     СКМ  Бинд",
-                cx, footerY + 5, 0xFF747D91, false);
-
+        BanGuiRender.drawString(g, font, "LMB toggle   RMB settings   MMB bind",
+                cx, menuY + menuHeight - 15, 0xFF747D91, false);
         super.render(g, mouseX, mouseY, delta);
     }
 
@@ -275,10 +254,10 @@ public final class ThunderHackClickGuiScreen extends Screen {
         double mx = event.x(), my = event.y();
         if (event.button() == 0) {
             int sx = menuX, sy = menuY;
-            int navTop = sy + 82;
+            int navTop = sy + 59;
             if (mx >= sx + 10 && mx <= sx + sidebarWidth - 10
-                    && my >= navTop && my < navTop + CATEGORY_NAMES.length * 35) {
-                selectedCategory = Math.max(0, Math.min(categories.size() - 1, (int)((my - navTop) / 35)));
+                    && my >= navTop && my < navTop + CATEGORY_NAMES.length * 29) {
+                selectedCategory = Math.max(0, Math.min(categories.size() - 1, (int)((my - navTop) / 29)));
                 searchBox.setValue("");
                 searchBox.setFocused(false);
                 return true;
