@@ -105,7 +105,7 @@ public final class ThunderGuiScreen extends Screen {
             case JUMP_CIRCLE -> 3;
             case PARTICLES -> 3;
             case STORAGE_ESP -> 2;
-            case WORLD_TWEAKS -> 6;
+            case WORLD_TWEAKS -> 7;
             case ASPECT_RATIO -> 1;
             default -> 1;
         };
