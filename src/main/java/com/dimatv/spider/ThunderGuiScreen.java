@@ -291,7 +291,7 @@ public final class ThunderGuiScreen extends Screen {
             }
         }
         for(int i=0;i<4;i++) {
-            int x=winX[i], y=winY[i], bottom=Math.min(height-30,y+winH);
+            int x=winX[i], y=winY[i], bottom=collapsed[i] ? y+27 : Math.min(height-30,y+winH);
             if(mx>=x && mx<=x+winW && my>=y && my<=bottom) {
                 if(my<y+27 && button==1) {
                     collapsed[i] = !collapsed[i];
