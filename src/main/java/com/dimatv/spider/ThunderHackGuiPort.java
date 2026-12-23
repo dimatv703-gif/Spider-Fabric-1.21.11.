@@ -395,6 +395,13 @@ final class ThunderHackGuiPort {
             return false;
         }
         boolean contains(double mx, double my) { return mx >= x && mx <= x + width && my >= y && my <= y + height; }
+        float x() { return x; }
+        float y() { return y; }
+        int scrollPosition() { return scroll; }
+        boolean isOpen() { return open; }
+        void restoreState(float x, float y, int scroll, boolean open) {
+            this.x = x; this.y = y; this.scroll = Math.max(0, Math.min(Math.max(0, modules.size() - 1), scroll)); this.open = open;
+        }
         void scroll(double amount) { scroll = Math.max(0, Math.min(Math.max(0, modules.size() - 1), scroll - (int)Math.signum(amount))); }
     }
 }
