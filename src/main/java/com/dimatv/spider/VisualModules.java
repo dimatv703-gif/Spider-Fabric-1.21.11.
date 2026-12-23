@@ -253,7 +253,7 @@ public final class VisualModules {
         }
         wasGrounded=grounded;
         // Sky particles are spawned on an upper hemisphere around the camera, never in an orbit around the player.
-        if(particles&&tick%4==0){
+        if(particles&&tick%4==0&&level.canSeeSky(player.blockPosition())){
             ParticleOptions p=particle(particleType);
             Vec3 camera=mc.gameRenderer.getMainCamera().getPosition();
             for(int i=0;i<particleDensity;i++){
