@@ -1,6 +1,5 @@
 package com.dimatv.spider;
 
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.Font;
 
@@ -220,6 +219,7 @@ final class ThunderHackGuiPort {
 
         boolean mouseClicked(double mx, double my, int button) {
             if (binding) { module.bind(button); binding = false; return true; }
+
             if (mx >= x && mx <= x + width && my >= y && my <= y + rowHeight) {
                 if (button == 0) module.toggle();
                 else if (button == 1) open = !open;
@@ -229,6 +229,11 @@ final class ThunderHackGuiPort {
             if (open) for (AbstractElement element : elements)
                 if (element.mouseClicked(mx, my, button)) return true;
             return false;
+        }
+
+        boolean keyPressed(int keyCode) {
+            if (!binding) return false;
+            module.bind(keyCode); binding = false; return true;
         }
 
         void mouseReleased(double mx, double my, int button) {
