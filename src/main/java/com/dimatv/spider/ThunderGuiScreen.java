@@ -101,7 +101,7 @@ public final class ThunderGuiScreen extends Screen {
             case SPIDER, FLY -> 3;
             case CLICKTP -> 5;
             case THUNDER_CLICKTP -> 3;
-            case NAME_TAGS -> 7;
+            case NAME_TAGS -> 6;
             case JUMP_CIRCLE -> 3;
             case PARTICLES -> 3;
             case STORAGE_ESP -> 2;
@@ -145,7 +145,6 @@ public final class ThunderGuiScreen extends Screen {
         } else if (selectedModule == Module.NAME_TAGS) {
             setting(g,x,sy,w,"Show health",VisualModules.nameHealth()?"ON":"OFF"); sy+=29;
             setting(g,x,sy,w,"Show distance",VisualModules.nameDistance()?"ON":"OFF"); sy+=29;
-            setting(g,x,sy,w,"Background",VisualModules.nameBackground()?"ON":"OFF"); sy+=29;
             setting(g,x,sy,w,"Text scale",fmt(VisualModules.nameScale())); sy+=29;
             setting(g,x,sy,w,"Max distance",VisualModules.nameRange()+" blocks"); sy+=29;
             setting(g,x,sy,w,"Name color",colorName(VisualModules.nameColor())); sy+=29;
@@ -216,7 +215,7 @@ public final class ThunderGuiScreen extends Screen {
                 int rowY=y+33+(idx-scroll[i])*rowH;
                 if(my>=y+33 && idx>=scroll[i] && idx<list.length && my<rowY+22) {
                     selectedModule=list[idx]; selectedCategory=i;
-                    if(button==1) settingsOpen=true; else toggle(selectedModule);
+                    if(button==1 || mx >= x + winW - 29) settingsOpen=true; else toggle(selectedModule);
                     return true;
                 }
                 return true;
@@ -249,7 +248,6 @@ public final class ThunderGuiScreen extends Screen {
         } else if(selectedModule==Module.NAME_TAGS) {
             if(row(mx,my,x,sy,w)){VisualModules.toggleNameHealth();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.toggleNameDistance();return;} sy+=29;
-            if(row(mx,my,x,sy,w)){VisualModules.toggleNameBackground();return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeNameScale(d==0?.05f:d*.05f);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.changeNameRange(d==0?8:d*8);return;} sy+=29;
             if(row(mx,my,x,sy,w)){VisualModules.cycleNameColor();return;} sy+=29;
