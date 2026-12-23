@@ -36,8 +36,19 @@ final class HudManager {
         if (json == null) return;
         boolean currentLayout = json.has("hudLayoutVersion") && json.get("hudLayoutVersion").getAsInt() == 2;
         if (!currentLayout) {
-            int[] defaultX = {20, 200, 320, 760, 20, 764, 20};
-            int[] defaultY = {20, 20, 20, 20, 82, 120, 190};
+            Minecraft mc = Minecraft.getInstance();
+            int screenWidth = mc.getWindow().getGuiScaledWidth();
+            int[] defaultX;
+            int[] defaultY;
+            if (screenWidth >= 760) {
+                int rightX = Math.max(20, screenWidth - 150);
+                defaultX = new int[]{20, 200, 320, rightX, 20, rightX, 20};
+                defaultY = new int[]{20, 20, 20, 20, 82, 120, 190};
+            } else {
+                int rightX = Math.max(12, screenWidth - 142);
+                defaultX = new int[]{12, 12, 12, rightX, 12, rightX, 12};
+                defaultY = new int[]{12, 66, 120, 12, 180, 66, 120};
+            }
             System.arraycopy(defaultX, 0, X, 0, X.length);
             System.arraycopy(defaultY, 0, Y, 0, Y.length);
             for (int i = 0; i < SCALE.length; i++) SCALE[i] = 1f;
