@@ -299,32 +299,38 @@ final class ThunderHackGuiPort {
         void render(GuiGraphics g, Font font, int mx, int my, float x, float y, float width) {
             this.x=x; this.y=y; this.width=width; this.visibleOnScreen = true;
             boolean hover = mx >= x && mx <= x + width && my >= y && my <= y + rowHeight;
-            int cardFill = module.enabled() ? 0x1F7A50FF : hover ? 0x14FFFFFF : 0x08FFFFFF;
-            int cardStroke = module.enabled() ? 0x667A50FF : hover ? 0x33A99BFF : 0x1AFFFFFF;
-            BanGuiRender.roundedOutline(g, (int)x, (int)y, (int)width, (int)rowHeight, 12,
-                    cardStroke, cardFill);
-            BanGuiRender.drawString(g, font, module.name(), (int)x + 13, (int)y + 9,
-                    module.enabled() ? 0xFFFFFFFF : 0xFFD8D8E8, false);
+            boolean active = module.enabled();
+            // Flat, quiet module rows: state is communicated by a slim accent and switch,
+            // not by nested outlines or glowing 2010s-style cards.
+            int ix = (int)x, iy = (int)y, iw = (int)width;
+            BanGuiRender.roundedRect(g, ix, iy, iw, (int)rowHeight, 9,
+                    active ? 0xE51A1C2A : hover ? 0xC9161924 : 0xA910121B);
+            if (active) BanGuiRender.roundedRect(g, ix, iy + 8, 2, (int)rowHeight - 16, 1, 0xFF9B7BFF);
+            BanGuiRender.drawString(g, font, module.name(), ix + 13, iy + 8,
+                    active ? 0xFFF7F4FF : 0xFFE0E2EC, false);
             String desc = module.description();
-            if (desc.length() > 38) desc = desc.substring(0, 35) + "...";
-            BanGuiRender.drawString(g, font, desc, (int)x + 13, (int)y + 24, 0xFF9090A8, false);
+            int maxDesc = Math.max(12, iw - 78);
+            while (font.width(desc) > maxDesc && desc.length() > 5) desc = desc.substring(0, desc.length() - 2) + "…";
+            BanGuiRender.drawString(g, font, desc, ix + 13, iy + 23, 0xFF858DA2, false);
             String bind = binding ? "PRESS KEY" : module.bindName();
             if (!bind.isBlank() && !"—".equals(bind))
-                BanGuiRender.drawString(g, font, bind, (int)x + 13, (int)y + 35, 0xFF66667C, false);
+                BanGuiRender.drawString(g, font, bind, ix + 13, iy + 35, 0xFF777F94, false);
 
-            int sx=(int)(x+width-49), sy=(int)y+12;
-            BanGuiRender.roundedRect(g,sx,sy,38,21,11,module.enabled()?0xFF7950FF:0xFF292934);
-            BanGuiRender.roundedOutline(g,sx,sy,38,21,11,module.enabled()?0x007A50FF:0x33FFFFFF,0x00000000);
-            BanGuiRender.roundedRect(g,sx+(module.enabled()?19:3),sy+3,15,15,8,
-                    module.enabled()?0xFFFFFFFF:0xFF9090A8);
+            int sx = ix + iw - 43, sy = iy + 12;
+            BanGuiRender.roundedRect(g, sx, sy, 32, 18, 9, active ? 0xFF8C6AE8 : 0xFF343846);
+            BanGuiRender.roundedRect(g, sx + (active ? 17 : 3), sy + 3, 12, 12, 6,
+                    active ? 0xFFFFFFFF : 0xFF9AA1B2);
 
             if (open) {
-                float ey = y + rowHeight + 4;
+                float ey = y + rowHeight + 5;
+                BanGuiRender.roundedRect(g, ix + 4, (int)ey, iw - 8,
+                        Math.max(1, (int)(height() - rowHeight - 5)), 8, 0xB9121520);
+                ey += 5;
                 for (AbstractElement element : elements) {
                     if (!element.setting.visible()) continue;
-                    element.layout(x + 5, ey, width - 10);
+                    element.layout(x + 9, ey, width - 18);
                     element.render(g, font, mx, my);
-                    ey += element.height() + 3;
+                    ey += element.height() + 4;
                 }
             }
         }
