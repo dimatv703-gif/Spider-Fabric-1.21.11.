@@ -98,6 +98,7 @@ public final class SpiderClient implements ClientModInitializer {
             try (var gizmoScope = client.collectPerTickGizmos()) {
                 VisualModules.tick(player);
                 VisualModules.render();
+                ClickTpController.renderTarget(player);
                 ThunderClickTpController.renderTarget(player);
             }
             if (player == null || client.level == null || client.screen != null) return;
