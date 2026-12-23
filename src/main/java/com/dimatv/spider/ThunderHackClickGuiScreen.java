@@ -21,7 +21,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
     private static final int PANEL_GAP = 10;
     private int selectedCategory;
 
-    public ThunderHackClickGuiScreen() { super(Component.literal("ThunderHack / BanClient")); }
+    public ThunderHackClickGuiScreen() { super(Component.literal("BanClient beta")); }
 
     @Override protected void init() {
         categories.clear();
@@ -78,13 +78,9 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(mode("Type", () -> particleName(VisualModules.particleType()), VisualModules::cycleParticleType))
                         .add(slider("Density", () -> VisualModules.particleDensity(), v -> VisualModules.changeParticleDensity((int)Math.round(v) - VisualModules.particleDensity()), 1, 12))
                         .add(slider("Radius", VisualModules::particleRadius, v -> VisualModules.changeParticleRadius((float)(v - VisualModules.particleRadius())), .25, 4)))
-                .add(module("StorageESP", "storage_esp", VisualModules::storageEsp, () -> VisualModules.toggle("storage"))
-                        .add(slider("Radius", () -> VisualModules.storageRadius(), v -> VisualModules.changeStorageRadius((int)Math.round(v) - VisualModules.storageRadius()), 4, 16))
-                        .add(toggle("Chests", VisualModules::storageChests, VisualModules::toggleStorageChests))
-                        .add(toggle("Barrels", VisualModules::storageBarrels, VisualModules::toggleStorageBarrels))
-                        .add(toggle("Shulkers", VisualModules::storageShulkers, VisualModules::toggleStorageShulkers))
-                        .add(toggle("Utility", VisualModules::storageUtility, VisualModules::toggleStorageUtility))
-                        .add(color("ESP color", VisualModules::storageColor, VisualModules::setStorageColor))));
+                .add(module("BedESP", "bed_esp", VisualModules::bedEsp, () -> VisualModules.toggle("bedesp"))
+                        .add(slider("Range", () -> VisualModules.bedRadius(), v -> VisualModules.changeBedRadius((int)Math.round(v) - VisualModules.bedRadius()), 4, 32))
+                        .add(color("ESP color", VisualModules::bedColor, VisualModules::setBedColor))));
 
         categories.add(category("WORLD", panelX, panelY, panelW, panelH)
                 .add(module("WorldTweaks", "world_tweaks", VisualModules::worldTweaks, () -> VisualModules.toggle("world"))
@@ -92,7 +88,9 @@ public final class ThunderHackClickGuiScreen extends Screen {
                         .add(mode("Weather", () -> weatherName(VisualModules.worldWeather()), VisualModules::cycleWorldWeather))
                         .add(toggle("Gamma override", VisualModules::gammaOverride, VisualModules::toggleGammaOverride))
                         .add(slider("Gamma", VisualModules::worldGamma, v -> VisualModules.changeWorldGamma(v - VisualModules.worldGamma()), .5, 1))
-                        .add(toggle("Fog tint", VisualModules::worldTintEnabled, VisualModules::toggleWorldTint))
+                        .add(toggle("Sky / fog color", VisualModules::worldTintEnabled, VisualModules::toggleWorldTint))
+                        .add(toggle("Fog density", VisualModules::fogEnabled, VisualModules::toggleFog))
+                        .add(slider("Density", VisualModules::fogDensity, v -> VisualModules.changeFogDensity((float)(v - VisualModules.fogDensity())), .05, .9))
                         .add(color("Tint color", VisualModules::worldTint, VisualModules::setWorldTint))
                         .add(slider("Tint strength", VisualModules::worldTintStrength, v -> VisualModules.changeWorldTintStrength((float)(v - VisualModules.worldTintStrength())), 0, 1))));
 
@@ -151,7 +149,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
         g.fill(0, 0, width, height, 0xB0060810);
         g.fill(10, 8, width - 10, 32, 0xF0191723);
         g.fill(10, 8, 13, 32, 0xFFB68CFF);
-        g.drawString(font, "THUNDERHACK RECODE  /  BANCLIENT", 22, 16, 0xFFF1E9FF, false);
+        g.drawString(font, "BANCLIENT BETA  /  THUNDERHACK STYLE", 22, 16, 0xFFF1E9FF, false);
         g.drawString(font, "1.21.11", width - 68, 16, 0xFF9B91AE, false);
 
         g.fill(SIDEBAR_X, 40, SIDEBAR_X + SIDEBAR_WIDTH, height - 12, 0xE8171522);
