@@ -131,6 +131,7 @@ public final class ThunderHackClickGuiScreen extends Screen {
 
         searchBox = new EditBox(font, menuX + menuWidth - 190, menuY + 27, 166, 22, Component.literal("Search"));
         searchBox.setMaxLength(64);
+        searchBox.setBordered(false);
         searchBox.setHint(Component.literal("Поиск..."));
         searchBox.setResponder(value -> categories.get(selectedCategory).setSearchQuery(value));
         addRenderableWidget(searchBox);
@@ -249,11 +250,13 @@ public final class ThunderHackClickGuiScreen extends Screen {
         BanGuiRender.drawString(g, font, CATEGORY_DESCRIPTIONS[selectedCategory],
                 cx + 17, sy + 40, 0xFF9090A8, false);
         g.fill(cx, sy + 61, sx + menuWidth - 22, sy + 62, 0x22FFFFFF);
+        BanGuiRender.roundedOutline(g, menuX + menuWidth - 190, menuY + 27, 166, 22,
+                8, 0x22FFFFFF, 0x0AFFFFFF);
 
         categories.get(selectedCategory).render(g, font, mouseX, mouseY);
 
         // Keyboard hints footer
-        int footerY = Math.min(height - 30, menuY + menuHeight + 10);
+        int footerY = Math.min(height - 26, menuY + menuHeight - 28);
         int footerW = Math.min(360, width - 24);
         int footerX = (width - footerW) / 2;
         BanGuiRender.roundedOutline(g, footerX, footerY, footerW, 24, 8, 0x447A50FF, 0xA910101A);
