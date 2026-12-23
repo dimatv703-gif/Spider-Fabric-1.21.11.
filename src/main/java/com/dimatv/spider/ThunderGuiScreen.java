@@ -6,9 +6,9 @@ import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 /**
- * ThunderHack-style category ClickGUI adapted for BanClient and touch screens.
- * Visual layout follows ThunderHack Recode's draggable category-window concept;
- * BanClient keeps its own module/settings implementation.
+ * Desktop-oriented ThunderHack Recode-inspired category ClickGUI.
+ * Draggable category windows, mouse-first module interaction and inline settings;
+ * BanClient keeps its own module and settings implementation.
  */
 public final class ThunderGuiScreen extends Screen {
     private enum Category { MOVEMENT, EXPLOIT, RENDER, WORLD }
@@ -36,19 +36,24 @@ public final class ThunderGuiScreen extends Screen {
     }
 
     @Override protected void init() {
-        // Two-column / two-row category layout: four narrow columns are unusable
-        // on portrait FCL screens, so keep each ThunderHack-style panel touch-sized.
-        winW = Math.max(150, Math.min(260, (width - 30) / 2));
-        winH = Math.max(180, (height - 94) / 2);
-        int startX = Math.max(8, (width - (winW * 2 + 10)) / 2);
-        int startY = 35;
+        // Four desktop-style category columns; use a 2x2 fallback only on narrow screens.
+        boolean compact = width < 760;
+        int columns = compact ? 2 : 4;
+        int gap = 8;
+        winW = compact
+                ? Math.max(170, Math.min(260, (width - 3 * gap) / 2))
+                : Math.max(170, Math.min(250, (width - (columns + 1) * gap) / columns));
+        winH = compact ? Math.max(180, (height - 92) / 2) : Math.max(180, height - 76);
+        int totalW = columns * winW + (columns - 1) * gap;
+        int startX = Math.max(6, (width - totalW) / 2);
+        int startY = compact ? 36 : 40;
         for (int i = 0; i < 4; i++) {
             if (winX[i] == 0 && winY[i] == 0) {
-                winX[i] = startX + (i % 2) * (winW + 10);
-                winY[i] = startY + (i / 2) * (winH + 10);
+                winX[i] = startX + (i % columns) * (winW + gap);
+                winY[i] = startY + (i / columns) * (winH + gap);
             }
-            winX[i] = Math.max(0, Math.min(width - winW, winX[i]));
-            winY[i] = Math.max(4, Math.min(height - 70, winY[i]));
+            winX[i] = Math.max(0, Math.min(Math.max(0, width - winW), winX[i]));
+            winY[i] = Math.max(4, Math.min(Math.max(4, height - 70), winY[i]));
         }
     }
 
@@ -58,11 +63,11 @@ public final class ThunderGuiScreen extends Screen {
         g.fill(10, 8, width - 10, 29, 0xE61A1525);
         g.fill(10, 8, 13, 29, 0xFFB68CFF);
         g.drawString(font, "THUNDER  /  BANCLIENT", 21, 15, 0xFFF1E9FF, false);
-        g.drawString(font, "1.21.11  •  TOUCH", Math.max(120, width - 112), 15, 0xFF9B91AE, false);
+        g.drawString(font, "1.21.11  •  DESKTOP", Math.max(120, width - 112), 15, 0xFF9B91AE, false);
 
         for (int i = 0; i < 4; i++) renderCategory(g, mx, my, i);
         if (settingsOpen && selectedModule != null) renderSettings(g, mx, my);
-        g.drawString(font, "Нажатие — вкл.  •  ⚙ — настройки  •  тащи заголовок",
+        g.drawString(font, "ЛКМ — переключить  •  ПКМ — настройки  •  колесо — прокрутка  •  тащи заголовок",
                 14, height - 17, 0xFFAAA0BA, false);
         super.render(g, mx, my, delta);
     }
@@ -267,8 +272,14 @@ public final class ThunderGuiScreen extends Screen {
                 int rowY=y+33+(idx-scroll[i])*rowH;
                 if(my>=y+33 && idx>=scroll[i] && idx<list.length && my<rowY+22) {
                     selectedModule=list[idx]; selectedCategory=i;
-                    if(button==1 || mx >= x + winW - 24) settingsOpen=true;
-                    else toggle(selectedModule);
+                    if (button == 1) {
+                        settingsOpen = true;
+                        colorPicker = 0;
+                    } else if (button == 0) {
+                        settingsOpen = false;
+                        colorPicker = 0;
+                        toggle(selectedModule);
+                    }
                     return true;
                 }
                 return true;
