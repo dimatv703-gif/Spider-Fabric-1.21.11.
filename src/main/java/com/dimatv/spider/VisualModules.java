@@ -25,6 +25,7 @@ public final class VisualModules {
     private static int nameRange = 64, nameColor = 0xFFE7D7FF, nameInfoColor = 0xFF9FE8C0;
     private static int jumpParticle = 0, jumpCount = 40;
     private static float jumpRadius = 0.72f;
+    private static int jumpColor = 0xFFB68CFF;
     private static int particleType = 0, particleDensity = 3;
     private static float particleRadius = 1.25f;
     private static int storageColor = 0xFFFFB347;
@@ -55,6 +56,7 @@ public final class VisualModules {
         jumpParticle=(int)clamp(number(j,"jumpParticle",0),0,5);
         jumpCount=(int)clamp(number(j,"jumpCount",40),12,96);
         jumpRadius=(float)clamp(number(j,"jumpRadius",.72),.25,2.5);
+        jumpColor=(int)number(j,"jumpColor",0xFFB68CFF);
         particleType=(int)clamp(number(j,"particleType",0),0,5);
         particleDensity=(int)clamp(number(j,"particleDensity",3),1,12);
         particleRadius=(float)clamp(number(j,"particleRadius",1.25),.25,4);
@@ -74,7 +76,7 @@ public final class VisualModules {
         j.addProperty("nameBackground",nameBackground); j.addProperty("nameScale",nameScale);
         j.addProperty("nameRange",nameRange); j.addProperty("nameColor",nameColor);
         j.addProperty("nameInfoColor",nameInfoColor); j.addProperty("jumpParticle",jumpParticle);
-        j.addProperty("jumpCount",jumpCount); j.addProperty("jumpRadius",jumpRadius);
+        j.addProperty("jumpCount",jumpCount); j.addProperty("jumpRadius",jumpRadius); j.addProperty("jumpColor",jumpColor);
         j.addProperty("particleType",particleType); j.addProperty("particleDensity",particleDensity);
         j.addProperty("particleRadius",particleRadius); j.addProperty("storageColor",storageColor);
         j.addProperty("worldWeather",worldWeather); j.addProperty("worldGamma",worldGamma);
@@ -96,7 +98,7 @@ public final class VisualModules {
     public static boolean nameBackground(){return nameBackground;} public static float nameScale(){return nameScale;}
     public static int nameRange(){return nameRange;} public static int nameColor(){return nameColor;}
     public static int nameInfoColor(){return nameInfoColor;} public static int jumpCount(){return jumpCount;}
-    public static float jumpRadius(){return jumpRadius;} public static int jumpParticle(){return jumpParticle;}
+    public static float jumpRadius(){return jumpRadius;} public static int jumpParticle(){return jumpParticle;} public static int jumpColor(){return jumpColor;}
     public static int particleType(){return particleType;} public static int particleDensity(){return particleDensity;}
     public static float particleRadius(){return particleRadius;} public static int storageColor(){return storageColor;}
     public static int worldWeather(){return worldWeather;} public static double worldGamma(){return worldGamma;}
@@ -121,6 +123,7 @@ public final class VisualModules {
     public static void changeJumpCount(int d){jumpCount=clampInt(jumpCount+d,12,96);changed();}
     public static void changeJumpRadius(float d){jumpRadius=(float)clamp(jumpRadius+d,.25,2.5);changed();}
     public static void cycleJumpParticle(){jumpParticle=(jumpParticle+1)%6;changed();}
+    public static void cycleJumpColor(){jumpColor=nextColor(jumpColor);changed();}
     public static void changeParticleDensity(int d){particleDensity=clampInt(particleDensity+d,1,12);changed();}
     public static void changeParticleRadius(float d){particleRadius=(float)clamp(particleRadius+d,.25,4);changed();}
     public static void cycleParticleType(){particleType=(particleType+1)%6;changed();}
@@ -148,6 +151,9 @@ public final class VisualModules {
 
         boolean grounded=player.onGround();
         if(jumpCircle&&wasGrounded&&!grounded&&player.getDeltaMovement().y>0.0){
+            Vec3 ringCenter=new Vec3(player.getX(),player.getY()+.045,player.getZ());
+            Gizmos.circle(ringCenter,jumpRadius,GizmoStyle.stroke(jumpColor,2.2f)).persistForMillis(650).fadeOut();
+            Gizmos.circle(ringCenter,jumpRadius*1.28f,GizmoStyle.stroke(jumpColor,1.1f)).persistForMillis(480).fadeOut();
             ParticleOptions p=particle(jumpParticle);
             for(int i=0;i<jumpCount;i++){
                 double a=Math.PI*2*i/jumpCount, dx=Math.cos(a), dz=Math.sin(a);
