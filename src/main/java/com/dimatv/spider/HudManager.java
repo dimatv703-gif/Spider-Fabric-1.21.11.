@@ -142,7 +142,7 @@ final class HudManager {
             boolean hover = mouseX >= X[i] && mouseX <= X[i] + w && mouseY >= Y[i] && mouseY <= Y[i] + h;
             int outline = dragging == i ? 0xFFFFD66B : hover ? 0xFFFFFFFF : ENABLED[i] ? 0xFFB68CFF : 0xFF66616F;
             BanGuiRender.roundedOutline(g, X[i] - 2, Y[i] - 2, w + 4, h + 4, 8, outline, 0x00000000);
-            if (!ENABLED[i]) g.drawString(Minecraft.getInstance().font, "OFF", X[i] + w - 24, Y[i] + 4, 0xFFFF7777, false);
+            if (!ENABLED[i]) BanGuiRender.drawString(g, Minecraft.getInstance().font, "OFF", X[i] + w - 24, Y[i] + 4, 0xFFFF7777, false);
         }
     }
 
@@ -232,7 +232,7 @@ final class HudManager {
             // Server address: cyan network marker and a separate, wider frame.
             BanGuiRender.roundedRect(g, 10, 10, 28, 28, 6, 0xFF142D38);
             BanGuiRender.roundedRect(g, 10, 10, 2, 28, 1, 0xFF48D7E8);
-            BanGuiRender.drawCenteredString(g, mc.font, "⌁", 24, 19, 0xFF75E8F0);
+            g.fill(17, 16, 19, 18, 0xFF75E8F0);\n            g.fill(29, 16, 31, 18, 0xFF75E8F0);\n            g.fill(23, 28, 25, 30, 0xFF75E8F0);\n            g.fill(18, 18, 24, 27, 0xFF75E8F0);\n            g.fill(24, 18, 30, 27, 0xFF75E8F0);
             BanGuiRender.drawString(g, mc.font, "SERVER", 47, 8, 0xFF7FAAB3, false);
             String text = value(id);
             int maxWidth = width - 59;
