@@ -37,8 +37,7 @@ public abstract class PolarCollisionMixin {
         // ClickTP's temporary fake floor is active only during its bounded jump phase.
         if (ClickTpController.requiresCollision()
             && !(state.getBlock() instanceof LiquidBlock)
-            && pos.getY() < player.position().y
-            && !original.isEmpty()) {
+            && pos.getY() < player.position().y) {
             cir.setReturnValue(Shapes.block());
             return;
         }
