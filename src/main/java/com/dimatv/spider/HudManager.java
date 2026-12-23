@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.util.Util;
-import net.minecraft.resources.Identifier;
 import net.minecraft.network.chat.Component;
 
 import java.util.ArrayDeque;
@@ -24,7 +23,6 @@ final class HudManager {
     private static final int[] X = {8, 8, 8, 8, 8};
     private static final int[] Y = {8, 34, 52, 70, 88};
     private static final float[] SCALE = {1f, 1f, 1f, 1f, 1f};
-    private static final Identifier HUD_FONT = Identifier.fromNamespaceAndPath("banclient", "hud");
     private static final Deque<Notice> NOTICES = new ArrayDeque<>();
     private static long sampleStart, sampleGameTime = Long.MIN_VALUE;
     private static double tps = 20.0;
@@ -166,7 +164,7 @@ final class HudManager {
             default -> 15 + noticeLines().size() * 13;
         };
     }
-    private static Component hudText(String value) { return Component.literal(value).withStyle(style -> style.withFont(HUD_FONT)); }
+    private static Component hudText(String value) { return Component.literal(value); }
     private static int hudWidth(String value) { return Minecraft.getInstance().font.width(hudText(value)); }
 
     private static List<String> keybindLines() {
@@ -188,23 +186,13 @@ final class HudManager {
         return lines.subList(0, Math.min(5, lines.size()));
     }
 
-    private static int widgetHeight(int id) {
-        return switch (id) {
-            case 0 -> 24;
-            case 1 -> 15;
-            case 2 -> Math.max(12, keybindLines().size() * 12);
-            case 3 -> Math.max(12, friendLines().size() * 12);
-            default -> Math.max(12, noticeLines().size() * 12);
-        };
-    }
-
     /** Each HUD element is an independent outlined translucent capsule. */
     private static void drawWidget(GuiGraphics g, int id, int x, int y, boolean preview) {
         Minecraft mc = Minecraft.getInstance();
         float scale = SCALE[id];
-        g.pose().pushPose();
-        g.pose().translate(x, y, 0);
-        g.pose().scale(scale, scale, 1f);
+        g.pose().pushMatrix();
+        g.pose().translate((float)x, (float)y);
+        g.pose().scale(scale, scale);
         int plate = preview && !ENABLED[id] ? 0x80505060 : 0xA80B0D16;
         int border = 0xA05D6175;
         if (id == 0) {
@@ -219,7 +207,7 @@ final class HudManager {
             drawCapsule(g, nickW + 4, 16, serverW, 13, plate, border);
             g.drawString(mc.font, hudText(shownNick), 5, 19, 0xFFF0EFF6, false);
             g.drawString(mc.font, hudText(shownServer), nickW + 9, 19, 0xFFBFC5D4, false);
-            g.pose().popPose();
+            g.pose().popMatrix();
             return;
         }
         if (id == 1) {
