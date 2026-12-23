@@ -155,29 +155,91 @@ final class ThunderHackGuiPort {
     }
 
     static final class ColorElement extends AbstractElement {
-        private static final int[] COLORS = {
-                0xFFFF5B6E, 0xFFFFB347, 0xFFFFFF66, 0xFF62E6A7,
-                0xFF61C7FF, 0xFFB68CFF, 0xFFFFFFFF
-        };
         private final Supplier<Integer> getter;
         private final Consumer<Integer> setter;
+        private boolean open, draggingSv, draggingHue;
+        private float hue, saturation = 1f, brightness = 1f;
 
         ColorElement(SettingAccess setting, Supplier<Integer> getter, Consumer<Integer> setter) {
             super(setting); this.getter = getter; this.setter = setter;
         }
 
+        @Override float height() { return setting.visible() ? (open ? 72 : 16) : 0; }
+
+        private void syncFromColor() {
+            int color = getter.get();
+            float[] hsb = java.awt.Color.RGBtoHSB((color >> 16) & 255, (color >> 8) & 255, color & 255, null);
+            hue = hsb[0]; saturation = hsb[1]; brightness = hsb[2];
+        }
+
+        private void applyColor() {
+            int rgb = java.awt.Color.HSBtoRGB(hue, saturation, brightness) | 0xFF000000;
+            setter.accept(rgb);
+        }
+
+        private void updatePicker(double mx, double my) {
+            int squareRight = (int)(x + width - 30);
+            int squareBottom = (int)y + 64;
+            if (mx >= x + 6 && mx <= squareRight && my >= y + 20 && my <= squareBottom) {
+                saturation = (float)Math.max(0, Math.min(1, (mx - (x + 6)) / Math.max(1, squareRight - (x + 6))));
+                brightness = 1f - (float)Math.max(0, Math.min(1, (my - (y + 20)) / 44.0));
+                applyColor();
+            } else if (mx >= x + width - 22 && mx <= x + width - 10 && my >= y + 20 && my <= squareBottom) {
+                hue = 1f - (float)Math.max(0, Math.min(1, (my - (y + 20)) / 44.0));
+                applyColor();
+            }
+        }
+
         @Override void render(GuiGraphics g, Font font, int mx, int my) {
+            float oldHeight = height;
+            height = 16;
             super.render(g, font, mx, my);
-            if (setting.visible()) g.fill((int)(x + width - 24), (int)y + 3,
-                    (int)(x + width - 10), (int)y + 16, getter.get());
+            height = oldHeight;
+            if (!setting.visible()) return;
+            g.fill((int)(x + width - 24), (int)y + 2, (int)(x + width - 10), (int)y + 15, getter.get());
+            g.drawString(font, open ? "▴" : "▾", (int)(x + width - 39), (int)y + 4, 0xFFBBA9D7, false);
+            if (!open) return;
+
+            int sx = (int)x + 6, sy = (int)y + 20;
+            int right = (int)(x + width - 30), bottom = sy + 44;
+            int cellsX = Math.max(1, right - sx);
+            for (int ix = 0; ix < cellsX; ix += 3) {
+                float sat = (float)(ix / (double)Math.max(1, cellsX));
+                for (int iy = 0; iy < 44; iy += 3) {
+                    float bri = 1f - iy / 44f;
+                    g.fill(sx + ix, sy + iy, Math.min(right, sx + ix + 3), Math.min(bottom, sy + iy + 3),
+                            java.awt.Color.HSBtoRGB(hue, sat, bri) | 0xFF000000);
+                }
+            }
+            int hx = (int)(x + width - 22);
+            for (int iy = 0; iy < 44; iy += 2) {
+                float h = 1f - iy / 44f;
+                g.fill(hx, sy + iy, hx + 12, Math.min(bottom, sy + iy + 2),
+                        java.awt.Color.HSBtoRGB(h, 1f, 1f) | 0xFF000000);
+            }
+            int markerX = sx + Math.round(saturation * (right - sx));
+            int markerY = sy + Math.round((1f - brightness) * 44);
+            g.fill(markerX - 2, markerY - 2, markerX + 3, markerY + 3, 0xFFFFFFFF);
+            g.fill(hx - 1, sy + Math.round((1f - hue) * 44) - 1, hx + 13,
+                    sy + Math.round((1f - hue) * 44) + 2, 0xFFFFFFFF);
+            if (draggingSv || draggingHue) updatePicker(mx, my);
         }
 
         @Override boolean mouseClicked(double mx, double my, int button) {
-            if (button != 0 || !hovered) return false;
-            int current = getter.get();
-            int next = 0;
-            for (int i = 0; i < COLORS.length; i++) if (COLORS[i] == current) next = (i + 1) % COLORS.length;
-            setter.accept(COLORS[next]); return true;
+            if (button != 0 || !setting.visible()) return false;
+            if (!open && hovered) {
+                syncFromColor(); open = true; height = 72; return true;
+            }
+            if (open && mx >= x && mx <= x + width && my >= y + 18 && my <= y + 66) {
+                if (mx >= x + width - 24) draggingHue = true; else draggingSv = true;
+                updatePicker(mx, my); return true;
+            }
+            if (open && hovered) { open = false; height = 16; return true; }
+            return false;
+        }
+
+        @Override void mouseReleased(double mx, double my, int button) {
+            if (button == 0) { draggingSv = false; draggingHue = false; }
         }
     }
 
