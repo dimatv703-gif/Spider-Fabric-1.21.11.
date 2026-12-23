@@ -353,7 +353,8 @@ final class ThunderHackGuiPort {
         private float contentHeight;
         private float viewTop, viewBottom, viewHeight;
         private int trackTop, trackBottom, thumbHeight;
-        private boolean draggingScroll;
+        private boolean draggingScroll, draggingWindow;
+        private float dragOffsetX, dragOffsetY;
 
         Category(String name, float x, float y, float width, float height) {
             this.name = name; this.x = x; this.y = y; this.width = width; this.height = height;
@@ -400,6 +401,12 @@ final class ThunderHackGuiPort {
         }
 
         boolean mouseClicked(double mx, double my, int button) {
+            if (button == 0 && mx >= x && mx <= x + width && my >= y && my <= y + 25) {
+                draggingWindow = true;
+                dragOffsetX = (float)mx - x;
+                dragOffsetY = (float)my - y;
+                return true;
+            }
             if (button == 0 && contentHeight > viewHeight && mx >= x + width - 10 && mx <= x + width
                     && my >= trackTop && my <= trackBottom) {
                 draggingScroll = true;
@@ -417,10 +424,13 @@ final class ThunderHackGuiPort {
             scroll = (thumbTop - trackTop) / travel * Math.max(0, contentHeight - viewHeight);
         }
         void mouseDragged(double mx, double my) {
-            if (draggingScroll) updateScrollFromMouse(my);
+            if (draggingWindow) {
+                x = (float)mx - dragOffsetX;
+                y = (float)my - dragOffsetY;
+            } else if (draggingScroll) updateScrollFromMouse(my);
         }
         void mouseReleased(double mx, double my, int button) {
-            if (button == 0) draggingScroll = false;
+            if (button == 0) { draggingScroll = false; draggingWindow = false; }
             for (ModuleButton module : modules) module.mouseReleased(mx, my, button);
         }
         boolean keyPressed(int keyCode) {
