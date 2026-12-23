@@ -111,11 +111,27 @@ public final class SpiderScreen extends Screen {
                 setting(g, mx, my, x, y, w, "Время суток", VisualModules.worldTime() + ":00", "worldtime");
                 g.drawString(font, "Время меняется только на клиенте.", x + 2, y + 62, 0xFF8794A9, false);
             }
-            case ANIMATIONS -> g.drawString(font, "Анимации предметов — следующий этап переноса.", x + 2, y + 8, 0xFFFFC77A, false);
-            case JUMP_CIRCLE -> g.drawString(font, "Кольцо частиц появляется при прыжке.", x + 2, y + 8, 0xFFCBD5E1, false);
-            case NAME_TAGS -> g.drawString(font, "Расширенные имена игроков — следующий этап.", x + 2, y + 8, 0xFFFFC77A, false);
-            case PARTICLES -> g.drawString(font, "Эффект частиц вокруг игрока.", x + 2, y + 8, 0xFFCBD5E1, false);
-            case STORAGE_ESP -> g.drawString(font, "Маркеры частиц над хранилищами в радиусе 8 блоков.", x + 2, y + 8, 0xFFCBD5E1, false);
+            case ANIMATIONS -> {
+                g.drawString(font, "NoSwap: убирает просадку предмета при смене слота.", x + 2, y + 8, 0xFFCBD5E1, false);
+                g.drawString(font, "Обе руки остаются в поднятом положении.", x + 2, y + 29, 0xFF8794A9, false);
+            }
+            case JUMP_CIRCLE -> {
+                g.drawString(font, "Кольцо из частиц появляется в момент отрыва.", x + 2, y + 8, 0xFFCBD5E1, false);
+                g.drawString(font, "Эффект локальный, без отправки пакетов.", x + 2, y + 29, 0xFF8794A9, false);
+            }
+            case NAME_TAGS -> {
+                g.drawString(font, "Над игроками отображаются имя и здоровье.", x + 2, y + 8, 0xFFCBD5E1, false);
+                g.drawString(font, "Также показывается расстояние до тебя.", x + 2, y + 29, 0xFF8794A9, false);
+            }
+            case PARTICLES -> {
+                g.drawString(font, "Фиолетово-белые частицы вокруг игрока.", x + 2, y + 8, 0xFFCBD5E1, false);
+                g.drawString(font, "Частота ограничена для экономии FPS.", x + 2, y + 29, 0xFF8794A9, false);
+            }
+            case STORAGE_ESP -> {
+                setting(g, mx, my, x, y, w, "Радиус поиска", VisualModules.storageRadius() + " блоков", "storageRadius");
+                g.drawString(font, "Контуры сундуков, бочек, шалкеров, печей и др.", x + 2, y + 62, 0xFFCBD5E1, false);
+                g.drawString(font, "Контуры видны сквозь блоки.", x + 2, y + 81, 0xFF8794A9, false);
+            }
             case THUNDER_CLICKTP -> {
                 setting(g, mx, my, x, y, w, "Block offset", String.format(java.util.Locale.ROOT, "%.2f", ThunderClickTpController.getBlockOffset()), "thoffset");
                 setting(g, mx, my, x, y + 58, w, "Spoof packets", String.valueOf(ThunderClickTpController.getSpoofs()), "thspoofs");
@@ -283,6 +299,11 @@ public final class SpiderScreen extends Screen {
             if (selected == Module.WORLD_TWEAKS && inside(mouseX, mouseY, x, y, w)) {
                 if (mouseX < x + w - 132) VisualModules.changeWorldTime(-1);
                 else if (mouseX > x + w - 30) VisualModules.changeWorldTime(1);
+                return true;
+            }
+            if (selected == Module.STORAGE_ESP && inside(mouseX, mouseY, x, y, w)) {
+                if (mouseX < x + w - 132) VisualModules.changeStorageRadius(-1);
+                else if (mouseX > x + w - 30) VisualModules.changeStorageRadius(1);
                 return true;
             }
             if (selected == Module.THUNDER_CLICKTP) {
